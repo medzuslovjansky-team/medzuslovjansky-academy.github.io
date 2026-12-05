@@ -1,0 +1,121 @@
+import { SUPABASE_PUBLISHABLE_KEY, SUPABASE_URL } from '../config';
+
+type SupabaseUser = { id: string; email?: string; [key: string]: unknown };
+type SupabaseSession = {
+  access_token: string;
+  refresh_token: string;
+  expires_at?: number;
+  expires_in?: number;
+  token_type?: string;
+  user: SupabaseUser;
+};
+type ProgressRow = { state: Record<string, unknown>; updated_at: string };
+
+const SESSION_KEY = 'medzu_supabase_session_v1';
+const configured = Boolean(SUPABASE_URL && SUPABASE_PUBLISHABLE_KEY);
+
+function readSession(): SupabaseSession | null {
+  try {
+    const value = localStorage.getItem(SESSION_KEY);
+    if (!value) return null;
+    const parsed = JSON.parse(value) as SupabaseSession;
+    return parsed?.access_token && parsed?.refresh_token && parsed?.user?.id ? parsed : null;
+  } catch {
+    return null;
+  }
+}
+function writeSession(session: SupabaseSession | null): void {
+  if (!session) localStorage.removeItem(SESSION_KEY);
+  else {
+    const normalized = { ...session, expires_at: session.expires_at ?? (Date.now() / 1000 + (session.expires_in ?? 3600)) };
+    localStorage.setItem(SESSION_KEY, JSON.stringify(normalized));
+  }
+}
+async function parseResponse<T>(response: Response): Promise<T> {
+  const body = await response.text();
+  let data: any = {};
+  try { data = body ? JSON.parse(body) : {}; } catch { data = { message: body }; }
+  if (!response.ok) {
+    const message = data.msg || data.message || data.error_description || data.error || `HTTP ${response.status}`;
+    throw new Error(String(message));
+  }
+  return data as T;
+}
+function ensureConfigured(): void {
+  if (!configured) throw new Error('Supabase ещё не настроен.');
+}
+async function authRequest<T>(path: string, body?: unknown, token?: string): Promise<T> {
+  ensureConfigured();
+  const response = await fetch(`${SUPABASE_URL}/auth/v1/${path}`, {
+    method: body === undefined ? 'GET' : 'POST',
+    headers: {
+      apikey: SUPABASE_PUBLISHABLE_KEY,
+      'Content-Type': 'application/json',
+      ...(token ? { Authorization: `Bearer ${token}` } : {}),
+    },
+    ...(body === undefined ? {} : { body: JSON.stringify(body) }),
+  });
+  return parseResponse<T>(response);
+}
+async function validSession(): Promise<SupabaseSession> {
+  ensureConfigured();
+  let session = readSession();
+  if (!session) throw new Error('Сначала войди в аккаунт.');
+  if ((session.expires_at ?? 0) > Date.now() / 1000 + 60) return session;
+  const refreshed = await authRequest<SupabaseSession>('token?grant_type=refresh_token', { refresh_token: session.refresh_token });
+  session = refreshed;
+  writeSession(session);
+  return session;
+}
+async function dataRequest<T>(path: string, init: RequestInit = {}): Promise<T> {
+  const session = await validSession();
+  const response = await fetch(`${SUPABASE_URL}/rest/v1/${path}`, {
+    ...init,
+    headers: {
+      apikey: SUPABASE_PUBLISHABLE_KEY,
+      Authorization: `Bearer ${session.access_token}`,
+      'Content-Type': 'application/json',
+      ...(init.headers ?? {}),
+    },
+  });
+  return parseResponse<T>(response);
+}
+
+export const cloudSync = {
+  isConfigured: () => configured,
+  getSession: () => readSession(),
+  async signUp(email: string, password: string): Promise<SupabaseSession> {
+    if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) throw new Error('Введи корректный email.');
+    if (password.length < 8) throw new Error('Пароль должен содержать минимум 8 символов.');
+    const redirectTo = window.location.origin + window.location.pathname;
+    const result = await authRequest<SupabaseSession>(`signup?redirect_to=${encodeURIComponent(redirectTo)}`, { email, password });
+    if (result.access_token) writeSession(result);
+    return result;
+  },
+  async signIn(email: string, password: string): Promise<SupabaseSession> {
+    if (!email || !password) throw new Error('Заполни email и пароль.');
+    const result = await authRequest<SupabaseSession>('token?grant_type=password', { email, password });
+    writeSession(result);
+    return result;
+  },
+  async signOut(): Promise<void> {
+    const session = readSession();
+    if (session) {
+      try { await authRequest('logout', {}, session.access_token); }
+      finally { writeSession(null); }
+    }
+  },
+  async saveProgress(state: Record<string, unknown>): Promise<void> {
+    const session = await validSession();
+    await dataRequest<ProgressRow[]>('user_progress?on_conflict=user_id', {
+      method: 'POST',
+      headers: { Prefer: 'resolution=merge-duplicates,return=representation' },
+      body: JSON.stringify({ user_id: session.user.id, state, updated_at: new Date().toISOString() }),
+    });
+  },
+  async loadProgress(): Promise<ProgressRow | null> {
+    const session = await validSession();
+    const rows = await dataRequest<ProgressRow[]>(`user_progress?select=state,updated_at&user_id=eq.${encodeURIComponent(session.user.id)}&limit=1`);
+    return rows[0] ?? null;
+  },
+};

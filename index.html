@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#101f2a">
+<meta name="description" content="Medžuslovjansky Academy — 30-дневный курс межславянского языка, словарь, переводчик, произношение и облачный прогресс.">
+<meta name="color-scheme" content="light">
+<link rel="icon" type="image/svg+xml" href="%BASE_URL%icon.svg">
+<link rel="manifest" href="%BASE_URL%manifest.webmanifest">
+<title>Medžuslovjansky Academy</title>
+</head>
+<body>
+
+<div class="app">
+<aside class="sidebar">
+  <div class="brand"><div class="brandmark" id="brandIcon"></div><div class="brandname">Medžuslovjansky<small>ACADEMY · 30 DAYS</small></div></div>
+  <div class="navlabel">Учебный центр</div>
+  <nav class="nav" id="sideNav">
+    <button data-view="home" class="active"><span data-icon="home"></span>Обзор</button>
+    <button data-view="learn"><span data-icon="book"></span>Мой курс</button>
+    <button data-view="dictionary"><span data-icon="search"></span>Словарь</button>
+    <button data-view="translator"><span data-icon="translate"></span>Переводчик</button>
+    <button data-view="speak"><span data-icon="mic"></span>Произношение</button>
+    <button data-view="tutor"><span data-icon="spark"></span>Умный наставник</button>
+  </nav>
+  <div class="navlabel">Мой результат</div>
+  <nav class="nav"><button data-view="progress"><span data-icon="chart"></span>Прогресс</button><button data-view="account"><span data-icon="cloud"></span>Облачный аккаунт</button><button data-view="github"><span data-icon="github"></span>GitHub и экспорт</button></nav>
+  <div class="side-spacer"></div>
+  <div class="sidebar-note"><span data-icon="leaf"></span><strong>Слово за словом.</strong><p>30 дней практики. Без гонки за идеальным акцентом — цель в том, чтобы тебя понимали.</p></div>
+  <div class="side-footer">OFFLINE-FIRST · ДАННЫЕ ХРАНЯТСЯ У ТЕБЯ</div>
+</aside>
+<div class="main">
+<header class="topbar"><div class="crumb" id="crumb">АКАДЕМИЯ / ОБЗОР</div><div class="top-actions"><div class="top-pill"><span data-icon="flame" style="color:#e99c53"></span><span id="streakTop">0 дней</span></div><div class="top-pill"><span data-icon="star" style="color:#95b94c"></span><span id="xpTop">0 XP</span></div><div class="avatar">IS</div></div></header>
+<main class="content" id="page"></main>
+</div>
+</div>
+<nav class="mobile-nav" id="mobileNav">
+ <button data-view="home" class="active"><span data-icon="home"></span>Обзор</button><button data-view="learn"><span data-icon="book"></span>Курс</button><button data-view="dictionary"><span data-icon="search"></span>Словарь</button><button data-view="translator"><span data-icon="translate"></span>Перевод</button><button data-view="speak"><span data-icon="mic"></span>Речь</button><button data-view="account"><span data-icon="cloud"></span>Облако</button>
+</nav>
+<div class="toast" id="toast"></div>
+<script type="module" src="./src/main.js"></script>
+</body>
+</html>

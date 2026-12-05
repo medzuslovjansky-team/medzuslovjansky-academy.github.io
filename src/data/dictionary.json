@@ -1,0 +1,3008 @@
+[
+  {
+    "latin": "dobry",
+    "cyrillic": "добры",
+    "russian": "хороший",
+    "part_of_speech": "прилагательное",
+    "example_isv": "dobry den",
+    "example_ru": "добрый день",
+    "source_status": "draft"
+  },
+  {
+    "latin": "dobro",
+    "cyrillic": "добро",
+    "russian": "хорошо; добро",
+    "part_of_speech": "наречие",
+    "example_isv": "Vse jest dobro.",
+    "example_ru": "Всё хорошо.",
+    "source_status": "draft"
+  },
+  {
+    "latin": "zly",
+    "cyrillic": "злы",
+    "russian": "плохой; злой",
+    "part_of_speech": "прилагательное",
+    "example_isv": "zly den",
+    "example_ru": "плохой день",
+    "source_status": "draft"
+  },
+  {
+    "latin": "veliky",
+    "cyrillic": "велики",
+    "russian": "большой; великий",
+    "part_of_speech": "прилагательное",
+    "example_isv": "veliky dom",
+    "example_ru": "большой дом",
+    "source_status": "draft"
+  },
+  {
+    "latin": "maly",
+    "cyrillic": "малы",
+    "russian": "маленький",
+    "part_of_speech": "прилагательное",
+    "example_isv": "maly kot",
+    "example_ru": "маленький кот",
+    "source_status": "draft"
+  },
+  {
+    "latin": "to",
+    "cyrillic": "то",
+    "russian": "это; то",
+    "part_of_speech": "местоимение",
+    "example_isv": "To jest kniga.",
+    "example_ru": "Это книга.",
+    "source_status": "draft"
+  },
+  {
+    "latin": "ja",
+    "cyrillic": "ја",
+    "russian": "я",
+    "part_of_speech": "местоимение",
+    "example_isv": "Ja uču medžuslovjansky.",
+    "example_ru": "Я учу межславянский.",
+    "source_status": "draft"
+  },
+  {
+    "latin": "ty",
+    "cyrillic": "ты",
+    "russian": "ты",
+    "part_of_speech": "местоимение",
+    "example_isv": "Ty govoriš?",
+    "example_ru": "Ты говоришь?",
+    "source_status": "draft"
+  },
+  {
+    "latin": "on",
+    "cyrillic": "он",
+    "russian": "он",
+    "part_of_speech": "местоимение",
+    "example_isv": "On čita.",
+    "example_ru": "Он читает.",
+    "source_status": "draft"
+  },
+  {
+    "latin": "ona",
+    "cyrillic": "она",
+    "russian": "она",
+    "part_of_speech": "местоимение",
+    "example_isv": "Ona piše.",
+    "example_ru": "Она пишет.",
+    "source_status": "draft"
+  },
+  {
+    "latin": "my",
+    "cyrillic": "мы",
+    "russian": "мы",
+    "part_of_speech": "местоимение",
+    "example_isv": "My učimo sę.",
+    "example_ru": "Мы учимся.",
+    "source_status": "draft"
+  },
+  {
+    "latin": "vy",
+    "cyrillic": "вы",
+    "russian": "вы",
+    "part_of_speech": "местоимение",
+    "example_isv": "Vy razuměte?",
+    "example_ru": "Вы понимаете?",
+    "source_status": "draft"
+  },
+  {
+    "latin": "oni",
+    "cyrillic": "они",
+    "russian": "они",
+    "part_of_speech": "местоимение",
+    "example_isv": "Oni govorę.",
+    "example_ru": "Они говорят.",
+    "source_status": "draft"
+  },
+  {
+    "latin": "se",
+    "cyrillic": "се",
+    "russian": "себя; -ся",
+    "part_of_speech": "местоимение",
+    "example_isv": "učiti sę",
+    "example_ru": "учиться",
+    "source_status": "draft"
+  },
+  {
+    "latin": "moj",
+    "cyrillic": "мой",
+    "russian": "мой",
+    "part_of_speech": "местоимение",
+    "example_isv": "moj dom",
+    "example_ru": "мой дом",
+    "source_status": "draft"
+  },
+  {
+    "latin": "tvoj",
+    "cyrillic": "твой",
+    "russian": "твой",
+    "part_of_speech": "местоимение",
+    "example_isv": "tvoj prijatelj",
+    "example_ru": "твой друг",
+    "source_status": "draft"
+  },
+  {
+    "latin": "naš",
+    "cyrillic": "наш",
+    "russian": "наш",
+    "part_of_speech": "местоимение",
+    "example_isv": "naš jezyk",
+    "example_ru": "наш язык",
+    "source_status": "draft"
+  },
+  {
+    "latin": "vas",
+    "cyrillic": "вас",
+    "russian": "ваш; вас",
+    "part_of_speech": "местоимение",
+    "example_isv": "vaš dom",
+    "example_ru": "ваш дом",
+    "source_status": "draft"
+  },
+  {
+    "latin": "člověk",
+    "cyrillic": "чловек",
+    "russian": "человек",
+    "part_of_speech": "существительное",
+    "example_isv": "dobry člověk",
+    "example_ru": "хороший человек",
+    "source_status": "draft"
+  },
+  {
+    "latin": "muž",
+    "cyrillic": "муж",
+    "russian": "мужчина; муж",
+    "part_of_speech": "существительное",
+    "example_isv": "toj muž",
+    "example_ru": "этот мужчина",
+    "source_status": "draft"
+  },
+  {
+    "latin": "žena",
+    "cyrillic": "жена",
+    "russian": "женщина; жена",
+    "part_of_speech": "существительное",
+    "example_isv": "ta žena",
+    "example_ru": "эта женщина",
+    "source_status": "draft"
+  },
+  {
+    "latin": "dete",
+    "cyrillic": "дете",
+    "russian": "ребёнок",
+    "part_of_speech": "существительное",
+    "example_isv": "veselo dětę",
+    "example_ru": "весёлый ребёнок",
+    "source_status": "draft"
+  },
+  {
+    "latin": "prijatelj",
+    "cyrillic": "пријатељ",
+    "russian": "друг",
+    "part_of_speech": "существительное",
+    "example_isv": "moj prijatelj",
+    "example_ru": "мой друг",
+    "source_status": "draft"
+  },
+  {
+    "latin": "familija",
+    "cyrillic": "фамилија",
+    "russian": "семья",
+    "part_of_speech": "существительное",
+    "example_isv": "moja familija",
+    "example_ru": "моя семья",
+    "source_status": "draft"
+  },
+  {
+    "latin": "mati",
+    "cyrillic": "мати",
+    "russian": "мать",
+    "part_of_speech": "существительное",
+    "example_isv": "moja mati",
+    "example_ru": "моя мать",
+    "source_status": "draft"
+  },
+  {
+    "latin": "otec",
+    "cyrillic": "отец",
+    "russian": "отец",
+    "part_of_speech": "существительное",
+    "example_isv": "moj otec",
+    "example_ru": "мой отец",
+    "source_status": "draft"
+  },
+  {
+    "latin": "brat",
+    "cyrillic": "брат",
+    "russian": "брат",
+    "part_of_speech": "существительное",
+    "example_isv": "moj brat",
+    "example_ru": "мой брат",
+    "source_status": "draft"
+  },
+  {
+    "latin": "sestra",
+    "cyrillic": "сестра",
+    "russian": "сестра",
+    "part_of_speech": "существительное",
+    "example_isv": "moja sestra",
+    "example_ru": "моя сестра",
+    "source_status": "draft"
+  },
+  {
+    "latin": "dom",
+    "cyrillic": "дом",
+    "russian": "дом",
+    "part_of_speech": "существительное",
+    "example_isv": "moj dom",
+    "example_ru": "мой дом",
+    "source_status": "draft"
+  },
+  {
+    "latin": "grad",
+    "cyrillic": "град",
+    "russian": "город",
+    "part_of_speech": "существительное",
+    "example_isv": "veliky grad",
+    "example_ru": "большой город",
+    "source_status": "draft"
+  },
+  {
+    "latin": "selo",
+    "cyrillic": "село",
+    "russian": "село; деревня",
+    "part_of_speech": "существительное",
+    "example_isv": "malo selo",
+    "example_ru": "маленькая деревня",
+    "source_status": "draft"
+  },
+  {
+    "latin": "ulica",
+    "cyrillic": "улица",
+    "russian": "улица",
+    "part_of_speech": "существительное",
+    "example_isv": "ta ulica",
+    "example_ru": "эта улица",
+    "source_status": "draft"
+  },
+  {
+    "latin": "komnata",
+    "cyrillic": "комната",
+    "russian": "комната",
+    "part_of_speech": "существительное",
+    "example_isv": "moja komnata",
+    "example_ru": "моя комната",
+    "source_status": "draft"
+  },
+  {
+    "latin": "vrata",
+    "cyrillic": "врата",
+    "russian": "дверь; ворота",
+    "part_of_speech": "существительное",
+    "example_isv": "otvori vrata",
+    "example_ru": "открой дверь",
+    "source_status": "draft"
+  },
+  {
+    "latin": "okno",
+    "cyrillic": "окно",
+    "russian": "окно",
+    "part_of_speech": "существительное",
+    "example_isv": "otvoreno okno",
+    "example_ru": "открытое окно",
+    "source_status": "draft"
+  },
+  {
+    "latin": "stol",
+    "cyrillic": "стол",
+    "russian": "стол",
+    "part_of_speech": "существительное",
+    "example_isv": "kniga na stole",
+    "example_ru": "книга на столе",
+    "source_status": "draft"
+  },
+  {
+    "latin": "stolica",
+    "cyrillic": "столица",
+    "russian": "стул",
+    "part_of_speech": "существительное",
+    "example_isv": "sědi na stolici",
+    "example_ru": "сядь на стул",
+    "source_status": "draft"
+  },
+  {
+    "latin": "kniga",
+    "cyrillic": "книга",
+    "russian": "книга",
+    "part_of_speech": "существительное",
+    "example_isv": "čitam knigu",
+    "example_ru": "читаю книгу",
+    "source_status": "draft"
+  },
+  {
+    "latin": "slovo",
+    "cyrillic": "слово",
+    "russian": "слово",
+    "part_of_speech": "существительное",
+    "example_isv": "novo slovo",
+    "example_ru": "новое слово",
+    "source_status": "draft"
+  },
+  {
+    "latin": "jezyk",
+    "cyrillic": "језык",
+    "russian": "язык",
+    "part_of_speech": "существительное",
+    "example_isv": "medžuslovjansky jezyk",
+    "example_ru": "межславянский язык",
+    "source_status": "draft"
+  },
+  {
+    "latin": "pismo",
+    "cyrillic": "писмо",
+    "russian": "письмо; письменность",
+    "part_of_speech": "существительное",
+    "example_isv": "pismo i govor",
+    "example_ru": "письмо и речь",
+    "source_status": "draft"
+  },
+  {
+    "latin": "ime",
+    "cyrillic": "име",
+    "russian": "имя",
+    "part_of_speech": "существительное",
+    "example_isv": "Moje ime jest Ana.",
+    "example_ru": "Меня зовут Анна.",
+    "source_status": "draft"
+  },
+  {
+    "latin": "voda",
+    "cyrillic": "вода",
+    "russian": "вода",
+    "part_of_speech": "существительное",
+    "example_isv": "pijem vodu",
+    "example_ru": "пью воду",
+    "source_status": "draft"
+  },
+  {
+    "latin": "hleb",
+    "cyrillic": "хлеб",
+    "russian": "хлеб",
+    "part_of_speech": "существительное",
+    "example_isv": "svěži hleb",
+    "example_ru": "свежий хлеб",
+    "source_status": "draft"
+  },
+  {
+    "latin": "mlěko",
+    "cyrillic": "млеко",
+    "russian": "молоко",
+    "part_of_speech": "существительное",
+    "example_isv": "toplo mlěko",
+    "example_ru": "тёплое молоко",
+    "source_status": "draft"
+  },
+  {
+    "latin": "kava",
+    "cyrillic": "кава",
+    "russian": "кофе",
+    "part_of_speech": "существительное",
+    "example_isv": "piju kavu",
+    "example_ru": "пью кофе",
+    "source_status": "draft"
+  },
+  {
+    "latin": "čaj",
+    "cyrillic": "чај",
+    "russian": "чай",
+    "part_of_speech": "существительное",
+    "example_isv": "čaj s medom",
+    "example_ru": "чай с мёдом",
+    "source_status": "draft"
+  },
+  {
+    "latin": "jabloko",
+    "cyrillic": "јаблоко",
+    "russian": "яблоко",
+    "part_of_speech": "существительное",
+    "example_isv": "červeno jabloko",
+    "example_ru": "красное яблоко",
+    "source_status": "draft"
+  },
+  {
+    "latin": "meso",
+    "cyrillic": "месо",
+    "russian": "мясо",
+    "part_of_speech": "существительное",
+    "example_isv": "jesti meso",
+    "example_ru": "есть мясо",
+    "source_status": "draft"
+  },
+  {
+    "latin": "ryba",
+    "cyrillic": "рыба",
+    "russian": "рыба",
+    "part_of_speech": "существительное",
+    "example_isv": "svěža ryba",
+    "example_ru": "свежая рыба",
+    "source_status": "draft"
+  },
+  {
+    "latin": "sir",
+    "cyrillic": "сир",
+    "russian": "сыр",
+    "part_of_speech": "существительное",
+    "example_isv": "tvrdy sir",
+    "example_ru": "твёрдый сыр",
+    "source_status": "draft"
+  },
+  {
+    "latin": "sol",
+    "cyrillic": "сол",
+    "russian": "соль",
+    "part_of_speech": "существительное",
+    "example_isv": "malo soli",
+    "example_ru": "мало соли",
+    "source_status": "draft"
+  },
+  {
+    "latin": "den",
+    "cyrillic": "ден",
+    "russian": "день",
+    "part_of_speech": "существительное",
+    "example_isv": "dobry den",
+    "example_ru": "добрый день",
+    "source_status": "draft"
+  },
+  {
+    "latin": "noč",
+    "cyrillic": "ноч",
+    "russian": "ночь",
+    "part_of_speech": "существительное",
+    "example_isv": "dobra noč",
+    "example_ru": "доброй ночи",
+    "source_status": "draft"
+  },
+  {
+    "latin": "jutro",
+    "cyrillic": "јутро",
+    "russian": "утро; завтра",
+    "part_of_speech": "существительное/наречие",
+    "example_isv": "do jutra",
+    "example_ru": "до завтра",
+    "source_status": "draft"
+  },
+  {
+    "latin": "večer",
+    "cyrillic": "вечер",
+    "russian": "вечер",
+    "part_of_speech": "существительное",
+    "example_isv": "dobry večer",
+    "example_ru": "добрый вечер",
+    "source_status": "draft"
+  },
+  {
+    "latin": "čas",
+    "cyrillic": "час",
+    "russian": "время; час",
+    "part_of_speech": "существительное",
+    "example_isv": "koliko časa?",
+    "example_ru": "сколько времени?",
+    "source_status": "draft"
+  },
+  {
+    "latin": "dnes",
+    "cyrillic": "днес",
+    "russian": "сегодня",
+    "part_of_speech": "наречие",
+    "example_isv": "dnes učim",
+    "example_ru": "сегодня учусь",
+    "source_status": "draft"
+  },
+  {
+    "latin": "včera",
+    "cyrillic": "вчера",
+    "russian": "вчера",
+    "part_of_speech": "наречие",
+    "example_isv": "včera čital",
+    "example_ru": "вчера читал",
+    "source_status": "draft"
+  },
+  {
+    "latin": "zajtra",
+    "cyrillic": "зајтра",
+    "russian": "завтра",
+    "part_of_speech": "наречие",
+    "example_isv": "zajtra pojdu",
+    "example_ru": "завтра пойду",
+    "source_status": "draft"
+  },
+  {
+    "latin": "zima",
+    "cyrillic": "зима",
+    "russian": "зима",
+    "part_of_speech": "существительное",
+    "example_isv": "hladna zima",
+    "example_ru": "холодная зима",
+    "source_status": "draft"
+  },
+  {
+    "latin": "lěto",
+    "cyrillic": "лето",
+    "russian": "лето",
+    "part_of_speech": "существительное",
+    "example_isv": "toplo lěto",
+    "example_ru": "тёплое лето",
+    "source_status": "draft"
+  },
+  {
+    "latin": "vesna",
+    "cyrillic": "весна",
+    "russian": "весна",
+    "part_of_speech": "существительное",
+    "example_isv": "ranna vesna",
+    "example_ru": "ранняя весна",
+    "source_status": "draft"
+  },
+  {
+    "latin": "jesen",
+    "cyrillic": "јесен",
+    "russian": "осень",
+    "part_of_speech": "существительное",
+    "example_isv": "dolga jesen",
+    "example_ru": "долгая осень",
+    "source_status": "draft"
+  },
+  {
+    "latin": "učiti",
+    "cyrillic": "учити",
+    "russian": "учить",
+    "part_of_speech": "глагол",
+    "example_isv": "učiti jezyk",
+    "example_ru": "учить язык",
+    "source_status": "draft"
+  },
+  {
+    "latin": "učiti sę",
+    "cyrillic": "учити се",
+    "russian": "учиться",
+    "part_of_speech": "глагол",
+    "example_isv": "Ja uču sę.",
+    "example_ru": "Я учусь.",
+    "source_status": "draft"
+  },
+  {
+    "latin": "govoriti",
+    "cyrillic": "говорити",
+    "russian": "говорить",
+    "part_of_speech": "глагол",
+    "example_isv": "govoriti jasno",
+    "example_ru": "говорить ясно",
+    "source_status": "draft"
+  },
+  {
+    "latin": "razuměti",
+    "cyrillic": "разумети",
+    "russian": "понимать",
+    "part_of_speech": "глагол",
+    "example_isv": "Ja razuměju.",
+    "example_ru": "Я понимаю.",
+    "source_status": "draft"
+  },
+  {
+    "latin": "znati",
+    "cyrillic": "знати",
+    "russian": "знать; уметь",
+    "part_of_speech": "глагол",
+    "example_isv": "Ja znam slovo.",
+    "example_ru": "Я знаю слово.",
+    "source_status": "draft"
+  },
+  {
+    "latin": "čuti",
+    "cyrillic": "чути",
+    "russian": "слышать",
+    "part_of_speech": "глагол",
+    "example_isv": "Čuju te.",
+    "example_ru": "Я слышу тебя.",
+    "source_status": "draft"
+  },
+  {
+    "latin": "slušati",
+    "cyrillic": "слушати",
+    "russian": "слушать",
+    "part_of_speech": "глагол",
+    "example_isv": "slušati govor",
+    "example_ru": "слушать речь",
+    "source_status": "draft"
+  },
+  {
+    "latin": "čitati",
+    "cyrillic": "читати",
+    "russian": "читать",
+    "part_of_speech": "глагол",
+    "example_isv": "čitam knigu",
+    "example_ru": "читаю книгу",
+    "source_status": "draft"
+  },
+  {
+    "latin": "pisati",
+    "cyrillic": "писати",
+    "russian": "писать",
+    "part_of_speech": "глагол",
+    "example_isv": "pisati pismo",
+    "example_ru": "писать письмо",
+    "source_status": "draft"
+  },
+  {
+    "latin": "govor",
+    "cyrillic": "говор",
+    "russian": "речь",
+    "part_of_speech": "существительное",
+    "example_isv": "medžuslovjanski govor",
+    "example_ru": "межславянская речь",
+    "source_status": "draft"
+  },
+  {
+    "latin": "jesti",
+    "cyrillic": "јести",
+    "russian": "есть, кушать",
+    "part_of_speech": "глагол",
+    "example_isv": "jesti hleb",
+    "example_ru": "есть хлеб",
+    "source_status": "draft"
+  },
+  {
+    "latin": "piti",
+    "cyrillic": "пити",
+    "russian": "пить",
+    "part_of_speech": "глагол",
+    "example_isv": "piti vodu",
+    "example_ru": "пить воду",
+    "source_status": "draft"
+  },
+  {
+    "latin": "hotěti",
+    "cyrillic": "хотети",
+    "russian": "хотеть",
+    "part_of_speech": "глагол",
+    "example_isv": "Ja hoču čaj.",
+    "example_ru": "Я хочу чай.",
+    "source_status": "draft"
+  },
+  {
+    "latin": "mogti",
+    "cyrillic": "могти",
+    "russian": "мочь",
+    "part_of_speech": "глагол",
+    "example_isv": "Mogu pomoći.",
+    "example_ru": "Могу помочь.",
+    "source_status": "draft"
+  },
+  {
+    "latin": "dělati",
+    "cyrillic": "делати",
+    "russian": "делать",
+    "part_of_speech": "глагол",
+    "example_isv": "Što ty dělaješ?",
+    "example_ru": "Что ты делаешь?",
+    "source_status": "draft"
+  },
+  {
+    "latin": "rabotati",
+    "cyrillic": "работати",
+    "russian": "работать",
+    "part_of_speech": "глагол",
+    "example_isv": "rabotati doma",
+    "example_ru": "работать дома",
+    "source_status": "draft"
+  },
+  {
+    "latin": "spati",
+    "cyrillic": "спати",
+    "russian": "спать",
+    "part_of_speech": "глагол",
+    "example_isv": "hoču spati",
+    "example_ru": "хочу спать",
+    "source_status": "draft"
+  },
+  {
+    "latin": "ljubiti",
+    "cyrillic": "љубити",
+    "russian": "любить",
+    "part_of_speech": "глагол",
+    "example_isv": "ljubim te",
+    "example_ru": "я люблю тебя",
+    "source_status": "draft"
+  },
+  {
+    "latin": "dati",
+    "cyrillic": "дати",
+    "russian": "дать",
+    "part_of_speech": "глагол",
+    "example_isv": "dajte mi vodu",
+    "example_ru": "дайте мне воды",
+    "source_status": "draft"
+  },
+  {
+    "latin": "viděti",
+    "cyrillic": "видети",
+    "russian": "видеть",
+    "part_of_speech": "глагол",
+    "example_isv": "vidim dom",
+    "example_ru": "вижу дом",
+    "source_status": "draft"
+  },
+  {
+    "latin": "iti",
+    "cyrillic": "ити",
+    "russian": "идти",
+    "part_of_speech": "глагол",
+    "example_isv": "iti v grad",
+    "example_ru": "идти в город",
+    "source_status": "draft"
+  },
+  {
+    "latin": "hoditi",
+    "cyrillic": "ходити",
+    "russian": "ходить",
+    "part_of_speech": "глагол",
+    "example_isv": "hoditi pěškom",
+    "example_ru": "ходить пешком",
+    "source_status": "draft"
+  },
+  {
+    "latin": "prěkladati",
+    "cyrillic": "прекладати",
+    "russian": "переводить",
+    "part_of_speech": "глагол",
+    "example_isv": "prěkladati slova",
+    "example_ru": "переводить слова",
+    "source_status": "draft"
+  },
+  {
+    "latin": "jest",
+    "cyrillic": "јест",
+    "russian": "есть; является",
+    "part_of_speech": "глагол",
+    "example_isv": "To jest kniga.",
+    "example_ru": "Это книга.",
+    "source_status": "draft"
+  },
+  {
+    "latin": "byti",
+    "cyrillic": "быти",
+    "russian": "быть",
+    "part_of_speech": "глагол",
+    "example_isv": "Ja hoču byti tamo.",
+    "example_ru": "Я хочу быть там.",
+    "source_status": "draft"
+  },
+  {
+    "latin": "iměti",
+    "cyrillic": "имети",
+    "russian": "иметь",
+    "part_of_speech": "глагол",
+    "example_isv": "iměti čas",
+    "example_ru": "иметь время",
+    "source_status": "draft"
+  },
+  {
+    "latin": "budu",
+    "cyrillic": "буду",
+    "russian": "буду",
+    "part_of_speech": "глагол",
+    "example_isv": "Ja budu doma.",
+    "example_ru": "Я буду дома.",
+    "source_status": "draft"
+  },
+  {
+    "latin": "ne",
+    "cyrillic": "не",
+    "russian": "не",
+    "part_of_speech": "частица",
+    "example_isv": "Ja ne znam.",
+    "example_ru": "Я не знаю.",
+    "source_status": "draft"
+  },
+  {
+    "latin": "da",
+    "cyrillic": "да",
+    "russian": "да; чтобы",
+    "part_of_speech": "частица",
+    "example_isv": "Da, razuměju.",
+    "example_ru": "Да, понимаю.",
+    "source_status": "draft"
+  },
+  {
+    "latin": "li",
+    "cyrillic": "ли",
+    "russian": "ли",
+    "part_of_speech": "частица",
+    "example_isv": "Znaš li?",
+    "example_ru": "Знаешь ли?",
+    "source_status": "draft"
+  },
+  {
+    "latin": "i",
+    "cyrillic": "и",
+    "russian": "и",
+    "part_of_speech": "союз",
+    "example_isv": "ty i ja",
+    "example_ru": "ты и я",
+    "source_status": "draft"
+  },
+  {
+    "latin": "a",
+    "cyrillic": "а",
+    "russian": "а; но",
+    "part_of_speech": "союз",
+    "example_isv": "Ja, a ty?",
+    "example_ru": "Я, а ты?",
+    "source_status": "draft"
+  },
+  {
+    "latin": "ili",
+    "cyrillic": "или",
+    "russian": "или",
+    "part_of_speech": "союз",
+    "example_isv": "čaj ili kava",
+    "example_ru": "чай или кофе",
+    "source_status": "draft"
+  },
+  {
+    "latin": "no",
+    "cyrillic": "но",
+    "russian": "но",
+    "part_of_speech": "союз",
+    "example_isv": "maly, no dobry",
+    "example_ru": "маленький, но хороший",
+    "source_status": "draft"
+  },
+  {
+    "latin": "zato",
+    "cyrillic": "зато",
+    "russian": "поэтому",
+    "part_of_speech": "союз/наречие",
+    "example_isv": "zato učim",
+    "example_ru": "поэтому учусь",
+    "source_status": "draft"
+  },
+  {
+    "latin": "tako",
+    "cyrillic": "тако",
+    "russian": "так",
+    "part_of_speech": "наречие",
+    "example_isv": "tako dobro",
+    "example_ru": "так хорошо",
+    "source_status": "draft"
+  },
+  {
+    "latin": "tuto",
+    "cyrillic": "туто",
+    "russian": "здесь",
+    "part_of_speech": "наречие",
+    "example_isv": "Ja jesm tuto.",
+    "example_ru": "Я здесь.",
+    "source_status": "draft"
+  },
+  {
+    "latin": "tam",
+    "cyrillic": "там",
+    "russian": "там",
+    "part_of_speech": "наречие",
+    "example_isv": "On jest tam.",
+    "example_ru": "Он там.",
+    "source_status": "draft"
+  },
+  {
+    "latin": "kde",
+    "cyrillic": "где",
+    "russian": "где",
+    "part_of_speech": "наречие",
+    "example_isv": "Kde jest dom?",
+    "example_ru": "Где дом?",
+    "source_status": "draft"
+  },
+  {
+    "latin": "kuda",
+    "cyrillic": "куда",
+    "russian": "куда",
+    "part_of_speech": "наречие",
+    "example_isv": "Kuda idete?",
+    "example_ru": "Куда вы идёте?",
+    "source_status": "draft"
+  },
+  {
+    "latin": "kto",
+    "cyrillic": "кто",
+    "russian": "кто",
+    "part_of_speech": "местоимение",
+    "example_isv": "Kto jest to?",
+    "example_ru": "Кто это?",
+    "source_status": "draft"
+  },
+  {
+    "latin": "čto",
+    "cyrillic": "что",
+    "russian": "что",
+    "part_of_speech": "местоимение",
+    "example_isv": "Čto ty hočeš?",
+    "example_ru": "Что ты хочешь?",
+    "source_status": "draft"
+  },
+  {
+    "latin": "kako",
+    "cyrillic": "како",
+    "russian": "как",
+    "part_of_speech": "наречие",
+    "example_isv": "Kako se zoveš?",
+    "example_ru": "Как тебя зовут?",
+    "source_status": "draft"
+  },
+  {
+    "latin": "koliko",
+    "cyrillic": "колико",
+    "russian": "сколько",
+    "part_of_speech": "наречие",
+    "example_isv": "Koliko to stoji?",
+    "example_ru": "Сколько это стоит?",
+    "source_status": "draft"
+  },
+  {
+    "latin": "kogda",
+    "cyrillic": "когда",
+    "russian": "когда",
+    "part_of_speech": "наречие",
+    "example_isv": "Kogda?",
+    "example_ru": "Когда?",
+    "source_status": "draft"
+  },
+  {
+    "latin": "zašto",
+    "cyrillic": "зашто",
+    "russian": "почему",
+    "part_of_speech": "наречие",
+    "example_isv": "Zašto ne?",
+    "example_ru": "Почему нет?",
+    "source_status": "draft"
+  },
+  {
+    "latin": "někde",
+    "cyrillic": "његде",
+    "russian": "где-то",
+    "part_of_speech": "наречие",
+    "example_isv": "někde",
+    "example_ru": "где-нибудь",
+    "source_status": "draft"
+  },
+  {
+    "latin": "hvala",
+    "cyrillic": "хвала",
+    "russian": "спасибо",
+    "part_of_speech": "междометие",
+    "example_isv": "Hvala za pomoć!",
+    "example_ru": "Спасибо за помощь!",
+    "source_status": "draft"
+  },
+  {
+    "latin": "pozdrav",
+    "cyrillic": "поздрав",
+    "russian": "приветствие",
+    "part_of_speech": "существительное",
+    "example_isv": "toply pozdrav",
+    "example_ru": "тёплое приветствие",
+    "source_status": "draft"
+  },
+  {
+    "latin": "zdravo",
+    "cyrillic": "здраво",
+    "russian": "здравствуй; здорово",
+    "part_of_speech": "междометие",
+    "example_isv": "Zdravo, prijatelju!",
+    "example_ru": "Здравствуй, друг!",
+    "source_status": "draft"
+  },
+  {
+    "latin": "do svidanja",
+    "cyrillic": "до свиданја",
+    "russian": "до свидания",
+    "part_of_speech": "выражение",
+    "example_isv": "Do svidanja!",
+    "example_ru": "До свидания!",
+    "source_status": "draft"
+  },
+  {
+    "latin": "prosim",
+    "cyrillic": "просим",
+    "russian": "пожалуйста; прошу",
+    "part_of_speech": "междометие",
+    "example_isv": "Prosim, pomozi.",
+    "example_ru": "Пожалуйста, помоги.",
+    "source_status": "draft"
+  },
+  {
+    "latin": "izvinite",
+    "cyrillic": "извините",
+    "russian": "извините",
+    "part_of_speech": "междометие",
+    "example_isv": "Izvinite, kde jest...?",
+    "example_ru": "Извините, где...?",
+    "source_status": "draft"
+  },
+  {
+    "latin": "oprosti",
+    "cyrillic": "опрости",
+    "russian": "прости",
+    "part_of_speech": "междометие",
+    "example_isv": "Oprosti mene.",
+    "example_ru": "Прости меня.",
+    "source_status": "draft"
+  },
+  {
+    "latin": "da, dobro",
+    "cyrillic": "да, добро",
+    "russian": "да, хорошо",
+    "part_of_speech": "выражение",
+    "example_isv": "Da, dobro.",
+    "example_ru": "Да, хорошо.",
+    "source_status": "draft"
+  },
+  {
+    "latin": "pomoc",
+    "cyrillic": "помоц",
+    "russian": "помощь",
+    "part_of_speech": "существительное",
+    "example_isv": "potrěbujem pomoć",
+    "example_ru": "мне нужна помощь",
+    "source_status": "draft"
+  },
+  {
+    "latin": "pomoći",
+    "cyrillic": "помоћи",
+    "russian": "помочь",
+    "part_of_speech": "глагол",
+    "example_isv": "Možeš mi pomoći?",
+    "example_ru": "Можешь мне помочь?",
+    "source_status": "draft"
+  },
+  {
+    "latin": "prěd",
+    "cyrillic": "пред",
+    "russian": "перед; до",
+    "part_of_speech": "предлог",
+    "example_isv": "prěd domom",
+    "example_ru": "перед домом",
+    "source_status": "draft"
+  },
+  {
+    "latin": "v",
+    "cyrillic": "в",
+    "russian": "в",
+    "part_of_speech": "предлог",
+    "example_isv": "v gradu",
+    "example_ru": "в городе",
+    "source_status": "draft"
+  },
+  {
+    "latin": "na",
+    "cyrillic": "на",
+    "russian": "на",
+    "part_of_speech": "предлог",
+    "example_isv": "na stole",
+    "example_ru": "на столе",
+    "source_status": "draft"
+  },
+  {
+    "latin": "s",
+    "cyrillic": "с",
+    "russian": "с",
+    "part_of_speech": "предлог",
+    "example_isv": "s prijateljem",
+    "example_ru": "с другом",
+    "source_status": "draft"
+  },
+  {
+    "latin": "bez",
+    "cyrillic": "без",
+    "russian": "без",
+    "part_of_speech": "предлог",
+    "example_isv": "bez vody",
+    "example_ru": "без воды",
+    "source_status": "draft"
+  },
+  {
+    "latin": "do",
+    "cyrillic": "до",
+    "russian": "до",
+    "part_of_speech": "предлог",
+    "example_isv": "do jutra",
+    "example_ru": "до завтра",
+    "source_status": "draft"
+  },
+  {
+    "latin": "od",
+    "cyrillic": "од",
+    "russian": "от",
+    "part_of_speech": "предлог",
+    "example_isv": "od mene",
+    "example_ru": "от меня",
+    "source_status": "draft"
+  },
+  {
+    "latin": "za",
+    "cyrillic": "за",
+    "russian": "за; для",
+    "part_of_speech": "предлог",
+    "example_isv": "za tebe",
+    "example_ru": "для тебя",
+    "source_status": "draft"
+  },
+  {
+    "latin": "k",
+    "cyrillic": "к",
+    "russian": "к",
+    "part_of_speech": "предлог",
+    "example_isv": "k domu",
+    "example_ru": "к дому",
+    "source_status": "draft"
+  },
+  {
+    "latin": "pod",
+    "cyrillic": "под",
+    "russian": "под",
+    "part_of_speech": "предлог",
+    "example_isv": "pod stolom",
+    "example_ru": "под столом",
+    "source_status": "draft"
+  },
+  {
+    "latin": "nad",
+    "cyrillic": "над",
+    "russian": "над",
+    "part_of_speech": "предлог",
+    "example_isv": "nad gradom",
+    "example_ru": "над городом",
+    "source_status": "draft"
+  },
+  {
+    "latin": "ruka",
+    "cyrillic": "рука",
+    "russian": "рука",
+    "part_of_speech": "существительное",
+    "example_isv": "moja ruka",
+    "example_ru": "моя рука",
+    "source_status": "draft"
+  },
+  {
+    "latin": "glava",
+    "cyrillic": "глава",
+    "russian": "голова",
+    "part_of_speech": "существительное",
+    "example_isv": "boli me glava",
+    "example_ru": "у меня болит голова",
+    "source_status": "draft"
+  },
+  {
+    "latin": "oko",
+    "cyrillic": "око",
+    "russian": "глаз",
+    "part_of_speech": "существительное",
+    "example_isv": "modro oko",
+    "example_ru": "голубой глаз",
+    "source_status": "draft"
+  },
+  {
+    "latin": "srce",
+    "cyrillic": "срце",
+    "russian": "сердце",
+    "part_of_speech": "существительное",
+    "example_isv": "dobro srce",
+    "example_ru": "доброе сердце",
+    "source_status": "draft"
+  },
+  {
+    "latin": "zdravje",
+    "cyrillic": "здравје",
+    "russian": "здоровье",
+    "part_of_speech": "существительное",
+    "example_isv": "zdravje jest važno",
+    "example_ru": "здоровье важно",
+    "source_status": "draft"
+  },
+  {
+    "latin": "bolěti",
+    "cyrillic": "болети",
+    "russian": "болеть",
+    "part_of_speech": "глагол",
+    "example_isv": "glava boli",
+    "example_ru": "голова болит",
+    "source_status": "draft"
+  },
+  {
+    "latin": "lěkar",
+    "cyrillic": "лекар",
+    "russian": "врач",
+    "part_of_speech": "существительное",
+    "example_isv": "gdě jest lěkar?",
+    "example_ru": "где врач?",
+    "source_status": "draft"
+  },
+  {
+    "latin": "pogoda",
+    "cyrillic": "погода",
+    "russian": "погода",
+    "part_of_speech": "существительное",
+    "example_isv": "kakva jest pogoda?",
+    "example_ru": "какая погода?",
+    "source_status": "draft"
+  },
+  {
+    "latin": "slunce",
+    "cyrillic": "слунце",
+    "russian": "солнце",
+    "part_of_speech": "существительное",
+    "example_isv": "jasno slunce",
+    "example_ru": "яркое солнце",
+    "source_status": "draft"
+  },
+  {
+    "latin": "měsec",
+    "cyrillic": "месец",
+    "russian": "месяц; луна",
+    "part_of_speech": "существительное",
+    "example_isv": "novy měsec",
+    "example_ru": "новый месяц",
+    "source_status": "draft"
+  },
+  {
+    "latin": "hvězda",
+    "cyrillic": "хвезда",
+    "russian": "звезда",
+    "part_of_speech": "существительное",
+    "example_isv": "daleka hvězda",
+    "example_ru": "далёкая звезда",
+    "source_status": "draft"
+  },
+  {
+    "latin": "more",
+    "cyrillic": "море",
+    "russian": "море",
+    "part_of_speech": "существительное",
+    "example_isv": "modro more",
+    "example_ru": "синее море",
+    "source_status": "draft"
+  },
+  {
+    "latin": "rěka",
+    "cyrillic": "река",
+    "russian": "река",
+    "part_of_speech": "существительное",
+    "example_isv": "široka rěka",
+    "example_ru": "широкая река",
+    "source_status": "draft"
+  },
+  {
+    "latin": "gora",
+    "cyrillic": "гора",
+    "russian": "гора",
+    "part_of_speech": "существительное",
+    "example_isv": "vysoka gora",
+    "example_ru": "высокая гора",
+    "source_status": "draft"
+  },
+  {
+    "latin": "les",
+    "cyrillic": "лес",
+    "russian": "лес",
+    "part_of_speech": "существительное",
+    "example_isv": "gusty les",
+    "example_ru": "густой лес",
+    "source_status": "draft"
+  },
+  {
+    "latin": "put",
+    "cyrillic": "пут",
+    "russian": "путь",
+    "part_of_speech": "существительное",
+    "example_isv": "dobry put",
+    "example_ru": "хороший путь",
+    "source_status": "draft"
+  },
+  {
+    "latin": "most",
+    "cyrillic": "мост",
+    "russian": "мост",
+    "part_of_speech": "существительное",
+    "example_isv": "stary most",
+    "example_ru": "старый мост",
+    "source_status": "draft"
+  },
+  {
+    "latin": "avto",
+    "cyrillic": "авто",
+    "russian": "машина; автомобиль",
+    "part_of_speech": "существительное",
+    "example_isv": "moje avto",
+    "example_ru": "моя машина",
+    "source_status": "draft"
+  },
+  {
+    "latin": "voz",
+    "cyrillic": "воз",
+    "russian": "поезд; транспорт",
+    "part_of_speech": "существительное",
+    "example_isv": "brzy voz",
+    "example_ru": "быстрый транспорт",
+    "source_status": "draft"
+  },
+  {
+    "latin": "novy",
+    "cyrillic": "новы",
+    "russian": "новый",
+    "part_of_speech": "прилагательное",
+    "example_isv": "novy den",
+    "example_ru": "новый день",
+    "source_status": "draft"
+  },
+  {
+    "latin": "stary",
+    "cyrillic": "стары",
+    "russian": "старый",
+    "part_of_speech": "прилагательное",
+    "example_isv": "stary grad",
+    "example_ru": "старый город",
+    "source_status": "draft"
+  },
+  {
+    "latin": "mlady",
+    "cyrillic": "млады",
+    "russian": "молодой",
+    "part_of_speech": "прилагательное",
+    "example_isv": "mlady člověk",
+    "example_ru": "молодой человек",
+    "source_status": "draft"
+  },
+  {
+    "latin": "brzy",
+    "cyrillic": "брзы",
+    "russian": "быстрый; скоро",
+    "part_of_speech": "прилагательное/наречие",
+    "example_isv": "brzy odgovor",
+    "example_ru": "быстрый ответ",
+    "source_status": "draft"
+  },
+  {
+    "latin": "spokojny",
+    "cyrillic": "спокојны",
+    "russian": "спокойный",
+    "part_of_speech": "прилагательное",
+    "example_isv": "spokojny den",
+    "example_ru": "спокойный день",
+    "source_status": "draft"
+  },
+  {
+    "latin": "važno",
+    "cyrillic": "важно",
+    "russian": "важно",
+    "part_of_speech": "наречие",
+    "example_isv": "To jest važno.",
+    "example_ru": "Это важно.",
+    "source_status": "draft"
+  },
+  {
+    "latin": "mnogo",
+    "cyrillic": "много",
+    "russian": "много",
+    "part_of_speech": "наречие",
+    "example_isv": "mnogo slov",
+    "example_ru": "много слов",
+    "source_status": "draft"
+  },
+  {
+    "latin": "malo",
+    "cyrillic": "мало",
+    "russian": "мало",
+    "part_of_speech": "наречие",
+    "example_isv": "malo časa",
+    "example_ru": "мало времени",
+    "source_status": "draft"
+  },
+  {
+    "latin": "vse",
+    "cyrillic": "все",
+    "russian": "всё; все",
+    "part_of_speech": "местоимение",
+    "example_isv": "vse jest dobro",
+    "example_ru": "всё хорошо",
+    "source_status": "draft"
+  },
+  {
+    "latin": "něšto",
+    "cyrillic": "њешто",
+    "russian": "что-то",
+    "part_of_speech": "местоимение",
+    "example_isv": "něšto novo",
+    "example_ru": "что-то новое",
+    "source_status": "draft"
+  },
+  {
+    "latin": "ničto",
+    "cyrillic": "ничто",
+    "russian": "ничто",
+    "part_of_speech": "местоимение",
+    "example_isv": "ničto ne znam",
+    "example_ru": "ничего не знаю",
+    "source_status": "draft"
+  },
+  {
+    "latin": "segda",
+    "cyrillic": "сегда",
+    "russian": "всегда",
+    "part_of_speech": "наречие",
+    "example_isv": "segda skupaj",
+    "example_ru": "всегда вместе",
+    "source_status": "draft"
+  },
+  {
+    "latin": "često",
+    "cyrillic": "често",
+    "russian": "часто",
+    "part_of_speech": "наречие",
+    "example_isv": "često čitam",
+    "example_ru": "часто читаю",
+    "source_status": "draft"
+  },
+  {
+    "latin": "redko",
+    "cyrillic": "редко",
+    "russian": "редко",
+    "part_of_speech": "наречие",
+    "example_isv": "redko govorim",
+    "example_ru": "редко говорю",
+    "source_status": "draft"
+  },
+  {
+    "latin": "sam",
+    "cyrillic": "сам",
+    "russian": "сам",
+    "part_of_speech": "местоимение",
+    "example_isv": "ja sam",
+    "example_ru": "я сам",
+    "source_status": "draft"
+  },
+  {
+    "latin": "drugy",
+    "cyrillic": "другы",
+    "russian": "другой",
+    "part_of_speech": "прилагательное",
+    "example_isv": "drugy den",
+    "example_ru": "другой день",
+    "source_status": "draft"
+  },
+  {
+    "latin": "jedin",
+    "cyrillic": "једин",
+    "russian": "один",
+    "part_of_speech": "числительное",
+    "example_isv": "jedin den",
+    "example_ru": "один день",
+    "source_status": "draft"
+  },
+  {
+    "latin": "dva",
+    "cyrillic": "два",
+    "russian": "два",
+    "part_of_speech": "числительное",
+    "example_isv": "dva slova",
+    "example_ru": "два слова",
+    "source_status": "draft"
+  },
+  {
+    "latin": "tri",
+    "cyrillic": "три",
+    "russian": "три",
+    "part_of_speech": "числительное",
+    "example_isv": "tri dni",
+    "example_ru": "три дня",
+    "source_status": "draft"
+  },
+  {
+    "latin": "četyri",
+    "cyrillic": "четыри",
+    "russian": "четыре",
+    "part_of_speech": "числительное",
+    "example_isv": "četyri knigi",
+    "example_ru": "четыре книги",
+    "source_status": "draft"
+  },
+  {
+    "latin": "pet",
+    "cyrillic": "пет",
+    "russian": "пять",
+    "part_of_speech": "числительное",
+    "example_isv": "pet minut",
+    "example_ru": "пять минут",
+    "source_status": "draft"
+  },
+  {
+    "latin": "svoj",
+    "cyrillic": "свой",
+    "russian": "свой",
+    "part_of_speech": "местоимение",
+    "example_isv": "To jest moja svoja kniga.",
+    "example_ru": "Это моя собственная книга.",
+    "source_status": "draft"
+  },
+  {
+    "latin": "jego",
+    "cyrillic": "јего",
+    "russian": "его",
+    "part_of_speech": "местоимение",
+    "example_isv": "To jest jego dom.",
+    "example_ru": "Это его дом.",
+    "source_status": "draft"
+  },
+  {
+    "latin": "jej",
+    "cyrillic": "јеј",
+    "russian": "её",
+    "part_of_speech": "местоимение",
+    "example_isv": "To jest jej kniga.",
+    "example_ru": "Это её книга.",
+    "source_status": "draft"
+  },
+  {
+    "latin": "jih",
+    "cyrillic": "јих",
+    "russian": "их; ихний",
+    "part_of_speech": "местоимение",
+    "example_isv": "Ja vidim jih.",
+    "example_ru": "Я вижу их.",
+    "source_status": "draft"
+  },
+  {
+    "latin": "one",
+    "cyrillic": "оне",
+    "russian": "они (жен./ср. род)",
+    "part_of_speech": "местоимение",
+    "example_isv": "One čitaju.",
+    "example_ru": "Они читают.",
+    "source_status": "draft"
+  },
+  {
+    "latin": "toj",
+    "cyrillic": "тој",
+    "russian": "тот; этот (м. род)",
+    "part_of_speech": "местоимение",
+    "example_isv": "Toj dom jest veliky.",
+    "example_ru": "Тот дом большой.",
+    "source_status": "draft"
+  },
+  {
+    "latin": "tutoj",
+    "cyrillic": "тутoј",
+    "russian": "этот (м. род)",
+    "part_of_speech": "местоимение",
+    "example_isv": "Tutoj člověk govori.",
+    "example_ru": "Этот человек говорит.",
+    "source_status": "draft"
+  },
+  {
+    "latin": "takoj",
+    "cyrillic": "такој",
+    "russian": "такой",
+    "part_of_speech": "местоимение",
+    "example_isv": "Takoj plan jest dobry.",
+    "example_ru": "Такой план хороший.",
+    "source_status": "draft"
+  },
+  {
+    "latin": "nebo",
+    "cyrillic": "небо",
+    "russian": "небо",
+    "part_of_speech": "существительное",
+    "example_isv": "Nebo jest jasno.",
+    "example_ru": "Небо ясное.",
+    "source_status": "draft"
+  },
+  {
+    "latin": "věk",
+    "cyrillic": "век",
+    "russian": "возраст; век",
+    "part_of_speech": "существительное",
+    "example_isv": "Koliko ti jest věk?",
+    "example_ru": "Сколько тебе лет?",
+    "source_status": "draft"
+  },
+  {
+    "latin": "mir",
+    "cyrillic": "мир",
+    "russian": "мир; покой",
+    "part_of_speech": "существительное",
+    "example_isv": "Mir jest važno.",
+    "example_ru": "Мир важен.",
+    "source_status": "draft"
+  },
+  {
+    "latin": "město",
+    "cyrillic": "место",
+    "russian": "город; населённый пункт",
+    "part_of_speech": "существительное",
+    "example_isv": "To jest staro město.",
+    "example_ru": "Это старый город.",
+    "source_status": "draft"
+  },
+  {
+    "latin": "dengy",
+    "cyrillic": "денгы",
+    "russian": "деньги",
+    "part_of_speech": "существительное",
+    "example_isv": "Gdě sųt moje dengy?",
+    "example_ru": "Где мои деньги?",
+    "source_status": "draft"
+  },
+  {
+    "latin": "Slovjan",
+    "cyrillic": "словјан",
+    "russian": "славянин",
+    "part_of_speech": "существительное",
+    "example_isv": "On jest Slovjan.",
+    "example_ru": "Он славянин.",
+    "source_status": "draft"
+  },
+  {
+    "latin": "muzej",
+    "cyrillic": "музеј",
+    "russian": "музей",
+    "part_of_speech": "существительное",
+    "example_isv": "Idemo v muzej.",
+    "example_ru": "Мы идём в музей.",
+    "source_status": "draft"
+  },
+  {
+    "latin": "napisati",
+    "cyrillic": "написати",
+    "russian": "написать",
+    "part_of_speech": "глагол",
+    "example_isv": "Ja hoču napisati pismo.",
+    "example_ru": "Я хочу написать письмо.",
+    "source_status": "draft"
+  },
+  {
+    "latin": "skazati",
+    "cyrillic": "сказати",
+    "russian": "сказать",
+    "part_of_speech": "глагол",
+    "example_isv": "Hoču skazati pravdu.",
+    "example_ru": "Хочу сказать правду.",
+    "source_status": "draft"
+  },
+  {
+    "latin": "kupiti",
+    "cyrillic": "купити",
+    "russian": "купить",
+    "part_of_speech": "глагол",
+    "example_isv": "Hoču kupiti knigu.",
+    "example_ru": "Хочу купить книгу.",
+    "source_status": "draft"
+  },
+  {
+    "latin": "žiti",
+    "cyrillic": "жити",
+    "russian": "жить",
+    "part_of_speech": "глагол",
+    "example_isv": "Ja hoču žiti v miru.",
+    "example_ru": "Я хочу жить в мире.",
+    "source_status": "draft"
+  },
+  {
+    "latin": "igrati",
+    "cyrillic": "играти",
+    "russian": "играть",
+    "part_of_speech": "глагол",
+    "example_isv": "Deti ljubęt igrati.",
+    "example_ru": "Дети любят играть.",
+    "source_status": "draft"
+  },
+  {
+    "latin": "stojati",
+    "cyrillic": "стојати",
+    "russian": "стоять; стоить",
+    "part_of_speech": "глагол",
+    "example_isv": "Koliko to stoji?",
+    "example_ru": "Сколько это стоит?",
+    "source_status": "draft"
+  },
+  {
+    "latin": "interesny",
+    "cyrillic": "интересны",
+    "russian": "интересный",
+    "part_of_speech": "прилагательное",
+    "example_isv": "To jest interesny tekst.",
+    "example_ru": "Это интересный текст.",
+    "source_status": "draft"
+  },
+  {
+    "latin": "bystry",
+    "cyrillic": "быстры",
+    "russian": "быстрый",
+    "part_of_speech": "прилагательное",
+    "example_isv": "On jest bystry.",
+    "example_ru": "Он быстрый.",
+    "source_status": "draft"
+  },
+  {
+    "latin": "tihy",
+    "cyrillic": "тихы",
+    "russian": "тихий",
+    "part_of_speech": "прилагательное",
+    "example_isv": "Tihy glas.",
+    "example_ru": "Тихий голос.",
+    "source_status": "draft"
+  },
+  {
+    "latin": "zrozumlivy",
+    "cyrillic": "зрозумливы",
+    "russian": "понятный; доступный для понимания",
+    "part_of_speech": "прилагательное",
+    "example_isv": "To jest zrozumlivy tekst.",
+    "example_ru": "Это понятный текст.",
+    "source_status": "draft"
+  },
+  {
+    "latin": "bystro",
+    "cyrillic": "быстро",
+    "russian": "быстро",
+    "part_of_speech": "наречие",
+    "example_isv": "Govori bystro.",
+    "example_ru": "Говори быстро.",
+    "source_status": "draft"
+  },
+  {
+    "latin": "tiho",
+    "cyrillic": "тихо",
+    "russian": "тихо",
+    "part_of_speech": "наречие",
+    "example_isv": "Govori tiho.",
+    "example_ru": "Говори тихо.",
+    "source_status": "draft"
+  },
+  {
+    "latin": "velmi",
+    "cyrillic": "велми",
+    "russian": "очень",
+    "part_of_speech": "наречие",
+    "example_isv": "To jest velmi dobro.",
+    "example_ru": "Это очень хорошо.",
+    "source_status": "draft"
+  },
+  {
+    "latin": "tutaj",
+    "cyrillic": "тутај",
+    "russian": "здесь",
+    "part_of_speech": "наречие",
+    "example_isv": "Ja jesm tutaj.",
+    "example_ru": "Я здесь.",
+    "source_status": "draft"
+  },
+  {
+    "latin": "vsegda",
+    "cyrillic": "всегда",
+    "russian": "всегда",
+    "part_of_speech": "наречие",
+    "example_isv": "Ja vsegda čitam.",
+    "example_ru": "Я всегда читаю.",
+    "source_status": "draft"
+  },
+  {
+    "latin": "nikogda",
+    "cyrillic": "никогда",
+    "russian": "никогда",
+    "part_of_speech": "наречие",
+    "example_isv": "Ja nikogda ne zabudu.",
+    "example_ru": "Я никогда не забуду.",
+    "source_status": "draft"
+  },
+  {
+    "latin": "někogda",
+    "cyrillic": "њекогда",
+    "russian": "иногда",
+    "part_of_speech": "наречие",
+    "example_isv": "Rabota doma někogda.",
+    "example_ru": "Иногда я работаю дома.",
+    "source_status": "draft"
+  },
+  {
+    "latin": "uže",
+    "cyrillic": "уже",
+    "russian": "уже",
+    "part_of_speech": "наречие",
+    "example_isv": "Ja uže znam to slovo.",
+    "example_ru": "Я уже знаю это слово.",
+    "source_status": "draft"
+  },
+  {
+    "latin": "ješče",
+    "cyrillic": "јешче",
+    "russian": "ещё; всё ещё",
+    "part_of_speech": "наречие",
+    "example_isv": "Ja ješče uču sę.",
+    "example_ru": "Я всё ещё учусь.",
+    "source_status": "draft"
+  },
+  {
+    "latin": "takože",
+    "cyrillic": "такоже",
+    "russian": "тоже; также",
+    "part_of_speech": "наречие",
+    "example_isv": "Ja takože razuměju.",
+    "example_ru": "Я тоже понимаю.",
+    "source_status": "draft"
+  },
+  {
+    "latin": "iz",
+    "cyrillic": "из",
+    "russian": "из; изнутри",
+    "part_of_speech": "предлог",
+    "example_isv": "Ja jesm iz Jakutska.",
+    "example_ru": "Я из Якутска.",
+    "source_status": "draft"
+  },
+  {
+    "latin": "po",
+    "cyrillic": "по",
+    "russian": "по; после; согласно",
+    "part_of_speech": "предлог",
+    "example_isv": "Idemo po ulici.",
+    "example_ru": "Мы идём по улице.",
+    "source_status": "draft"
+  },
+  {
+    "latin": "pri",
+    "cyrillic": "при",
+    "russian": "у; возле; при",
+    "part_of_speech": "предлог",
+    "example_isv": "Ja jesm pri domu.",
+    "example_ru": "Я возле дома.",
+    "source_status": "draft"
+  },
+  {
+    "latin": "o",
+    "cyrillic": "о",
+    "russian": "о; об",
+    "part_of_speech": "предлог",
+    "example_isv": "Govorimo o jeziku.",
+    "example_ru": "Мы говорим о языке.",
+    "source_status": "draft"
+  },
+  {
+    "latin": "meže",
+    "cyrillic": "меже",
+    "russian": "между",
+    "part_of_speech": "предлог",
+    "example_isv": "Meže dvoma domami.",
+    "example_ru": "Между двумя домами.",
+    "source_status": "draft"
+  },
+  {
+    "latin": "prěz",
+    "cyrillic": "през",
+    "russian": "через; сквозь",
+    "part_of_speech": "предлог",
+    "example_isv": "Idemo prěz most.",
+    "example_ru": "Мы идём через мост.",
+    "source_status": "draft"
+  },
+  {
+    "latin": "šest",
+    "cyrillic": "шест",
+    "russian": "шесть",
+    "part_of_speech": "числительное",
+    "example_isv": "Imam šest knig.",
+    "example_ru": "У меня шесть книг.",
+    "source_status": "draft"
+  },
+  {
+    "latin": "sedm",
+    "cyrillic": "седм",
+    "russian": "семь",
+    "part_of_speech": "числительное",
+    "example_isv": "Sedm dni.",
+    "example_ru": "Семь дней.",
+    "source_status": "draft"
+  },
+  {
+    "latin": "osm",
+    "cyrillic": "осм",
+    "russian": "восемь",
+    "part_of_speech": "числительное",
+    "example_isv": "Osm ljudi.",
+    "example_ru": "Восемь людей.",
+    "source_status": "draft"
+  },
+  {
+    "latin": "devet",
+    "cyrillic": "девет",
+    "russian": "девять",
+    "part_of_speech": "числительное",
+    "example_isv": "Devet slov.",
+    "example_ru": "Девять слов.",
+    "source_status": "draft"
+  },
+  {
+    "latin": "deset",
+    "cyrillic": "десет",
+    "russian": "десять",
+    "part_of_speech": "числительное",
+    "example_isv": "Deset minut.",
+    "example_ru": "Десять минут.",
+    "source_status": "draft"
+  },
+  {
+    "latin": "blagodariti",
+    "cyrillic": "благодарити",
+    "russian": "благодарить",
+    "part_of_speech": "глагол",
+    "example_isv": "Hoču blagodariti tebe.",
+    "example_ru": "Хочу поблагодарить тебя.",
+    "source_status": "draft"
+  },
+  {
+    "latin": "sretno",
+    "cyrillic": "сретно",
+    "russian": "удачно; счастливого пути",
+    "part_of_speech": "наречие",
+    "example_isv": "Sretno!",
+    "example_ru": "Удачи!",
+    "source_status": "draft"
+  },
+  {
+    "latin": "každy",
+    "cyrillic": "кажды",
+    "russian": "каждый",
+    "part_of_speech": "местоимение",
+    "example_isv": "Každy den uču sę.",
+    "example_ru": "Каждый день я учусь.",
+    "source_status": "draft"
+  },
+  {
+    "latin": "narod",
+    "cyrillic": "народ",
+    "russian": "народ; люди",
+    "part_of_speech": "существительное",
+    "example_isv": "Slovjanski narod.",
+    "example_ru": "Славянский народ.",
+    "source_status": "draft"
+  },
+  {
+    "latin": "pes",
+    "cyrillic": "пес",
+    "russian": "собака",
+    "part_of_speech": "существительное",
+    "example_isv": "Moj pes jest dobry.",
+    "example_ru": "Моя собака добрая.",
+    "source_status": "draft"
+  },
+  {
+    "latin": "volk",
+    "cyrillic": "волк",
+    "russian": "волк",
+    "part_of_speech": "существительное",
+    "example_isv": "Volk živi v lesu.",
+    "example_ru": "Волк живёт в лесу.",
+    "source_status": "draft"
+  },
+  {
+    "latin": "morje",
+    "cyrillic": "морје",
+    "russian": "море",
+    "part_of_speech": "существительное",
+    "example_isv": "Morje jest veliko.",
+    "example_ru": "Море большое.",
+    "source_status": "draft"
+  },
+  {
+    "latin": "zemja",
+    "cyrillic": "земја",
+    "russian": "земля; страна",
+    "part_of_speech": "существительное",
+    "example_isv": "Naša zemja.",
+    "example_ru": "Наша земля.",
+    "source_status": "draft"
+  },
+  {
+    "latin": "kost",
+    "cyrillic": "кост",
+    "russian": "кость",
+    "part_of_speech": "существительное",
+    "example_isv": "Kost jest tvrda.",
+    "example_ru": "Кость твёрдая.",
+    "source_status": "draft"
+  },
+  {
+    "latin": "kamen",
+    "cyrillic": "камен",
+    "russian": "камень",
+    "part_of_speech": "существительное",
+    "example_isv": "Maly kamen.",
+    "example_ru": "Маленький камень.",
+    "source_status": "draft"
+  },
+  {
+    "latin": "ovca",
+    "cyrillic": "овца",
+    "russian": "овца",
+    "part_of_speech": "существительное",
+    "example_isv": "Ovca jest v polju.",
+    "example_ru": "Овца в поле.",
+    "source_status": "draft"
+  },
+  {
+    "latin": "konj",
+    "cyrillic": "конј",
+    "russian": "лошадь",
+    "part_of_speech": "существительное",
+    "example_isv": "Konj běži.",
+    "example_ru": "Лошадь бежит.",
+    "source_status": "draft"
+  },
+  {
+    "latin": "volna",
+    "cyrillic": "волна",
+    "russian": "шерсть; волна",
+    "part_of_speech": "существительное",
+    "example_isv": "Měka volna.",
+    "example_ru": "Мягкая шерсть.",
+    "source_status": "draft"
+  },
+  {
+    "latin": "brěme",
+    "cyrillic": "бреме",
+    "russian": "груз; ноша",
+    "part_of_speech": "существительное",
+    "example_isv": "Težko brěme.",
+    "example_ru": "Тяжёлый груз.",
+    "source_status": "draft"
+  },
+  {
+    "latin": "gospodar",
+    "cyrillic": "господар",
+    "russian": "хозяин; господин",
+    "part_of_speech": "существительное",
+    "example_isv": "Gospodar doma.",
+    "example_ru": "Хозяин дома.",
+    "source_status": "draft"
+  },
+  {
+    "latin": "paljto",
+    "cyrillic": "паљто",
+    "russian": "пальто",
+    "part_of_speech": "существительное",
+    "example_isv": "Moje paljto jest novo.",
+    "example_ru": "Моё пальто новое.",
+    "source_status": "draft"
+  },
+  {
+    "latin": "ravnina",
+    "cyrillic": "равнина",
+    "russian": "равнина",
+    "part_of_speech": "существительное",
+    "example_isv": "Široka ravnina.",
+    "example_ru": "Широкая равнина.",
+    "source_status": "draft"
+  },
+  {
+    "latin": "teply",
+    "cyrillic": "теплы",
+    "russian": "тёплый",
+    "part_of_speech": "прилагательное",
+    "example_isv": "Teply čaj.",
+    "example_ru": "Тёплый чай.",
+    "source_status": "draft"
+  },
+  {
+    "latin": "vladati",
+    "cyrillic": "владати",
+    "russian": "управлять; владеть",
+    "part_of_speech": "глагол",
+    "example_isv": "Vladati jezikom.",
+    "example_ru": "Владеть языком.",
+    "source_status": "draft"
+  },
+  {
+    "latin": "brati",
+    "cyrillic": "брати",
+    "russian": "брать",
+    "part_of_speech": "глагол",
+    "example_isv": "Brati knigu.",
+    "example_ru": "Брать книгу.",
+    "source_status": "draft"
+  },
+  {
+    "latin": "težky",
+    "cyrillic": "тежкы",
+    "russian": "тяжёлый",
+    "part_of_speech": "прилагательное",
+    "example_isv": "Težky stol.",
+    "example_ru": "Тяжёлый стол.",
+    "source_status": "draft"
+  },
+  {
+    "latin": "nositi",
+    "cyrillic": "носити",
+    "russian": "носить; переносить",
+    "part_of_speech": "глагол",
+    "example_isv": "Nositi torbu.",
+    "example_ru": "Носить сумку.",
+    "source_status": "draft"
+  },
+  {
+    "latin": "věděti",
+    "cyrillic": "ведети",
+    "russian": "ведать; знать",
+    "part_of_speech": "глагол",
+    "example_isv": "Hoču věděti pravdu.",
+    "example_ru": "Хочу знать правду.",
+    "source_status": "draft"
+  },
+  {
+    "latin": "nula",
+    "cyrillic": "нула",
+    "russian": "ноль",
+    "part_of_speech": "числительное",
+    "example_isv": "Nula problemov.",
+    "example_ru": "Ноль проблем.",
+    "source_status": "draft"
+  },
+  {
+    "latin": "jedinnadset",
+    "cyrillic": "јединнадсет",
+    "russian": "одиннадцать",
+    "part_of_speech": "числительное",
+    "example_isv": "Jedinnadset dni.",
+    "example_ru": "Одиннадцать дней.",
+    "source_status": "draft"
+  },
+  {
+    "latin": "dvanadset",
+    "cyrillic": "дванадсет",
+    "russian": "двенадцать",
+    "part_of_speech": "числительное",
+    "example_isv": "Dvanadset dni.",
+    "example_ru": "Двенадцать дней.",
+    "source_status": "draft"
+  },
+  {
+    "latin": "trinadset",
+    "cyrillic": "тринадсет",
+    "russian": "тринадцать",
+    "part_of_speech": "числительное",
+    "example_isv": "Trinadset slov.",
+    "example_ru": "Тринадцать слов.",
+    "source_status": "draft"
+  },
+  {
+    "latin": "četyrinadset",
+    "cyrillic": "четырнадсет",
+    "russian": "четырнадцать",
+    "part_of_speech": "числительное",
+    "example_isv": "Četyrinadset ljudi.",
+    "example_ru": "Четырнадцать человек.",
+    "source_status": "draft"
+  },
+  {
+    "latin": "petnadset",
+    "cyrillic": "петнадсет",
+    "russian": "пятнадцать",
+    "part_of_speech": "числительное",
+    "example_isv": "Petnadset minut.",
+    "example_ru": "Пятнадцать минут.",
+    "source_status": "draft"
+  },
+  {
+    "latin": "šestnadset",
+    "cyrillic": "шестнадсет",
+    "russian": "шестнадцать",
+    "part_of_speech": "числительное",
+    "example_isv": "Šestnadset dni.",
+    "example_ru": "Шестнадцать дней.",
+    "source_status": "draft"
+  },
+  {
+    "latin": "sedmnadset",
+    "cyrillic": "седмнадсет",
+    "russian": "семнадцать",
+    "part_of_speech": "числительное",
+    "example_isv": "Sedmnadset slov.",
+    "example_ru": "Семнадцать слов.",
+    "source_status": "draft"
+  },
+  {
+    "latin": "osmnadset",
+    "cyrillic": "осмнадсет",
+    "russian": "восемнадцать",
+    "part_of_speech": "числительное",
+    "example_isv": "Osmnadset let.",
+    "example_ru": "Восемнадцать лет.",
+    "source_status": "draft"
+  },
+  {
+    "latin": "devetnadset",
+    "cyrillic": "деветнадсет",
+    "russian": "девятнадцать",
+    "part_of_speech": "числительное",
+    "example_isv": "Devetnadset minut.",
+    "example_ru": "Девятнадцать минут.",
+    "source_status": "draft"
+  },
+  {
+    "latin": "dvadeset",
+    "cyrillic": "двадесет",
+    "russian": "двадцать",
+    "part_of_speech": "числительное",
+    "example_isv": "Dvadeset dni.",
+    "example_ru": "Двадцать дней.",
+    "source_status": "draft"
+  },
+  {
+    "latin": "trideset",
+    "cyrillic": "тридесет",
+    "russian": "тридцать",
+    "part_of_speech": "числительное",
+    "example_isv": "Trideset slov.",
+    "example_ru": "Тридцать слов.",
+    "source_status": "draft"
+  },
+  {
+    "latin": "sto",
+    "cyrillic": "сто",
+    "russian": "сто",
+    "part_of_speech": "числительное",
+    "example_isv": "Sto ljudi.",
+    "example_ru": "Сто человек.",
+    "source_status": "draft"
+  },
+  {
+    "latin": "prvy",
+    "cyrillic": "првы",
+    "russian": "первый",
+    "part_of_speech": "числительное",
+    "example_isv": "Prvy den.",
+    "example_ru": "Первый день.",
+    "source_status": "draft"
+  },
+  {
+    "latin": "drugi",
+    "cyrillic": "други",
+    "russian": "второй",
+    "part_of_speech": "числительное",
+    "example_isv": "Drugi den.",
+    "example_ru": "Второй день.",
+    "source_status": "draft"
+  },
+  {
+    "latin": "tretji",
+    "cyrillic": "третји",
+    "russian": "третий",
+    "part_of_speech": "числительное",
+    "example_isv": "Tretji den.",
+    "example_ru": "Третий день.",
+    "source_status": "draft"
+  },
+  {
+    "latin": "četvrty",
+    "cyrillic": "четврты",
+    "russian": "четвёртый",
+    "part_of_speech": "числительное",
+    "example_isv": "Četvrty den.",
+    "example_ru": "Четвёртый день.",
+    "source_status": "draft"
+  },
+  {
+    "latin": "pety",
+    "cyrillic": "петы",
+    "russian": "пятый",
+    "part_of_speech": "числительное",
+    "example_isv": "Pety den.",
+    "example_ru": "Пятый день.",
+    "source_status": "draft"
+  },
+  {
+    "latin": "desety",
+    "cyrillic": "десяты",
+    "russian": "десятый",
+    "part_of_speech": "числительное",
+    "example_isv": "Desety den.",
+    "example_ru": "Десятый день.",
+    "source_status": "draft"
+  },
+  {
+    "latin": "polovina",
+    "cyrillic": "половина",
+    "russian": "половина",
+    "part_of_speech": "существительное",
+    "example_isv": "Polovina časa.",
+    "example_ru": "Половина времени.",
+    "source_status": "draft"
+  },
+  {
+    "latin": "tretjina",
+    "cyrillic": "третјина",
+    "russian": "треть",
+    "part_of_speech": "существительное",
+    "example_isv": "Tretjina knigy.",
+    "example_ru": "Треть книги.",
+    "source_status": "draft"
+  },
+  {
+    "latin": "četvrtina",
+    "cyrillic": "четвртина",
+    "russian": "четверть",
+    "part_of_speech": "существительное",
+    "example_isv": "Četvrtina časa.",
+    "example_ru": "Четверть часа.",
+    "source_status": "draft"
+  },
+  {
+    "latin": "jednokratno",
+    "cyrillic": "једнократно",
+    "russian": "однократно; один раз",
+    "part_of_speech": "наречие",
+    "example_isv": "To se děje jednokratno.",
+    "example_ru": "Это происходит один раз.",
+    "source_status": "draft"
+  },
+  {
+    "latin": "dvakratno",
+    "cyrillic": "два кратно",
+    "russian": "дважды",
+    "part_of_speech": "наречие",
+    "example_isv": "Povtori dvakratno.",
+    "example_ru": "Повтори дважды.",
+    "source_status": "draft"
+  },
+  {
+    "latin": "trikratno",
+    "cyrillic": "трикратно",
+    "russian": "трижды",
+    "part_of_speech": "наречие",
+    "example_isv": "Povtori trikratno.",
+    "example_ru": "Повтори трижды.",
+    "source_status": "draft"
+  },
+  {
+    "latin": "vsi",
+    "cyrillic": "вси",
+    "russian": "все",
+    "part_of_speech": "местоимение",
+    "example_isv": "Vsi sųt tutaj.",
+    "example_ru": "Все здесь.",
+    "source_status": "draft"
+  },
+  {
+    "latin": "dlja",
+    "cyrillic": "для",
+    "russian": "для",
+    "part_of_speech": "предлог",
+    "example_isv": "To jest d lja tebe.",
+    "example_ru": "Это для тебя.",
+    "source_status": "draft"
+  },
+  {
+    "latin": "ale",
+    "cyrillic": "але",
+    "russian": "но; однако",
+    "part_of_speech": "союз",
+    "example_isv": "Hoču, ale ne mogu.",
+    "example_ru": "Хочу, но не могу.",
+    "source_status": "draft"
+  },
+  {
+    "latin": "ktory",
+    "cyrillic": "кторы",
+    "russian": "который; какой",
+    "part_of_speech": "местоимение",
+    "example_isv": "Ktory dom?",
+    "example_ru": "Который дом?",
+    "source_status": "draft"
+  },
+  {
+    "latin": "kdyby",
+    "cyrillic": "кдыбы",
+    "russian": "если бы",
+    "part_of_speech": "союз",
+    "example_isv": "Kdyby ja znal.",
+    "example_ru": "Если бы я знал.",
+    "source_status": "draft"
+  },
+  {
+    "latin": "više",
+    "cyrillic": "више",
+    "russian": "больше",
+    "part_of_speech": "наречие",
+    "example_isv": "Hoču više vody.",
+    "example_ru": "Хочу больше воды.",
+    "source_status": "draft"
+  },
+  {
+    "latin": "zvati",
+    "cyrillic": "звати",
+    "russian": "звать; называть",
+    "part_of_speech": "глагол",
+    "example_isv": "Kako te zvati?",
+    "example_ru": "Как тебя называть?",
+    "source_status": "draft"
+  },
+  {
+    "latin": "veselo",
+    "cyrillic": "весело",
+    "russian": "весело; радостно",
+    "part_of_speech": "наречие",
+    "example_isv": "Deti igraju veselo.",
+    "example_ru": "Дети играют весело.",
+    "source_status": "draft"
+  },
+  {
+    "latin": "praznovanje",
+    "cyrillic": "празнованје",
+    "russian": "празднование; праздник",
+    "part_of_speech": "существительное",
+    "example_isv": "Praznovanje jest dnes.",
+    "example_ru": "Праздник сегодня.",
+    "source_status": "draft"
+  },
+  {
+    "latin": "hvaliti",
+    "cyrillic": "хвалити",
+    "russian": "хвалить",
+    "part_of_speech": "глагол",
+    "example_isv": "Hvaliti prijatelja.",
+    "example_ru": "Хвалить друга.",
+    "source_status": "draft"
+  },
+  {
+    "latin": "pozvoliti",
+    "cyrillic": "позволити",
+    "russian": "позволить",
+    "part_of_speech": "глагол",
+    "example_isv": "Pozvoli mi govoriti.",
+    "example_ru": "Позволь мне говорить.",
+    "source_status": "draft"
+  },
+  {
+    "latin": "rěkti",
+    "cyrillic": "ретки",
+    "russian": "сказать; произнести",
+    "part_of_speech": "глагол",
+    "example_isv": "Što hočeš rěkti?",
+    "example_ru": "Что ты хочешь сказать?",
+    "source_status": "draft"
+  },
+  {
+    "latin": "izběgnuti",
+    "cyrillic": "избегнути",
+    "russian": "избежать; убежать",
+    "part_of_speech": "глагол",
+    "example_isv": "Izběgnuti problem.",
+    "example_ru": "Избежать проблемы.",
+    "source_status": "draft"
+  },
+  {
+    "latin": "uslyšati",
+    "cyrillic": "услышати",
+    "russian": "услышать",
+    "part_of_speech": "глагол",
+    "example_isv": "Hoču uslyšati odgovor.",
+    "example_ru": "Хочу услышать ответ.",
+    "source_status": "draft"
+  },
+  {
+    "latin": "voziti",
+    "cyrillic": "возити",
+    "russian": "возить; перевозить",
+    "part_of_speech": "глагол",
+    "example_isv": "Voziti ljude.",
+    "example_ru": "Перевозить людей.",
+    "source_status": "draft"
+  },
+  {
+    "latin": "tegati",
+    "cyrillic": "тегати",
+    "russian": "тянуть; тащить",
+    "part_of_speech": "глагол",
+    "example_isv": "Tegati težky voz.",
+    "example_ru": "Тянуть тяжёлую телегу.",
+    "source_status": "draft"
+  },
+  {
+    "latin": "vozvyšenost",
+    "cyrillic": "возвышеност",
+    "russian": "возвышенность; холм",
+    "part_of_speech": "существительное",
+    "example_isv": "Vysoka vozvyšenost.",
+    "example_ru": "Высокий холм.",
+    "source_status": "draft"
+  },
+  {
+    "latin": "teplo",
+    "cyrillic": "тепло",
+    "russian": "тепло; тёплая погода",
+    "part_of_speech": "существительное/наречие",
+    "example_isv": "V komnati jest teplo.",
+    "example_ru": "В комнате тепло.",
+    "source_status": "draft"
+  },
+  {
+    "latin": "šola",
+    "cyrillic": "шола",
+    "russian": "школа",
+    "part_of_speech": "существительное",
+    "example_isv": "Ja idem v šolu.",
+    "example_ru": "Я иду в школу.",
+    "source_status": "draft"
+  },
+  {
+    "latin": "učitelj",
+    "cyrillic": "учитељ",
+    "russian": "учитель",
+    "part_of_speech": "существительное",
+    "example_isv": "Učitelj govori jasno.",
+    "example_ru": "Учитель говорит ясно.",
+    "source_status": "draft"
+  },
+  {
+    "latin": "učenik",
+    "cyrillic": "ученик",
+    "russian": "ученик; учащийся",
+    "part_of_speech": "существительное",
+    "example_isv": "Učenik čita knigu.",
+    "example_ru": "Ученик читает книгу.",
+    "source_status": "draft"
+  },
+  {
+    "latin": "trgovina",
+    "cyrillic": "трговина",
+    "russian": "магазин; торговля",
+    "part_of_speech": "существительное",
+    "example_isv": "Gdě jest trgovina?",
+    "example_ru": "Где магазин?",
+    "source_status": "draft"
+  },
+  {
+    "latin": "cěna",
+    "cyrillic": "цена",
+    "russian": "цена",
+    "part_of_speech": "существительное",
+    "example_isv": "Kakva jest cěna?",
+    "example_ru": "Какая цена?",
+    "source_status": "draft"
+  },
+  {
+    "latin": "telefon",
+    "cyrillic": "телефон",
+    "russian": "телефон",
+    "part_of_speech": "существительное",
+    "example_isv": "Moj telefon jest tut.",
+    "example_ru": "Мой телефон здесь.",
+    "source_status": "draft"
+  },
+  {
+    "latin": "kompjuter",
+    "cyrillic": "компјутер",
+    "russian": "компьютер",
+    "part_of_speech": "существительное",
+    "example_isv": "Ja rabotam na kompjuteru.",
+    "example_ru": "Я работаю за компьютером.",
+    "source_status": "draft"
+  },
+  {
+    "latin": "internet",
+    "cyrillic": "интернет",
+    "russian": "интернет",
+    "part_of_speech": "существительное",
+    "example_isv": "Internet ne rabota.",
+    "example_ru": "Интернет не работает.",
+    "source_status": "draft"
+  },
+  {
+    "latin": "ključ",
+    "cyrillic": "клјуч",
+    "russian": "ключ",
+    "part_of_speech": "существительное",
+    "example_isv": "Gdě jest ključ?",
+    "example_ru": "Где ключ?",
+    "source_status": "draft"
+  },
+  {
+    "latin": "torba",
+    "cyrillic": "торба",
+    "russian": "сумка",
+    "part_of_speech": "существительное",
+    "example_isv": "Moja torba jest težka.",
+    "example_ru": "Моя сумка тяжёлая.",
+    "source_status": "draft"
+  },
+  {
+    "latin": "odělo",
+    "cyrillic": "одело",
+    "russian": "одежда",
+    "part_of_speech": "существительное",
+    "example_isv": "Novo odělo.",
+    "example_ru": "Новая одежда.",
+    "source_status": "draft"
+  },
+  {
+    "latin": "jajce",
+    "cyrillic": "јајце",
+    "russian": "яйцо",
+    "part_of_speech": "существительное",
+    "example_isv": "Jedno jajce.",
+    "example_ru": "Одно яйцо.",
+    "source_status": "draft"
+  },
+  {
+    "latin": "ovocje",
+    "cyrillic": "овоцје",
+    "russian": "фрукты",
+    "part_of_speech": "существительное",
+    "example_isv": "Svęže ovocje.",
+    "example_ru": "Свежие фрукты.",
+    "source_status": "draft"
+  },
+  {
+    "latin": "zelenina",
+    "cyrillic": "зеленина",
+    "russian": "овощи",
+    "part_of_speech": "существительное",
+    "example_isv": "Kupiti zeleninu.",
+    "example_ru": "Купить овощи.",
+    "source_status": "draft"
+  },
+  {
+    "latin": "krompir",
+    "cyrillic": "кромпир",
+    "russian": "картофель",
+    "part_of_speech": "существительное",
+    "example_isv": "Variti krompir.",
+    "example_ru": "Варить картофель.",
+    "source_status": "draft"
+  },
+  {
+    "latin": "luk",
+    "cyrillic": "лук",
+    "russian": "лук (овощ)",
+    "part_of_speech": "существительное",
+    "example_isv": "Rezati luk.",
+    "example_ru": "Резать лук.",
+    "source_status": "draft"
+  },
+  {
+    "latin": "maslo",
+    "cyrillic": "масло",
+    "russian": "масло; сливочное масло",
+    "part_of_speech": "существительное",
+    "example_isv": "Hleb s maslom.",
+    "example_ru": "Хлеб с маслом.",
+    "source_status": "draft"
+  },
+  {
+    "latin": "med",
+    "cyrillic": "мед",
+    "russian": "мёд",
+    "part_of_speech": "существительное",
+    "example_isv": "Čaj s medom.",
+    "example_ru": "Чай с мёдом.",
+    "source_status": "draft"
+  },
+  {
+    "latin": "cukor",
+    "cyrillic": "цукор",
+    "russian": "сахар",
+    "part_of_speech": "существительное",
+    "example_isv": "Čaj bez cukora.",
+    "example_ru": "Чай без сахара.",
+    "source_status": "draft"
+  },
+  {
+    "latin": "juha",
+    "cyrillic": "јуха",
+    "russian": "суп",
+    "part_of_speech": "существительное",
+    "example_isv": "Topla juha.",
+    "example_ru": "Тёплый суп.",
+    "source_status": "draft"
+  },
+  {
+    "latin": "sok",
+    "cyrillic": "сок",
+    "russian": "сок",
+    "part_of_speech": "существительное",
+    "example_isv": "Jablokovy sok.",
+    "example_ru": "Яблочный сок.",
+    "source_status": "draft"
+  },
+  {
+    "latin": "bolnica",
+    "cyrillic": "болница",
+    "russian": "больница",
+    "part_of_speech": "существительное",
+    "example_isv": "Gdě jest bolnica?",
+    "example_ru": "Где больница?",
+    "source_status": "draft"
+  },
+  {
+    "latin": "apteka",
+    "cyrillic": "аптека",
+    "russian": "аптека",
+    "part_of_speech": "существительное",
+    "example_isv": "Apteka jest blizko.",
+    "example_ru": "Аптека рядом.",
+    "source_status": "draft"
+  },
+  {
+    "latin": "pošta",
+    "cyrillic": "пошта",
+    "russian": "почта",
+    "part_of_speech": "существительное",
+    "example_isv": "Pošta jest zatvorena.",
+    "example_ru": "Почта закрыта.",
+    "source_status": "draft"
+  },
+  {
+    "latin": "hotel",
+    "cyrillic": "хотел",
+    "russian": "отель; гостиница",
+    "part_of_speech": "существительное",
+    "example_isv": "Naš hotel jest blizko.",
+    "example_ru": "Наша гостиница рядом.",
+    "source_status": "draft"
+  },
+  {
+    "latin": "stanica",
+    "cyrillic": "станица",
+    "russian": "станция; остановка",
+    "part_of_speech": "существительное",
+    "example_isv": "Autobusna stanica.",
+    "example_ru": "Автобусная остановка.",
+    "source_status": "draft"
+  },
+  {
+    "latin": "račun",
+    "cyrillic": "рачун",
+    "russian": "счёт; расчёт",
+    "part_of_speech": "существительное",
+    "example_isv": "Račun, prosim.",
+    "example_ru": "Счёт, пожалуйста.",
+    "source_status": "draft"
+  },
+  {
+    "latin": "platiti",
+    "cyrillic": "платити",
+    "russian": "платить; оплатить",
+    "part_of_speech": "глагол",
+    "example_isv": "Hoču platiti kartoj.",
+    "example_ru": "Я хочу оплатить картой.",
+    "source_status": "draft"
+  },
+  {
+    "latin": "prodati",
+    "cyrillic": "продати",
+    "russian": "продать",
+    "part_of_speech": "глагол",
+    "example_isv": "Prodati staro avto.",
+    "example_ru": "Продать старую машину.",
+    "source_status": "draft"
+  },
+  {
+    "latin": "otvoriti",
+    "cyrillic": "отворити",
+    "russian": "открыть",
+    "part_of_speech": "глагол",
+    "example_isv": "Otvori okno.",
+    "example_ru": "Открой окно.",
+    "source_status": "draft"
+  },
+  {
+    "latin": "zatvoriti",
+    "cyrillic": "затворити",
+    "russian": "закрыть",
+    "part_of_speech": "глагол",
+    "example_isv": "Zatvori vrata.",
+    "example_ru": "Закрой дверь.",
+    "source_status": "draft"
+  },
+  {
+    "latin": "mysliti",
+    "cyrillic": "мыслити",
+    "russian": "думать; мыслить",
+    "part_of_speech": "глагол",
+    "example_isv": "Ja myslju o tom.",
+    "example_ru": "Я думаю об этом.",
+    "source_status": "draft"
+  },
+  {
+    "latin": "otgovor",
+    "cyrillic": "отговор",
+    "russian": "ответ",
+    "part_of_speech": "существительное",
+    "example_isv": "Daj mi otgovor.",
+    "example_ru": "Дай мне ответ.",
+    "source_status": "draft"
+  },
+  {
+    "latin": "pytanje",
+    "cyrillic": "пытанје",
+    "russian": "вопрос",
+    "part_of_speech": "существительное",
+    "example_isv": "Imam jedno pytanje.",
+    "example_ru": "У меня один вопрос.",
+    "source_status": "draft"
+  },
+  {
+    "latin": "problem",
+    "cyrillic": "проблем",
+    "russian": "проблема",
+    "part_of_speech": "существительное",
+    "example_isv": "To ne jest problem.",
+    "example_ru": "Это не проблема.",
+    "source_status": "draft"
+  },
+  {
+    "latin": "rěšenje",
+    "cyrillic": "решенје",
+    "russian": "решение",
+    "part_of_speech": "существительное",
+    "example_isv": "Našli jesmo rěšenje.",
+    "example_ru": "Мы нашли решение.",
+    "source_status": "draft"
+  },
+  {
+    "latin": "život",
+    "cyrillic": "живот",
+    "russian": "жизнь",
+    "part_of_speech": "существительное",
+    "example_isv": "Život jest interesny.",
+    "example_ru": "Жизнь интересная.",
+    "source_status": "draft"
+  },
+  {
+    "latin": "glad",
+    "cyrillic": "глад",
+    "russian": "голод",
+    "part_of_speech": "существительное",
+    "example_isv": "Ja imam glad.",
+    "example_ru": "Я голоден.",
+    "source_status": "draft"
+  },
+  {
+    "latin": "žed",
+    "cyrillic": "жед",
+    "russian": "жажда",
+    "part_of_speech": "существительное",
+    "example_isv": "Ja imam žed.",
+    "example_ru": "Я хочу пить.",
+    "source_status": "draft"
+  },
+  {
+    "latin": "hladny",
+    "cyrillic": "хладны",
+    "russian": "голодный",
+    "part_of_speech": "прилагательное",
+    "example_isv": "Ja jesm hladny.",
+    "example_ru": "Я голоден.",
+    "source_status": "draft"
+  },
+  {
+    "latin": "žedny",
+    "cyrillic": "жедны",
+    "russian": "испытывающий жажду",
+    "part_of_speech": "прилагательное",
+    "example_isv": "On jest žedny.",
+    "example_ru": "Он хочет пить.",
+    "source_status": "draft"
+  },
+  {
+    "latin": "vesely",
+    "cyrillic": "веселы",
+    "russian": "весёлый",
+    "part_of_speech": "прилагательное",
+    "example_isv": "Vesely člověk.",
+    "example_ru": "Весёлый человек.",
+    "source_status": "draft"
+  },
+  {
+    "latin": "smutny",
+    "cyrillic": "смутны",
+    "russian": "грустный",
+    "part_of_speech": "прилагательное",
+    "example_isv": "Ona jest smutna.",
+    "example_ru": "Она грустная.",
+    "source_status": "draft"
+  },
+  {
+    "latin": "umorjeny",
+    "cyrillic": "уморјены",
+    "russian": "уставший",
+    "part_of_speech": "прилагательное",
+    "example_isv": "Ja jesm unavjeny.",
+    "example_ru": "Я устал.",
+    "source_status": "draft"
+  },
+  {
+    "latin": "možno",
+    "cyrillic": "можно",
+    "russian": "можно; возможно",
+    "part_of_speech": "наречие",
+    "example_isv": "Možno li?",
+    "example_ru": "Можно ли?",
+    "source_status": "draft"
+  },
+  {
+    "latin": "potrěbny",
+    "cyrillic": "потребны",
+    "russian": "нужный; необходимый",
+    "part_of_speech": "прилагательное",
+    "example_isv": "To jest potrěbno.",
+    "example_ru": "Это необходимо.",
+    "source_status": "draft"
+  },
+  {
+    "latin": "lěhky",
+    "cyrillic": "лехкы",
+    "russian": "лёгкий; нетрудный",
+    "part_of_speech": "прилагательное",
+    "example_isv": "Lěhka zadača.",
+    "example_ru": "Лёгкая задача.",
+    "source_status": "draft"
+  },
+  {
+    "latin": "težko",
+    "cyrillic": "тежко",
+    "russian": "трудно; тяжело",
+    "part_of_speech": "наречие",
+    "example_isv": "To jest težko.",
+    "example_ru": "Это трудно.",
+    "source_status": "draft"
+  },
+  {
+    "latin": "jasno",
+    "cyrillic": "јасно",
+    "russian": "ясно; понятно",
+    "part_of_speech": "наречие",
+    "example_isv": "Jasno, hvala.",
+    "example_ru": "Понятно, спасибо.",
+    "source_status": "draft"
+  },
+  {
+    "latin": "pravda",
+    "cyrillic": "правда",
+    "russian": "правда",
+    "part_of_speech": "существительное",
+    "example_isv": "To jest pravda.",
+    "example_ru": "Это правда.",
+    "source_status": "draft"
+  }
+]
