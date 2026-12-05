@@ -20,12 +20,12 @@
 - `npm run check`: **12/12 PASS**.
 - `node --check src/lib/progress-state.js`: PASS.
 - `tsc --noEmit`: PASS локально на глобальном TypeScript 5.8.3.
-- npm install/audit и Vite build: не подтверждены в локальном контейнере из-за DNS недоступности npm registry. Они обязательны в GitHub Actions PR check.
+- GitHub Actions подтвердил успешную установку npm-зависимостей, но первый `npm audit` нашёл 1 high advisory в Vite 7.2.2; зависимость обновлена до 7.3.8. Повторный аудит, tests, TypeScript и Vite build ещё ожидают CI.
 - RLS проверен чтением каталога политик Supabase; negative tests с двумя аккаунтами ещё нужны.
 
 ## Осталось до релиза
 
-1. Дождаться GitHub Actions проверки PR; при успехе забрать CI-generated `package-lock.json`, добавить его и переключить CI на `npm ci`.
+1. Дождаться повторного GitHub Actions после обновления Vite; забрать CI-generated `package-lock.json`, добавить его и переключить CI на `npm ci`.
 2. Проверить настройки GitHub Pages → GitHub Actions.
 3. Проверить Site URL/Redirect URLs Supabase.
 4. Проверить deployment artifact и response headers на опубликованном домене.

@@ -48,7 +48,7 @@ npm run preview
 
 `https://medzuslovjansky-team.github.io/`
 
-Vite использует `base: '/'`, так как репозиторий называется `medzuslovjansky-academy.github.io` и публикуется в корне Pages-домена организации. Workflow `.github/workflows/deploy.yml` выполняет `npm ci`, аудит пакетов, тесты, проверку TypeScript и `vite build`; pull request проверяется без production-деплоя. Push в `main` собирает и публикует `dist/` через GitHub Actions.
+Vite использует `base: '/'`, так как репозиторий называется `medzuslovjansky-academy.github.io` и публикуется в корне Pages-домена организации. Workflow `.github/workflows/deploy.yml` выполняет `npm install`, аудит пакетов, тесты, проверку TypeScript и `vite build`; PR проверяется без production-деплоя. После успешной проверки CI-generated lockfile будет добавлен в репозиторий, а install step переключён на `npm ci`. Push в `main` собирает и публикует `dist/` через GitHub Actions.
 
 В GitHub Settings → Pages → Build and deployment → Source должно быть выбрано **GitHub Actions**. Этот параметр должен быть проверен в настройках репозитория перед первым workflow-деплоем.
 
