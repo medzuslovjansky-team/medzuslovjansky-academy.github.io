@@ -20,12 +20,12 @@
 - `npm run check`: **12/12 PASS**.
 - `node --check src/lib/progress-state.js`: PASS.
 - `tsc --noEmit`: PASS локально на глобальном TypeScript 5.8.3.
-- GitHub Actions подтвердил успешную установку npm-зависимостей, но первый `npm audit` нашёл 1 high advisory в Vite 7.2.2; зависимость обновлена до 7.3.8. Повторный аудит, tests, TypeScript и Vite build ещё ожидают CI.
+- GitHub Actions latest run: `npm install` PASS; `npm audit --audit-level=high` PASS (0 vulnerabilities); `npm run check` PASS; `tsc --noEmit` PASS; `npm run build` PASS. Первый аудит выявил Vite 7.2.2, обновлён до 7.3.8.
 - RLS проверен чтением каталога политик Supabase; negative tests с двумя аккаунтами ещё нужны.
 
 ## Осталось до релиза
 
-1. Дождаться повторного GitHub Actions после обновления Vite; забрать CI-generated `package-lock.json`, добавить его и переключить CI на `npm ci`.
+1. Добавить CI-generated `package-lock.json` (артефакт `v4-package-lock`, 35 KB) в корень репозитория и переключить install step на `npm ci`; затем повторить CI.
 2. Проверить настройки GitHub Pages → GitHub Actions.
 3. Проверить Site URL/Redirect URLs Supabase.
 4. Проверить deployment artifact и response headers на опубликованном домене.

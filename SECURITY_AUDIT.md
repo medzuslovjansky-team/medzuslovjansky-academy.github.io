@@ -15,7 +15,7 @@
 |---|---|---|---|
 | SEC-MED-01 | MEDIUM | **Исправлено в ветке** | Недоверенный JSON/cloud state принимался через поверхностное объединение. Введён allowlist-нормализатор и ограничения типов/диапазонов/объёмов; добавлены XSS regression tests. |
 | SEC-MED-02 | MEDIUM | **Смягчено, остаточный риск** | Refresh token находился в persistent `localStorage`. Теперь используется tab-scoped `sessionStorage`, старая копия переносится и удаляется. Same-origin XSS всё ещё может прочитать активную сессию; HttpOnly требует BFF. |
-| SEC-HIGH-01 | HIGH | **Исправление в PR, аудит повторяется** | CI `npm audit` обнаружил Vite 7.2.2 в затронутом диапазоне advisories. Закреплённая версия обновлена до 7.3.8; финальный статус зависит от повторного `npm audit` в CI. |
+| SEC-HIGH-01 | HIGH | **Исправлено и подтверждено CI** | CI обнаружил Vite 7.2.2 в затронутом диапазоне advisories. Версия обновлена до 7.3.8; последний `npm audit --audit-level=high` завершился `found 0 vulnerabilities`. |
 | SEC-LOW-01 | LOW | **Остаётся ручная проверка** | Response security headers (CSP, HSTS, X-Content-Type-Options, frame policy) задаются на уровне хостинга и не подтверждены одним лишь кодом. GitHub Pages не даёт произвольно задать все заголовки через репозиторий. |
 | SEC-LOW-02 | LOW | **Исправлено в ветке** | Публичные Vite source maps отключены (`build.sourcemap: false`). |
 
@@ -83,13 +83,13 @@
 | `node --check src/lib/progress-state.js` | **PASS** |
 | `tsc --noEmit` (глобальный TypeScript 5.8.3 в контейнере) | **PASS** |
 | `npm install` | **PASS в GitHub Actions** — пакеты установились за 6 секунд; CI сформировал lockfile artifact |
-| `npm audit --audit-level=high` (первый прогон) | **FAIL** — обнаружена 1 high advisory в Vite 7.2.2; зависимость обновлена до 7.3.8, повторная проверка ожидается |
-| `npm run build` (Vite) | Не подтверждён локально, так как Vite не установлен |
+| `npm audit --audit-level=high` (финальный успешный прогон) | **PASS — 0 vulnerabilities** после обновления Vite до 7.3.8; первый прогон на 7.2.2 выявил 1 high advisory |
+| `npm run build` (Vite) | **PASS в GitHub Actions** — production build завершился успешно |
 | Два реальных Supabase пользователя | Не выполнялись |
 | Gitleaks по полной истории Git | Не выполнялся |
 | Response headers на опубликованном сайте | Требуют ручной проверки после переключения Pages на GitHub Actions |
 
-CI в PR должен выполнить установку зависимостей, `npm audit`, тесты, `tsc` и Vite build на GitHub-hosted runner. CI уже создал `package-lock.json` как артефакт PR. После успешного повторного аудита/сборки этот lockfile нужно добавить в PR и переключить install step на `npm ci`; lockfile не создавался вручную.
+CI в PR выполнил установку зависимостей, `npm audit`, тесты, `tsc` и Vite build на GitHub-hosted runner — все шаги завершились успешно. CI создал `package-lock.json` как артефакт `v4-package-lock` (35 KB); он приложен к рабочему комплекту, но пока не закоммичен в репозиторий. До merge его следует добавить как `package-lock.json` и переключить workflow с `npm install` на `npm ci`.
 
 ## Перед production release
 
