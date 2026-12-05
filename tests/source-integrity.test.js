@@ -36,21 +36,21 @@ test('Supabase signup redirects back to the deployed Academy route', () => {
 
 
 test('progress import and cloud restore both use the same validated normalizer', () => {
-  assert.match(app, /normalizeState\\(JSON\\.parse\\(raw\\)\\)/);
-  assert.match(app, /state=normalizeState\\(remote\\.state\\)/);
-  assert.match(app, /state=normalizeState\\(source\\)/);
-  assert.match(app, /file\\.size>262144/);
+  assert.match(app, /normalizeState\(JSON\.parse\(raw\)\)/);
+  assert.match(app, /state=normalizeState\(remote\.state\)/);
+  assert.match(app, /state=normalizeState\(source\)/);
+  assert.match(app, /file\.size>262144/);
 });
 
 test('production Vite configuration does not publish source maps', () => {
   const vite = fs.readFileSync(path.join(root, 'vite.config.js'), 'utf8');
-  assert.match(vite, /sourcemap:\\s*false/);
+  assert.match(vite, /sourcemap:\s*false/);
 });
 
 test('Supabase auth sessions are tab-scoped with legacy localStorage cleanup', () => {
   const client = fs.readFileSync(path.join(root, 'src/lib/supabase.ts'), 'utf8');
-  assert.match(client, /sessionStorage\\.getItem\\(SESSION_KEY\\)/);
-  assert.match(client, /sessionStorage\\.setItem\\(SESSION_KEY/);
-  assert.match(client, /localStorage\\.removeItem\\(SESSION_KEY\\)/);
-  assert.doesNotMatch(client, /localStorage\\.setItem\\(SESSION_KEY/);
+  assert.match(client, /sessionStorage\.getItem\(SESSION_KEY\)/);
+  assert.match(client, /sessionStorage\.setItem\(SESSION_KEY/);
+  assert.match(client, /localStorage\.removeItem\(SESSION_KEY\)/);
+  assert.doesNotMatch(client, /localStorage\.setItem\(SESSION_KEY/);
 });
