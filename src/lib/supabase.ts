@@ -170,8 +170,8 @@ export const cloudSync = {
       body: JSON.stringify({ user_id: session.user.id, state, updated_at: new Date().toISOString() }),
     });
   },
-  async getSlovoAiStatus(): Promise<{ accessAllowed: boolean; flashConfigured: boolean; proConfigured: boolean; ultraConfigured: boolean; dailyLimit: number; knowledgeConfigured?: boolean; knowledgeSyncAllowed?: boolean }> {
-    return slovoAiRequest<{ accessAllowed: boolean; flashConfigured: boolean; proConfigured: boolean; ultraConfigured: boolean; dailyLimit: number; knowledgeConfigured?: boolean; knowledgeSyncAllowed?: boolean }>({ action: 'status' });
+  async getSlovoAiStatus(): Promise<{ accessAllowed: boolean; adminUnlimited: boolean; flashConfigured: boolean; proConfigured: boolean; ultraConfigured: boolean; dailyLimit: number; knowledgeConfigured?: boolean; knowledgeSyncAllowed?: boolean }> {
+    return slovoAiRequest<{ accessAllowed: boolean; adminUnlimited: boolean; flashConfigured: boolean; proConfigured: boolean; ultraConfigured: boolean; dailyLimit: number; knowledgeConfigured?: boolean; knowledgeSyncAllowed?: boolean }>({ action: 'status' });
   },
   async syncSlovoKnowledge(onProgress?: (progress: {
     indexed: number; synced: number; provider: string;
@@ -202,8 +202,8 @@ export const cloudSync = {
     }
     return latest;
   },
-  async askSlovoAi(payload: { tier: 'flash' | 'pro' | 'ultra'; message: string; history?: Array<{ role: 'user' | 'assistant'; content: string }>; mode?: 'all' | 'language' | 'daily'; lessonContext?: string; studentContext?: string }): Promise<{ answer: string; tier: 'flash' | 'pro' | 'ultra'; used: number; limit: number; resetAt?: string | null; model: string; trainingExamplesUsed: number }> {
-    return slovoAiRequest<{ answer: string; tier: 'flash' | 'pro' | 'ultra'; used: number; limit: number; resetAt?: string | null; model: string; trainingExamplesUsed: number }>({ ...payload, action: 'ask' });
+  async askSlovoAi(payload: { tier: 'flash' | 'pro' | 'ultra'; message: string; history?: Array<{ role: 'user' | 'assistant'; content: string }>; mode?: 'all' | 'language' | 'daily'; lessonContext?: string; studentContext?: string }): Promise<{ answer: string; tier: 'flash' | 'pro' | 'ultra'; used: number; limit: number; unlimited?: boolean; resetAt?: string | null; model: string; trainingExamplesUsed: number }> {
+    return slovoAiRequest<{ answer: string; tier: 'flash' | 'pro' | 'ultra'; used: number; limit: number; unlimited?: boolean; resetAt?: string | null; model: string; trainingExamplesUsed: number }>({ ...payload, action: 'ask' });
   },
   async loadApprovedDictionary(): Promise<{ entries: any[]; overrides: any[] }> {
     return loadApprovedDictionary();
