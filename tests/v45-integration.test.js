@@ -77,7 +77,7 @@ test('Training migration protects corpus tables with RLS and SECURITY INVOKER RP
 });
 test('Offline PWA cache changes for the V4.8.0 Wiki release', () => {
   const sw = read('public/sw.js');
-  assert.match(sw, /medzu-academy-v481-dictionary-illustrations/);
+  assert.match(sw, /medzu-academy-v490-wiki-reference-ultra/);
 });
 test('The app presents itself as V4.9.0 with consistent release metadata', () => {
   const pkg = JSON.parse(read('package.json'));
