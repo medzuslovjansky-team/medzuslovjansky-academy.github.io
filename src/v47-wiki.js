@@ -35,23 +35,29 @@ function inlineMarkdown(value){
   return html;
 }
 function markdown(value){
-  const out=[];let list=false,headingIndex=0;
+  const out=[];let listType='',headingIndex=0,codeMode=false,codeLines=[],codeLanguage='';
   const headings=extractWikiHeadings(value);
-  const close=()=>{if(list){out.push('</ul>');list=false;}};
+  const close=()=>{if(listType){out.push('</'+listType+'>');listType='';}};
   for(const raw of String(value||'').replace(/\r/g,'').split('\n')){
-    const line=raw.trimEnd();if(!line.trim()){close();continue;}
+    const line=raw.trimEnd();
+    if(/^```/.test(line)){close();if(!codeMode){codeMode=true;codeLines=[];codeLanguage=line.slice(3).trim();}else{out.push('<pre class="wiki-code-block" data-language="'+esc(codeLanguage)+'"><code>'+esc(codeLines.join('\n'))+'</code></pre>');codeMode=false;codeLines=[];}continue;}
+    if(codeMode){codeLines.push(line);continue;}
+    if(!line.trim()){close();continue;}
     const h=/^(#{1,3})\s+(.+)$/.exec(line);
     if(h){
       close();const n=h[1].length+1,info=headings[headingIndex++];
       out.push('<h'+n+' id="'+esc(info?.id||'wiki-section')+'">'+inlineMarkdown(h[2])+'</h'+n+'>');
-    }else if(/^\s*[-*]\s+/.test(line)){
-      if(!list){out.push('<ul>');list=true;}
-      out.push('<li>'+inlineMarkdown(line.replace(/^\s*[-*]\s+/,''))+'</li>');
+    }else if(/^\s*[-*]\s+/.test(line)||/^\s*\d+[.)]\s+/.test(line)){
+      const nextType=/^\s*[-*]\s+/.test(line)?'ul':'ol';
+      if(listType!==nextType){close();out.push('<'+nextType+'>');listType=nextType;}
+      out.push('<li>'+inlineMarkdown(line.replace(/^\s*(?:[-*]|\d+[.)])\s+/,''))+'</li>');
+    }else if(line.trim()==='---'||line.trim()==='***'){
+      close();out.push('<hr class="wiki-divider">');
     }else if(/^>\s?/.test(line)){
       close();out.push('<blockquote>'+inlineMarkdown(line.replace(/^>\s?/,''))+'</blockquote>');
     }else{close();out.push('<p>'+inlineMarkdown(line)+'</p>');}
   }
-  close();return out.join('');
+  close();if(codeMode)out.push('<pre class="wiki-code-block"><code>'+esc(codeLines.join('\n'))+'</code></pre>');return out.join('');
 }
 function statusName(v){return ({draft:'Черновик',pending_review:'На проверке',published:'Опубликована',archived:'В архиве',approved:'Одобрена',rejected:'Отклонена'})[v]||v||'Черновик';}
 function activate(){
