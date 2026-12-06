@@ -5,67 +5,47 @@ import { slugifyWikiTitle } from '../src/lib/v47-wiki.js';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 
-test('Wiki agent executes a section tool and recovers when final prose is empty', async () => {
+test('Wiki agent applies one or more edits in a single model response', async () => {
   const document = {
     title: 'Pronunciation',
     summary: 'Rules and examples',
     content: '# Pronunciation\n\n## Examples\n\nRepeated example line.\n\n## Stress\n\nStress is marked here.',
     sources: []
   };
-  const responses = [
-    {
-      choices: [{
-        message: {
-          role: 'assistant',
-          content: null,
-          tool_calls: [{id:'call_inspect',type:'function',function:{name:'inspect_article',arguments:'{}'}}]
-        },
-        finish_reason: 'tool_calls'
-      }]
-    },
-    {
-      choices: [{
-        message: {
-          role: 'assistant',
-          content: null,
-          tool_calls: [{
-            id:'call_replace',
-            type:'function',
-            function:{
-              name:'replace_section',
-              arguments:JSON.stringify({
-                heading:'Examples',
-                content:'The examples have been consolidated.',
-                reason:'Remove duplicated example wording'
-              })
-            }
-          }]
-        },
-        finish_reason: 'tool_calls'
-      }]
-    },
-    {
-      choices: [{
-        message: {role:'assistant',content:'',reasoning_content:'The work is complete.'},
-        finish_reason: 'stop'
-      }]
-    }
-  ];
   let callIndex=0;
   const result=await runWikiAgent({
-    messages:[{role:'system',content:'Editor policy.'},{role:'user',content:'Fix duplicate examples.'}],
-    document,tier:'pro',maxTokens:1600,
-    callModel:async()=>new Response(JSON.stringify(responses[callIndex++]),{status:200,headers:{'Content-Type':'application/json'}})
+    messages:[{role:'system',content:'Editor policy.'},{role:'user',content:'Improve the examples and only make supported changes.'}],
+    document,tier:'ultra',maxTokens:6000,
+    callModel:async(_messages,_tokens,options)=>{
+      callIndex++;
+      assert.equal(options.toolChoice,'required');
+      assert.equal(options.parallelToolCalls,true);
+      assert.equal(options.timeoutMs,82000);
+      return new Response(JSON.stringify({
+        choices:[{message:{
+          role:'assistant',
+          content:null,
+          reasoning_content:'This reasoning must never appear in the proposal.',
+          tool_calls:[{id:'call_replace',type:'function',function:{name:'replace_section',arguments:JSON.stringify({
+            heading:'Examples',
+            content:'## Examples\n\nA complete example with a verified translation and a short explanation.',
+            reason:'Add a translation and explain how the example demonstrates the rule.'
+          })}}]
+        },finish_reason:'tool_calls'}]
+      }),{status:200,headers:{'Content-Type':'application/json'}});
+    }
   });
-  assert.equal(callIndex,3);
+  assert.equal(callIndex,1);
   assert.equal(result.operations.length,1);
-  assert.match(result.document.content,/The examples have been consolidated/);
-  assert.match(result.summary,/Подготовлены реальные изменения/);
+  assert.match(result.document.content,/verified translation/);
+  assert.match(result.summary,/Выполнено 1 реальных изменений/);
   assert.equal(result.operations[0].changed,true);
+  assert.equal(result.stats.modelCalls,1);
   assert.equal(result.stats.changedOperations,1);
-  assert.match(result.reviewNotes.join(' '),/итоговое резюме/);
+  assert.equal(result.toolTrace[0].status,'applied');
+  assert.match(result.reviewNotes.join(' '),/остаются предварительными/);
+  assert.doesNotMatch(JSON.stringify(result),/This reasoning must never appear/);
 });
-
 test('Wiki agent ignores reasoning_content and reports no change honestly', async () => {
   const result=await runWikiAgent({
     messages:[{role:'system',content:'Editor policy.'},{role:'user',content:'Inspect.'}],
@@ -77,8 +57,8 @@ test('Wiki agent ignores reasoning_content and reports no change honestly', asyn
     }),{status:200,headers:{'Content-Type':'application/json'}})
   });
   assert.equal(result.operations.length,0);
-  assert.match(result.summary,/не подготовила реальных изменений/i);
-  assert.match(result.reviewNotes.join(' '),/Ничего не применено/);
+  assert.match(result.summary,/не вызвала ни одного инструмента/i);
+  assert.match(result.reviewNotes.join(' '),/Статья не изменена/);
 });
 
 
@@ -116,37 +96,36 @@ test('Wiki tools reject no-op edits and leave the document untouched', () => {
   assert.equal(document.content,original);
 });
 
-test('Wiki agent continues after a rejected no-op and records only a real change', async () => {
+test('Wiki agent records rejected no-op calls and applies only real operations', async () => {
   const document={
     title:'Cases',
     summary:'Noun cases',
     content:'# Cases\n\n## Scope\n\nThe section is already correct.\n\n## Examples\n\nAn example without a translation.'
   };
-  const responses=[
-    {choices:[{message:{role:'assistant',content:null,tool_calls:[{id:'inspect',type:'function',function:{name:'inspect_article',arguments:'{}'}}]},finish_reason:'tool_calls'}]},
-    {choices:[{message:{role:'assistant',content:null,tool_calls:[{id:'noop',type:'function',function:{name:'replace_section',arguments:JSON.stringify({heading:'Scope',content:'## Scope\n\nThe section is already correct.',reason:'Try a duplicate edit'})}}]},finish_reason:'tool_calls'}]},
-    {choices:[{message:{role:'assistant',content:null,tool_calls:[{id:'read',type:'function',function:{name:'get_section',arguments:JSON.stringify({heading:'Examples'})}}]},finish_reason:'tool_calls'}]},
-    {choices:[{message:{role:'assistant',content:null,tool_calls:[{id:'edit',type:'function',function:{name:'replace_section',arguments:JSON.stringify({heading:'Examples',content:'An example with a precise translation and a short explanation of the grammatical form.',reason:'Add the missing translation and grammatical explanation'})}}]},finish_reason:'tool_calls'}]},
-    {choices:[{message:{role:'assistant',content:JSON.stringify({summary:'Добавлен перевод и объяснение к примеру.',changeSummary:'Улучшен учебный пример.',reviewNotes:[]})},finish_reason:'stop'}]}
-  ];
   let index=0;
   const result=await runWikiAgent({
     messages:[{role:'system',content:'Editor policy.'},{role:'user',content:'Improve the examples without changing correct sections.'}],
     document,tier:'ultra',maxTokens:6000,
     callModel:async(_messages,_tokens,options)=>{
-      assert.equal(options.parallelToolCalls,false);
-      return new Response(JSON.stringify({model:'nvidia/nemotron-3-ultra-550b-a55b',...responses[index++]}),{status:200,headers:{'Content-Type':'application/json'}});
+      index++;
+      assert.equal(options.parallelToolCalls,true);
+      return new Response(JSON.stringify({model:'nvidia/nemotron-3-ultra-550b-a55b',choices:[{message:{role:'assistant',content:null,tool_calls:[
+        {id:'noop',type:'function',function:{name:'replace_section',arguments:JSON.stringify({heading:'Scope',content:'## Scope\n\nThe section is already correct.',reason:'Try a duplicate edit'})}},
+        {id:'edit',type:'function',function:{name:'replace_section',arguments:JSON.stringify({heading:'Examples',content:'## Examples\n\nA complete example with a verified translation and a concise grammatical explanation.',reason:'Supply the missing translation and grammatical explanation'})}}
+      ]},finish_reason:'tool_calls'}]}),{status:200,headers:{'Content-Type':'application/json'}});
     }
   });
-  assert.equal(index,5);
+  assert.equal(index,1);
   assert.equal(result.operations.length,1);
-  assert.equal(result.stats.toolCalls,4);
+  assert.equal(result.stats.toolCalls,2);
+  assert.equal(result.toolTrace[0].status,'rejected');
+  assert.equal(result.toolTrace[1].status,'applied');
   assert.equal(result.document.content.includes('The section is already correct.'),true);
-  assert.match(result.document.content,/precise translation and a short explanation/);
+  assert.match(result.document.content,/verified translation and a concise grammatical explanation/);
   assert.equal(result.operations[0].target,'Examples');
   assert.equal(result.operations[0].changed,true);
+  assert.equal(result.stats.rejectedOperations,1);
 });
-
 test('Ultra tool-calling request uses the documented non-empty reasoning template', () => {
   const source=readFileSync(resolve('supabase/functions/medzu-wiki-ai/index.ts'),'utf8');
   assert.match(source,/providerCall\(config,history,tier,limit,\{\.\.\.options,agentMode:true\}\)/);
@@ -200,4 +179,51 @@ test('A cached agent proposal preserves Ultra model and selected reference artic
   assert.ok(source.includes('proposal.tier=effectiveTier'));
   assert.ok(source.includes('proposal.referenceSlugs=references.slugs'));
   assert.ok(source.includes('const stored=JSON.stringify(proposal)'));
+});
+
+
+test('The two supported Wiki AI tasks are basic and tool-based editing only', () => {
+  const source=readFileSync(resolve('src/v47-wiki.js'),'utf8');
+  const lib=readFileSync(resolve('src/lib/v47-wiki.js'),'utf8');
+  assert.match(source,/<option value="agent"/);
+  assert.match(source,/<option value="basic"/);
+  assert.doesNotMatch(source,/<option value="(?:compose|rewrite|proofread|expand|review|outline)"/);
+  assert.match(lib,/\['basic', 'outline', 'compose', 'rewrite', 'proofread', 'expand', 'review', 'agent'\]/);
+});
+test('V5 dictionary contains 2,500 attributed source entries and no invented examples', () => {
+  const rows=JSON.parse(readFileSync(resolve('src/data/dictionary-v5.json'),'utf8'));
+  assert.equal(rows.length,2500);
+  assert.equal(new Set(rows.map(x=>x.sourceEntryId)).size,2500);
+  for(const row of rows){
+    assert.ok(row.latin&&row.russian&&row.english&&row.sourceUrl&&row.sourceAttribution);
+    assert.ok(row.cyrillicNote.includes('автоматически транслитерирована'));
+    assert.equal(row.example,'');
+  }
+});
+test('Public Academy shell and self-paced learning replace personal dashboard framing', () => {
+  const html=readFileSync(resolve('index.html'),'utf8');
+  const app=readFileSync(resolve('src/legacy-app.js'),'utf8');
+  assert.match(html,/app app-v5/);
+  assert.match(html,/ОТКРЫТЫЕ УЧЕБНЫЕ МАТЕРИАЛЫ/);
+  assert.doesNotMatch(html,/streakTop|xpTop|Мой курс|Мой прогресс/);
+  assert.match(app,/без календаря и обязательных дат/);
+  assert.match(app,/function getDay\(\)\{const done=new Set/);
+  assert.doesNotMatch(app,/Маршрут: день \+getDay\(\)/);
+});
+test('Wiki home exposes all 14 published reference articles as a visible library', () => {
+  const source=readFileSync(resolve('src/v47-wiki.js'),'utf8');
+  assert.match(source,/14 эталонных статей/);
+  assert.match(source,/renderReferenceLibrary\(\)/);
+  assert.match(source,/wiki-reference-card/);
+  const titles=['Редакционный стандарт Slovo Wiki','Что такое межславянский язык','Алфавит и две письменности','Звуки и произношение','Существительные: род, число и падеж','Прилагательные и согласование','Местоимения и обращение','Глаголы: вид и время','Предлоги и управление падежом','Порядок слов и вопросы','Словообразование и родственные формы','Как работать со словарём и вариантами','Учебный маршрут начинающего','Лексика и выбор слова'];
+  for(const title of titles)assert.ok(source.includes(title),title);
+});
+test('Wiki visual editor is editable and persists a Markdown representation', () => {
+  const source=readFileSync(resolve('src/v47-wiki.js'),'utf8');
+  assert.match(source,/contenteditable=/);
+  assert.match(source,/function visualEditorToMarkdown\(\)/);
+  assert.match(source,/draft\.content=draft\.editorMode==='preview'\?visualEditorToMarkdown\(\)/);
+  assert.match(source,/wiki-content-preview'&&draft/);
+  assert.match(source,/data-mode="preview">✎ Визуальный редактор/);
+  assert.match(source,/data-mode="source">\{\} Markdown/);
 });
