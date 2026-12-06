@@ -1,7 +1,7 @@
 export const WIKI_AI_MODES = Object.freeze({
-  flash: { label: 'Стандартный', model: 'Nemotron 3.5 Lightning 30B', id: 'nvidia/nemotron-3.5-lightning-30b-a3b', description: 'Быстрые подсказки, перевод промптов и небольшие правки' },
-  pro: { label: 'Продвинутый', model: 'Nemotron 3.5 Super-VL 120B', id: 'nvidia/nemotron-3.5-super-vl-120b-a12b', description: 'Инструментальная редактура, документы, OCR и анализ изображений' },
-  ultra: { label: 'Глубокое Мышление', model: 'Nemotron 3 Ultra 550B', id: 'nvidia/nemotron-3-ultra-550b-a55b', description: 'Сложный анализ и агентные задачи; Kimi K3.1 Pro подключим после появления API-доступа' },
+  flash: { label: 'V1.5 Flash', model: 'Nemotron 3.5 Lightning 30B', id: 'nvidia/nemotron-3.5-lightning-30b-a3b', description: 'Быстрые подсказки, перевод промптов и небольшие правки' },
+  pro: { label: 'V1.5 Pro', model: 'Nemotron 3.5 Super-VL 120B', id: 'nvidia/nemotron-3.5-super-vl-120b-a12b', description: 'Инструментальная редактура, документы, OCR и анализ изображений' },
+  ultra: { label: 'V1 Ultra', model: 'Nemotron 3 Ultra 550B', id: 'nvidia/nemotron-3-ultra-550b-a55b', description: 'Сложный анализ и агентные задачи; Kimi K3.1 Pro подключим после появления API-доступа' },
 });
 
 export function sanitizeWikiText(value, maxLength = 100000) {
