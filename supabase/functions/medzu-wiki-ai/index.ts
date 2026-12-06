@@ -211,12 +211,12 @@ async function translateImagePrompt(config,prompt){
   if(!english)throw new Error('Flash не вернул английский промпт.');
   return english.slice(0,5000);
 }
-async function uploadWikiMedia(url,secret,userId,base64,wordId=null){
+async function uploadWikiMedia(url,secret,userId,base64,isWordCard=false){
   const binary=atob(base64);
   if(binary.length>5*1024*1024)throw new Error('FLUX вернул изображение больше лимита 5 MB.');
   const bytes=new Uint8Array(binary.length);
   for(let i=0;i<binary.length;i++)bytes[i]=binary.charCodeAt(i);
-  const objectPath=wordId?'dictionary/'+wordId+'/'+crypto.randomUUID()+'.jpg':'wiki/'+userId+'/'+crypto.randomUUID()+'.jpg';
+  const objectPath=isWordCard?'dictionary/'+crypto.randomUUID()+'.jpg':'wiki/'+userId+'/'+crypto.randomUUID()+'.jpg';
   const uploaded=await fetch(url+'/storage/v1/object/wiki-media/'+objectPath,{
     method:'POST',
     headers:{
@@ -236,13 +236,17 @@ async function uploadWikiMedia(url,secret,userId,base64,wordId=null){
 }
 async function generateWikiIllustration(args){
   const {url,secret,config,user,prompt}=args;
-  const wordId=args.wordId===undefined||args.wordId===null?null:Number(args.wordId);
-  let dictionaryWord=null;
-  if(wordId!==null){
-    if(!Number.isSafeInteger(wordId)||wordId<=0)throw new Error('Некорректный ID словарной записи.');
-    const rows=await restJson(url,secret,'dictionary_entries?select=id,latin,russian,source_status&id=eq.'+wordId+'&source_status=in.(reviewed,verified)&limit=1');
-    dictionaryWord=Array.isArray(rows)?rows[0]:null;
-    if(!dictionaryWord)throw new Error('Иллюстрации можно создавать только для утверждённых словарных записей.');
+  const wordLatin=clean(args.wordLatin,120);
+  const wordCyrillic=clean(args.wordCyrillic,120);
+  const wordRussian=clean(args.wordRussian,240);
+  const isWordCard=Boolean(wordLatin||wordCyrillic||wordRussian);
+  let wordKey='';
+  if(isWordCard){
+    if(wordLatin.length<2||wordCyrillic.length<1||wordRussian.length<1)
+      throw new Error('Для иллюстрации словарной карточки нужны латиница, кириллица и русский перевод.');
+    wordKey=wordLatin.normalize('NFC').trim().toLocaleLowerCase();
+    if(wordKey.length>120||/[\\/]/.test(wordKey))
+      throw new Error('Некорректное написание слова для ключа иллюстрации.');
   }
   const englishPrompt=await translateImagePrompt(config,prompt);
   const response=await fetch('https://ai.api.nvidia.com/v1/genai/black-forest-labs/flux.1-schnell',{
@@ -275,22 +279,28 @@ async function generateWikiIllustration(args){
     throw new Error('FLUX завершил генерацию без изображения: '+String(artifact.finishReason).slice(0,100));
   if(typeof artifact?.base64!=='string'||!artifact.base64)
     throw new Error('FLUX не вернул готовую картинку.');
-  const imageUrl=await uploadWikiMedia(url,secret,user.id,artifact.base64,wordId);
-  if(wordId!==null){
-    const saved=await fetch(url+'/rest/v1/dictionary_entries?id=eq.'+wordId,{
-      method:'PATCH',
-      headers:{apikey:secret,Authorization:'Bearer '+secret,'Content-Type':'application/json',Prefer:'return=minimal'},
-      body:JSON.stringify({illustration_url:imageUrl,illustration_prompt:clean(prompt,500)})
+  const imageUrl=await uploadWikiMedia(url,secret,user.id,artifact.base64,isWordCard);
+  if(isWordCard){
+    const saved=await fetch(url+'/rest/v1/dictionary_word_illustrations?on_conflict=word_key',{
+      method:'POST',
+      headers:{
+        apikey:secret,Authorization:'Bearer '+secret,'Content-Type':'application/json',
+        Prefer:'resolution=merge-duplicates,return=minimal'
+      },
+      body:JSON.stringify({
+        word_key:wordKey,word_latin:wordLatin,word_cyrillic:wordCyrillic,russian:wordRussian,
+        illustration_url:imageUrl,illustration_prompt:clean(prompt,600),updated_at:new Date().toISOString()
+      })
     });
     if(!saved.ok){
       const detail=(await saved.text()).slice(0,600);
-      console.error('dictionary_illustration_metadata_failed',JSON.stringify({wordId,status:saved.status,detail}));
-      throw new Error('Картинка создана, но не удалось привязать её к слову в словаре.');
+      console.error('dictionary_illustration_metadata_failed',JSON.stringify({wordKey,status:saved.status,detail}));
+      throw new Error('Картинка создана, но не удалось привязать её к карточке слова.');
     }
   }
   return {
     url:imageUrl,
-    wordId,
+    wordKey:isWordCard?wordKey:null,
     promptEnglish:englishPrompt,
     seed:artifact.seed??0,
     model:'black-forest-labs/flux.1-schnell',
@@ -369,7 +379,7 @@ Deno.serve(async(req)=>{
       }
       reservationId=requestId;
       try{
-        const generated=await generateWikiIllustration({url,secret,config:flashConfig,user,prompt,wordId:body?.wordId});
+        const generated=await generateWikiIllustration({url,secret,config:flashConfig,user,prompt,wordLatin:body?.wordLatin,wordCyrillic:body?.wordCyrillic,wordRussian:body?.wordRussian});
         const stored=JSON.stringify(generated);
         await finish(url,secret,requestId,true,'black-forest-labs/flux.1-schnell',stored,'');
         reservationId='';
