@@ -1,3 +1,14 @@
+## V5.1.0 — Shared hybrid Slovo Knowledge Engine (2026-12-07)
+- Added a shared, source-tracked knowledge index for Tutor and Slovo Wiki AI.
+- Added PostgreSQL hybrid retrieval: BGE-M3 vector similarity + PostgreSQL full-text search, with a working lexical-only fallback when embeddings are unavailable.
+- Seeded 2,500 dictionary rows with source attribution, English/Russian glosses, POS, source status and metadata. No examples were fabricated; automated Cyrillic transliteration is explicitly marked as not independently checked.
+- Seeded 15 published approved Wiki articles into 31 chunks and 13 approved teaching examples into the same shared index.
+- Restricted retrieval to official/approved/reviewed chunks; draft/unverified entries are excluded.
+- Removed dictionary/Wiki/training re-indexing from the per-message Tutor retrieval path.
+- Added an administrator-only, resumable batch indexing action for BGE-M3 vectors (up to 120 dictionary entries per call), with progress visible in the admin panel.
+- Wiki AI now uses the same hybrid RPC; Tutor uses the shared RPC and selects the InterSlavic or general domain.
+- Production FTS queries verified against the dictionary entry “opera” and Wiki “Учебный маршрут начинающего”. BGE-M3 vectorization is still a separate admin-run gate; no vectors are claimed before the counter reaches 2,500/2,500.
+
 ## V5.0.0 — Wiki publication, admin quotas and model-sized answers (2026-12-07)
 - Fixed the Wiki API RPC helper: table-returning wiki_search_published results remain arrays instead of being collapsed to the first row. The public library can now receive its published pages.
 - Added a regression test for the published article listing path.
