@@ -34,7 +34,7 @@ function executeWikiTool(doc, name, args) {
   const content = String(doc.content || '');
   if (name === 'inspect_article') {
     const repeats = content.split(/\r?\n/).map(x=>x.trim()).filter(x=>x.length>=24)
-      .reduce((m,x)=>m.set(x,(m.get(x)||0)+1),new Map<string,number>());
+      .reduce((m,x)=>m.set(x,(m.get(x)||0)+1),new Map());
     return {ok:true,title:doc.title,summary:doc.summary,characters:content.length,
       words:content.trim()?content.trim().split(/\s+/).length:0,
       headings:headingInfo(content).map(h=>({level:h.level,title:h.title,line:h.index+1})),
