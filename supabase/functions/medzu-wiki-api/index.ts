@@ -127,8 +127,9 @@ Deno.serve(async(req)=>{
       const ownerPreview=Boolean(user&&page.created_by===user.id);
       if(page.status!=='published'&&!ownerPreview&&!admin)return json(404,{error:'page_not_found'},cors);
       let ownProposal=false;
-      if(user&&!ownerPreview&&!admin){const own=await restJson(url,secret,'wiki_revisions?select=id&page_id=eq.'+encodeURIComponent(page.id)+'&created_by=eq.'+encodeURIComponent(user.id)+'&status=in.(draft,pending_review)&limit=1');ownProposal=Array.isArray(own)&&own.length>0;}
-      const result=await pageWithRevision(url,secret,page,ownerPreview||admin||ownProposal,ownProposal?user.id:null);
+      if(user&&!ownerPreview){const own=await restJson(url,secret,'wiki_revisions?select=id&page_id=eq.'+encodeURIComponent(page.id)+'&created_by=eq.'+encodeURIComponent(user.id)+'&status=in.(draft,pending_review)&limit=1');ownProposal=Array.isArray(own)&&own.length>0;}
+      const showOwnDraft=ownerPreview||ownProposal;
+      const result=await pageWithRevision(url,secret,page,showOwnDraft,showOwnDraft?user.id:null);
       if(result.revision?.status!=='approved'&&!ownerPreview&&!admin)return json(404,{error:'revision_not_published'},cors);
       return json(200,result,cors);
     }
