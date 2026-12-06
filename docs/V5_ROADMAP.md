@@ -66,3 +66,14 @@ Production/enterprise:
 - Transactional quota smoke test passed (`allowed=true`, `used=1`); the test transaction was rolled back, so no quota usage was retained.
 - Project owner reports that NVIDIA and allowlist secrets were configured in Edge Function Secrets. Secret values were not read back.
 - Authenticated request to NVIDIA still needs a real app-session smoke test. Do not label the AI provider as live until an actual model answer is returned in the app.
+
+ 
+## V5.1 — форматирование и словарная редактура
+
+- Markdown для ответов наставника: рендерер экранирует HTML; произвольные HTML-теги и ссылки не исполняются.
+- Административная панель видна только пользователю, внесённому в закрытую таблицу `v5_dictionary_admins`.
+- При миграции админом становится единственный текущий Auth-аккаунт проекта; если аккаунтов окажется не ровно один, миграция останавливается и требует ручного решения.
+- Nemotron формирует только черновое предложение. Изменение основного словаря выполняется атомарно только после серверной проверки роли и нажатия «Одобрить».
+- Одобренные записи получают статус `reviewed`, а не `verified`; источник и сомнения модели остаются видимыми администратору.
+- Изменения журналируются; есть защищённый серверный откат.
+- Одобренные новые слова и исправления загружаются в публичный словарь и локальный переводчик. AI не меняет статический учебный контент без подтверждения.
