@@ -41,7 +41,7 @@ function executeWikiTool(doc, name, args) {
       repeated_lines:[...repeats.entries()].filter(([,n])=>n>1).slice(0,12).map(([line,count])=>({line:previewText(line,180),count}))};
   }
   if (name === 'find_in_article') {
-    const q=String(args.query||'').trim(),matches:any[]=[];
+    const q=String(args.query||'').trim(),matches=[];
     if(q.length<2)return {ok:false,error:'Поисковый запрос слишком короткий.'};
     content.split(/\r?\n/).forEach((line,i)=>{if(line.toLocaleLowerCase().includes(q.toLocaleLowerCase())&&matches.length<15)matches.push({line:i+1,text:previewText(line,300)});});
     return {ok:true,query:q,matches};
@@ -94,7 +94,7 @@ function parseAgentFinal(value) {
     .replace(new RegExp('^'+fence+'(?:json)?\\s*','i'),'').replace(new RegExp('\\s*'+fence+'$'),'');
   try{return JSON.parse(text);}catch{return {summary:text,changeSummary:'Правки Slovo AI',reviewNotes:[]};}
 }
-function extractToolCalls(message: any) {
+function extractToolCalls(message) {
   if (Array.isArray(message?.tool_calls) && message.tool_calls.length) return message.tool_calls;
   if (message?.function_call && typeof message.function_call.name === 'string') {
     return [{
@@ -165,7 +165,7 @@ export async function runWikiAgent(args) {
     // Only the final content field is considered. reasoning_content is deliberately ignored.
     const rawContent=message?.content;
     const finalText=typeof rawContent==='string'?rawContent:
-      Array.isArray(rawContent)?rawContent.map((x:any)=>typeof x==='string'?x:x?.text||'').join('\n'):'';
+      Array.isArray(rawContent)?rawContent.map((x)=>typeof x==='string'?x:x?.text||'').join('\n'):'';
     if(!finalText.trim()){
       if(operations.length){
         console.warn('wiki_agent_final_content_empty_after_tools',JSON.stringify({
