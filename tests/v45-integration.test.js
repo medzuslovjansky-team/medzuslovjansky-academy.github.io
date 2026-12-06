@@ -9,8 +9,8 @@ const read = (file) => fs.readFileSync(path.join(root, file), 'utf8');
 const app = read('src/legacy-app.js');
 
 test('Slovo V1 has clear Flash/Pro identities and account-scoped chat state', () => {
-  assert.match(app, /Slovo V1 Flash/);
-  assert.match(app, /Slovo V1 Pro/);
+  assert.match(app, /Slovo AI V1.5 Flash/);
+  assert.match(app, /Slovo AI V1.5 Pro/);
   assert.match(app, /function currentChatScope\(\)/);
   assert.match(app, /function ensureChatOwner\(\)/);
   assert.match(app, /state\.chatOwnerId!==scope/);
