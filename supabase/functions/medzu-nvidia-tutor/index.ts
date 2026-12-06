@@ -205,12 +205,75 @@ async function syncPublishedWikiKnowledge(supabaseUrl,secretKey) {
   }
   return {configured:true,indexed:existing.length+vectorsByRow.length,synced:vectorsByRow.length};
 }
+async function syncApprovedTrainingKnowledge(supabaseUrl,secretKey) {
+  const base=(Deno.env.get('SLOVO_WIKI_AI_BASE_URL')||'').replace(/\/+$/,'');
+  const key=Deno.env.get('SLOVO_WIKI_AI_API_KEY')||'';
+  if(!base||!key)return {configured:false,indexed:0,synced:0};
+  const examples=await restGet(supabaseUrl,secretKey,
+    'v45_slovo_training_examples?select=id,target_tier,prompt,expected_answer,source_note&status=eq.approved&order=created_at.asc&limit=500');
+  const desired=[];
+  for(const item of examples){
+    const content='## Проверенный учебный вопрос\n'+String(item.prompt||'')+
+      '\n\n## Ответ, утверждённый редактором\n'+String(item.expected_answer||'')+
+      '\n\n## Основание проверки\n'+String(item.source_note||'');
+    if(content.length<40||content.length>12000)continue;
+    desired.push({
+      source_key:'training:'+String(item.id),
+      source_kind:'training_example',
+      domain:'interslavic',
+      language:'ru',
+      title:'Проверенный пример Slovo AI',
+      source_slug:'approved-slovo-training',
+      source_revision_id:null,
+      source_label:'Slovo Academy · проверенный обучающий пример',
+      source_url:'',
+      license_label:'Academy-authored',
+      trust_status:'approved',
+      content,
+      content_hash:await hashKnowledgeText(content),
+      metadata:{target_tier:item.target_tier||'all',source_note:String(item.source_note||'')}
+    });
+  }
+  const existing=await restGet(supabaseUrl,secretKey,
+    'slovo_knowledge_chunks?select=source_key,content_hash&source_kind=eq.training_example&limit=1000');
+  const existingMap=new Map(existing.map(x=>[x.source_key,x.content_hash]));
+  const unchanged=desired.length===existing.length&&desired.every(x=>existingMap.get(x.source_key)===x.content_hash);
+  if(unchanged)return {configured:true,indexed:existing.length,synced:0};
+  const vectors=[];
+  for(let offset=0;offset<desired.length;offset+=12){
+    const batch=desired.slice(offset,offset+12);
+    const embedded=await cloudflareEmbeddings(batch.map(x=>x.content));
+    if(!embedded)throw new Error('knowledge_embedding_provider_unavailable');
+    vectors.push(...embedded);
+  }
+  const payload=desired.map((item,i)=>({
+    ...item,embedding:'['+vectors[i].join(',')+']',embedding_model:KNOWLEDGE_MODEL
+  }));
+  const removed=await fetch(supabaseUrl+'/rest/v1/slovo_knowledge_chunks?source_kind=eq.training_example',{
+    method:'DELETE',headers:{apikey:secretKey,Authorization:'Bearer '+secretKey}
+  });
+  if(!removed.ok)throw new Error('training_knowledge_cleanup_failed');
+  for(let offset=0;offset<payload.length;offset+=40){
+    const response=await fetch(supabaseUrl+'/rest/v1/slovo_knowledge_chunks?on_conflict=source_key',{
+      method:'POST',
+      headers:{apikey:secretKey,Authorization:'Bearer '+secretKey,'Content-Type':'application/json','Prefer':'resolution=merge-duplicates,return=minimal'},
+      body:JSON.stringify(payload.slice(offset,offset+40))
+    });
+    if(!response.ok)throw new Error('training_knowledge_write_failed');
+  }
+  return {configured:true,indexed:payload.length,synced:payload.length};
+}
+
 async function retrieveSemanticKnowledge(supabaseUrl,secretKey,message,mode) {
   const base=(Deno.env.get('SLOVO_WIKI_AI_BASE_URL')||'').replace(/\/+$/,'');
   const key=Deno.env.get('SLOVO_WIKI_AI_API_KEY')||'';
   if(!base||!key)return {context:'',count:0,synced:0,configured:false};
   try{
-    const sync=await syncPublishedWikiKnowledge(supabaseUrl,secretKey);
+    const [wikiSync,trainingSync]=await Promise.all([
+      syncPublishedWikiKnowledge(supabaseUrl,secretKey),
+      syncApprovedTrainingKnowledge(supabaseUrl,secretKey)
+    ]);
+    const sync={configured:wikiSync.configured&&trainingSync.configured,indexed:Number(wikiSync.indexed||0)+Number(trainingSync.indexed||0),synced:Number(wikiSync.synced||0)+Number(trainingSync.synced||0)};
     const embedded=await cloudflareEmbeddings([cleanText(message,1800)]);
     if(!embedded?.[0])return {context:'',count:0,synced:Number(sync.synced)||0,configured:true};
     const isLanguageMode=mode==='language'||mode==='daily';
