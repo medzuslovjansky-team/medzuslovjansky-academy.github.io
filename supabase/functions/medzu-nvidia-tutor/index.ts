@@ -406,6 +406,7 @@ Deno.serve(async(req)=>{
     if(!supabaseUrl||!publishableKey||!secretKey)return jsonResponse(503,{error:'supabase_not_configured',message:'Сервер AI ещё не настроен.'},corsHeaders);
     const user=await authenticateUser(supabaseUrl,publishableKey,accessToken);
     if(!user)return jsonResponse(401,{error:'invalid_session',message:'Сессия истекла. Войди снова.'},corsHeaders);
+    const adminUnlimited=await isAcademyAdmin(supabaseUrl,secretKey,user.id);
     const aiAccess=aiAccessAllowed(user.id);
 
     const rawBody=await req.text();
@@ -417,14 +418,15 @@ Deno.serve(async(req)=>{
         accessAllowed:aiAccess,
         flashConfigured:aiAccess&&Boolean(Deno.env.get('SLOVO_FLASH_API_KEY')||Deno.env.get('NVIDIA_API_KEY')),
         knowledgeConfigured:Boolean(Deno.env.get('SLOVO_WIKI_AI_BASE_URL')&&Deno.env.get('SLOVO_WIKI_AI_API_KEY')),
-        knowledgeSyncAllowed:await isAcademyAdmin(supabaseUrl,secretKey,user.id),
+        knowledgeSyncAllowed:adminUnlimited,
+        adminUnlimited,
         proConfigured:aiAccess&&Boolean(Deno.env.get('NVIDIA_API_KEY')),
         ultraConfigured:ultraAccessAllowed(user.id)&&Boolean(Deno.env.get('NVIDIA_API_KEY')),
-        dailyLimit:DAILY_LIMIT
+        dailyLimit:adminUnlimited?-1:DAILY_LIMIT
       },corsHeaders);
     }
     if(action==='knowledge-sync'){
-      if(!await isAcademyAdmin(supabaseUrl,secretKey,user.id))
+      if(!adminUnlimited)
         return jsonResponse(403,{error:'admin_only',message:'Индексация общей базы доступна только администратору Академии.'},corsHeaders);
       const wikiSync=await syncPublishedWikiKnowledge(supabaseUrl,secretKey);
       const trainingSync=await syncApprovedTrainingKnowledge(supabaseUrl,secretKey);
@@ -509,7 +511,7 @@ Deno.serve(async(req)=>{
     const providerResult=await response.json();
     const answer=extractAnswer(providerResult?.choices?.[0]?.message?.content);
     if(!answer)return jsonResponse(502,{error:'empty_response',message:'Модель вернула пустой ответ. Попробуй переформулировать вопрос.'},corsHeaders);
-    return jsonResponse(200,{answer,tier,model,used:Number(quotaRows.used)||1,limit:DAILY_LIMIT,resetAt:quotaRows.reset_at||null,trainingExamplesUsed:examples.length,knowledgeChunksUsed:knowledge.count,knowledgeChunksSynced:knowledge.synced,knowledgeConfigured:knowledge.configured},corsHeaders);
+    return jsonResponse(200,{answer,tier,model,used:Number(quotaRows.used)||1,limit:adminUnlimited?-1:DAILY_LIMIT,unlimited:adminUnlimited,resetAt:quotaRows.reset_at||null,trainingExamplesUsed:examples.length,knowledgeChunksUsed:knowledge.count,knowledgeChunksSynced:knowledge.synced,knowledgeConfigured:knowledge.configured},corsHeaders);
   }catch(error){
     const timedOut=error instanceof Error&&(error.name==='AbortError'||error.name==='TimeoutError');
     return jsonResponse(502,{error:timedOut?'provider_timeout':'slovo_request_failed',message:timedOut?'Slovo V1 отвечает слишком долго. Попробуй ещё раз.':'Не удалось выполнить AI-запрос. Локальный режим остаётся доступен.'},corsHeaders);
