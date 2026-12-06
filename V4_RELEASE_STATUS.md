@@ -1,11 +1,11 @@
 # Medžuslovjansky Academy — V4 release status
 
-**Current target release:** 4.9.0 (feature branch validation)  
-**Production until deployment:** 4.8.1  
+**Current production release:** 4.9.0  
+**Deployment date:** 2026-12-06  
 **Production URL:** https://medzuslovjansky-team.github.io/medzuslovjansky-academy.github.io/  
 **Supabase project:** kfepmajcmodnzlskrnym (EU Central)
 
-## V4.9.0 — implementation in validation
+## V4.9.0 — deployed to production
 
 ### Tool-using AI editor
 - Agent uses the selected Pro/Ultra tier; Ultra is no longer silently overridden by Pro.
@@ -16,7 +16,8 @@
 - Agent changes remain a preview until explicitly applied to editor and separately saved.
 
 ### Reference corpus
-- 14 published and approved foundational articles.
+- 14 published and approved foundational articles (42,765 characters across current revisions).
+- 12 distinct linked source pages.
 - Each article has a current approved revision and at least one linked source.
 - Mandatory editorial standard plus up to two topic-ranked reference articles are selected for AI context.
 - This is curated keyword-based retrieval, not yet vector-embedding RAG.
@@ -27,11 +28,12 @@
 - Full-width change cards outside the AI side panel.
 - Global navigation, surface, form, focus and responsive refinements.
 
-### Validation gates
-- Run source checks, unit tests, type checking and production build.
-- Deploy Edge Function and verify ACTIVE version.
-- Run a signed-in browser request for Ultra tool calling and one Pro-Vision OCR request.
-- Do not claim real inference has been verified until actual NVIDIA responses succeed.
+### Deployment and validation
+- CI: 50/50 unit/integration tests passed; TypeScript check passed; Vite production build passed.
+- GitHub Pages production deployment completed successfully.
+- Supabase Edge Function `medzu-wiki-ai` is ACTIVE, version 15.
+- Database verified: 14 reference pages, all published with approved current revisions.
+- Signed-in live NVIDIA smoke tests remain: Ultra tool edit and Pro-Vision OCR/image analysis. The user's NVIDIA key/trial allowance has not been validated by a live request.
 
 **Текущая production-версия:** 4.8.1  
 **Production URL:** https://medzuslovjansky-team.github.io/medzuslovjansky-academy.github.io/  
