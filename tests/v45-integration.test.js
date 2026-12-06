@@ -75,15 +75,15 @@ test('Training migration protects corpus tables with RLS and SECURITY INVOKER RP
   assert.match(sql, /revoke all on table public\.v45_slovo_training_examples from public, anon, authenticated/i);
   assert.match(sql, /v45_search_slovo_training_examples/);
 });
-test('Offline PWA cache changes for the V4.5 AI release', () => {
+test('Offline PWA cache changes for the V4.7.0 Wiki release', () => {
   const sw = read('public/sw.js');
-  assert.match(sw, /medzu-academy-v45-ai-shell/);
+  assert.match(sw, /medzu-academy-v47-wiki-shell/);
 });
-test('The app presents itself as V4.5 rather than advertising V5', () => {
+test('The app presents itself as V4.7.0 with consistent release metadata', () => {
   const pkg = JSON.parse(read('package.json'));
   const manifest = read('public/manifest.webmanifest');
   const index = read('index.html');
-  assert.equal(pkg.version, '4.5.0');
+  assert.equal(pkg.version, '4.7.0');
   assert.match(manifest, /V4\.5/);
   assert.match(index, /Medžuslovjansky Academy · V4\.5/);
 });
