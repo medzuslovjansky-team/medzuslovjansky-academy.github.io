@@ -8,6 +8,18 @@ export const WIKI_AGENT_TOOLS = [
   {type:'function',function:{name:'update_metadata',description:'Измени название и краткое описание статьи.',parameters:{type:'object',properties:{title:{type:'string',minLength:2,maxLength:180},summary:{type:'string',maxLength:600},reason:{type:'string',minLength:3,maxLength:500}},required:['title','summary','reason'],additionalProperties:false}}}
 ];
 
+const APPLY_EDITS_TOOL={type:'function',function:{name:'apply_edits',
+  description:'Применить пакет из 1–4 реальных правок к статье атомарно. Поддерживаются replace_section, add_section, replace_text и update_metadata. Если любая правка не проходит проверку, весь пакет отклоняется без изменений.',
+  parameters:{type:'object',properties:{operations:{type:'array',minItems:1,maxItems:4,items:{type:'object',
+    properties:{
+      tool:{type:'string',enum:['replace_section','add_section','replace_text','update_metadata']},
+      heading:{type:'string',maxLength:180},content:{type:'string',maxLength:12000},
+      after_heading:{type:'string',maxLength:180},exact_text:{type:'string',maxLength:1200},
+      replacement:{type:'string',maxLength:4000},title:{type:'string',maxLength:180},
+      summary:{type:'string',maxLength:600},reason:{type:'string',minLength:3,maxLength:500}
+    },required:['tool','reason'],additionalProperties:false}}},
+    required:['operations'],additionalProperties:false}}}};
+ 
 function headingInfo(content) {
   return String(content || '').replace(/\r/g, '').split('\n').map((line, index) => {
     const m = /^(#{1,3})\s+(.+?)\s*$/.exec(line);
@@ -31,6 +43,23 @@ function previewText(value, max=600) {
   return s.length > max ? s.slice(0,max) + '…' : s;
 }
 export function executeWikiTool(doc, name, args) {
+  if(name==='apply_edits'){
+    const items=Array.isArray(args?.operations)?args.operations:[];
+    if(items.length<1||items.length>4)return {ok:false,error:'Пакет должен содержать от одной до четырёх операций.'};
+    const working={...doc},operations=[];
+    const allowed=new Set(['replace_section','add_section','replace_text','update_metadata']);
+    for(let i=0;i<items.length;i++){
+      const item=items[i]||{},tool=String(item.tool||'');
+      if(!allowed.has(tool))return {ok:false,error:'Операция '+(i+1)+': неизвестный инструмент.'};
+      const result=executeWikiTool(working,tool,item);
+      if(!result?.ok||!result.operation?.changed){
+        return {ok:false,error:'Пакет отклонён на операции '+(i+1)+': '+String(result?.error||'изменение не подтверждено')+'. Ни одна операция не применена.'};
+      }
+      operations.push(result.operation);
+    }
+    doc.title=working.title;doc.summary=working.summary;doc.content=working.content;
+    return {ok:true,operations};
+  }
   const content = String(doc.content || '');
   if (name === 'inspect_article') {
     const repeats = content.split(/\r?\n/).map(x=>x.trim()).filter(x=>x.length>=24)
@@ -120,54 +149,41 @@ export async function runWikiAgent(args) {
   const agentInstructions=[
     'Ты — старший научный редактор Slovo Wiki.',
     'Перед тобой вся текущая статья, эталонный корпус и фактический результат локального inspect_article.',
-    'Твоя задача — выбрать одну наиболее полезную и обоснованную правку, а не переписывать материал ради активности.',
-    'Доступны только инструменты изменения: replace_section, add_section, replace_text, update_metadata.',
-    'Если правка нужна, вызови ровно один подходящий инструмент с конкретными аргументами и содержательным reason.',
+    'Проведи содержательную редактуру и выбери от одной до четырёх наиболее полезных правок.',
+    'Все изменения должны быть объединены в один вызов инструмента apply_edits. Каждая операция в нём должна быть точечной и обоснованной.',
+    'Поддерживаемые операции: replace_section, add_section, replace_text, update_metadata.',
     'Если статья уже корректна либо фактов для правки недостаточно, верни обычный краткий текст и не вызывай инструмент.',
     'Не выдумывай языковые формы, грамматические правила, примеры, цитаты, источники и URL.',
-    'Опирайся на эталонные статьи и предоставленные источники. Если утверждение не подтверждается, не заменяй его выдумкой — оставь замечание в финальном тексте.',
+    'Опирайся на эталонные статьи и предоставленные источники. Если утверждение не подтверждается, не заменяй его выдумкой.',
     'Не используй инструмент ради изменения заголовка или добавления общих фраз. Каждая правка должна улучшать точность, ясность, учебную ценность или навигацию.',
-    'Инструмент автоматически отклонит совпадающую замену; не пытайся обойти эту проверку.',
-    'Итог не считается успешным, пока операция не прошла локальную проверку и не изменила документ.'
+    'В каждой операции укажи reason. Замена раздела должна использовать точный существующий заголовок; replace_text — единственный точный фрагмент.',
+    'Пакет применится атомарно: если хотя бы одна операция неверна или не меняет текст, отклоняется весь пакет.',
+    'Не возвращай статью целиком обычным текстом.'
   ].join(' ');
   const enriched=Array.isArray(messages)?messages.map((m)=>m?.role==='system'
-    ?{...m,content:String(m.content||'')+'\\n\\n'+agentInstructions+'\\n\\nЛокальная диагностика inspect_article (результат до обращения к модели): '+JSON.stringify(inspection)}
+    ?{...m,content:String(m.content||'')+'\\n\\n'+agentInstructions+'\\n\\nЛокальная диагностика inspect_article: '+JSON.stringify(inspection)}
     :m):[{role:'system',content:agentInstructions+'\\n'+JSON.stringify(inspection)}];
-  const writeNames=new Set(['replace_section','add_section','replace_text','update_metadata']);
-  const writeTools=WIKI_AGENT_TOOLS.filter((tool)=>writeNames.has(tool?.function?.name));
   let response;
   try {
-    response=await callModel(enriched,Math.min(Number(maxTokens)||2200,2600),{
-      tools:writeTools,
-      toolChoice:'auto',
-      parallelToolCalls:false,
+    response=await callModel(enriched,Math.min(Number(maxTokens)||2600,3400),{
+      tools:[APPLY_EDITS_TOOL],toolChoice:'auto',parallelToolCalls:false,
       timeoutMs:tier==='ultra'?55000:35000
     });
   } catch(error) {
-    const name=String(error?.name||'');
-    const message=String(error?.message||error||'');
+    const obj=error&&typeof error==='object'?error:{};
+    const name=String(obj.name||''),message=String(obj.message||error||'');
     const timeout=/timeout|timed out|abort|deadline/i.test(name+' '+message);
-    return {
-      ok:false,error:timeout?'provider_timeout':'provider_unavailable',
-      message:timeout
-        ?'Модель не уложилась в лимит одного обращения. Правки не подготовлены, квота Wiki AI не списана.'
-        :'Не удалось получить ответ модели. Правки не подготовлены, квота Wiki AI не списана.',
+    return {ok:false,error:timeout?'provider_timeout':'provider_unavailable',
+      message:timeout?'Модель не уложилась в лимит одного обращения. Правки не подготовлены, квота Wiki AI не списана.':'Не удалось получить ответ модели. Правки не подготовлены, квота Wiki AI не списана.',
       document,operations:[],stats:{toolCalls:0,changedOperations:0},summary:'Изменений нет.',
-      changeSummary:'Инструментальная редактура не завершена.',
-      reviewNotes:[message.slice(0,300)]
-    };
+      changeSummary:'Инструментальная редактура не завершена.',reviewNotes:[message.slice(0,300)]};
   }
   if(!response?.ok){
     const status=Number(response?.status)||0;
-    return {
-      ok:false,error:status===429?'provider_rate_limited':'provider_error',
-      message:status===429
-        ?'NVIDIA ограничила частоту запросов. Изменения не подготовлены, квота Wiki AI не списана.'
-        :'NVIDIA не приняла запрос редактора (HTTP '+status+'). Изменения не подготовлены, квота Wiki AI не списана.',
+    return {ok:false,error:status===429?'provider_rate_limited':'provider_error',
+      message:status===429?'NVIDIA ограничила частоту запросов. Изменения не подготовлены, квота Wiki AI не списана.':'NVIDIA не приняла запрос редактора (HTTP '+status+'). Изменения не подготовлены, квота Wiki AI не списана.',
       document,operations:[],stats:{toolCalls:0,changedOperations:0},summary:'Изменений нет.',
-      changeSummary:'Инструментальная редактура не завершена.',
-      reviewNotes:[]
-    };
+      changeSummary:'Инструментальная редактура не завершена.',reviewNotes:[]};
   }
   let result;
   try { result=await response.json(); }
@@ -176,24 +192,21 @@ export async function runWikiAgent(args) {
       document,operations:[],stats:{toolCalls:0,changedOperations:0},summary:'Изменений нет.',
       changeSummary:'Инструментальная редактура не завершена.',reviewNotes:[]};
   }
-  const message=result?.choices?.[0]?.message;
-  const calls=extractToolCalls(message);
+  const message=result?.choices?.[0]?.message,calls=extractToolCalls(message);
   if(!calls.length){
-    const finalText=typeof message?.content==='string'?message.content.trim():'';
-    return {
-      ok:false,error:'no_verified_changes',
-      message:finalText||'Модель не предложила проверяемую правку. Содержимое статьи не изменено; квота не списана.',
+    const content=typeof message?.content==='string'?message.content.trim():'';
+    return {ok:false,error:'no_verified_changes',
+      message:content||'Модель не предложила проверяемых правок. Статья не изменена; квота Wiki AI не списана.',
       document,operations:[],stats:{toolCalls:0,changedOperations:0},
-      summary:finalText||'Модель не подготовила содержательных изменений.',
+      summary:content||'Модель не подготовила содержательных изменений.',
       changeSummary:'Статья оставлена без изменений.',
-      reviewNotes:['Операции редактирования не вызывались. Ничего не применено и не сохранено.']
-    };
+      reviewNotes:['Инструмент apply_edits не был вызван. Ничего не применено и не сохранено.']};
   }
-  const call=calls[0],name=String(call?.function?.name||'');
-  if(!writeNames.has(name)){
+  const call=calls[0];
+  if(String(call?.function?.name||'')!=='apply_edits'){
     return {ok:false,error:'invalid_tool_call',message:'Модель вызвала неизвестный инструмент. Изменения не применены, квота не списана.',
       document,operations:[],stats:{toolCalls:1,changedOperations:0},summary:'Недопустимый вызов инструмента.',
-      changeSummary:'Правка отклонена.',reviewNotes:[name||'Инструмент без имени']};
+      changeSummary:'Правка отклонена.',reviewNotes:[String(call?.function?.name||'Без имени')]};
   }
   let parsed;
   try { parsed=JSON.parse(call?.function?.arguments||'{}'); }
@@ -202,27 +215,17 @@ export async function runWikiAgent(args) {
       document,operations:[],stats:{toolCalls:1,changedOperations:0},summary:'Аргументы инструмента не прошли проверку.',
       changeSummary:'Правка отклонена.',reviewNotes:[]};
   }
-  const applied=executeWikiTool(document,name,parsed);
-  if(!applied?.ok||!applied.operation?.changed){
-    return {ok:false,error:'operation_rejected',
-      message:'Предложенная операция не прошла проверку: '+String(applied?.error||'изменение отсутствует')+'. Квота Wiki AI не списана.',
-      document,operations:[],stats:{toolCalls:1,changedOperations:0},
-      summary:'Изменение не прошло проверку и не было применено.',
-      changeSummary:'Правка отклонена проверкой редактора.',
-      reviewNotes:[String(applied?.error||'Операция не прошла проверку.')]
-    };
+  const applied=executeWikiTool(document,'apply_edits',parsed);
+  const operations=Array.isArray(applied?.operations)?applied.operations:[];
+  if(!applied?.ok||operations.length<1||operations.some((item)=>item?.changed!==true)){
+    const why=String(applied?.error||'пакет не содержит подтверждённых изменений');
+    return {ok:false,error:'operation_rejected',message:'Предложенные правки не прошли проверку: '+why+'. Квота Wiki AI не списана.',
+      document:{...document},operations:[],stats:{toolCalls:1,changedOperations:0},
+      summary:'Изменения отклонены локальной проверкой.',changeSummary:'Пакет правок отклонён.',
+      reviewNotes:[why]};
   }
-  const operation=applied.operation;
-  const additional=calls.length>1
-    ?['Модель предложила несколько операций одновременно; применена только первая, остальные намеренно отброшены.']
-    :[];
-  const summary=typeof message?.content==='string'&&message.content.trim()
-    ?message.content.trim()
-    :'Подготовлена одна содержательная правка: '+String(operation.target||operation.tool)+'.';
-  return {
-    ok:true,document,operations:[operation],
-    stats:{toolCalls:1,changedOperations:1},
-    summary,changeSummary:'Одна проверенная операция Slovo AI',
-    reviewNotes:additional
-  };
+  const summary=typeof message?.content==='string'&&message.content.trim()?message.content.trim():
+    'Slovo подготовил '+operations.length+' проверенных изменений.';
+  return {ok:true,document,operations,stats:{toolCalls:1,changedOperations:operations.length},
+    summary,changeSummary:'Пакет из '+operations.length+' проверенных операций Slovo AI',reviewNotes:[]};
 }
