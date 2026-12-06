@@ -217,21 +217,23 @@ async function syncApprovedTrainingKnowledge(supabaseUrl,secretKey) {
       '\n\n## Ответ, утверждённый редактором\n'+String(item.expected_answer||'')+
       '\n\n## Основание проверки\n'+String(item.source_note||'');
     if(content.length<40||content.length>12000)continue;
+    const domain=/межслав|interslav|medžuslav|medzuslav|диакрит|падеж|склонен|спряжен|глагол|видов(?:ая|ые)? пара/i.test(content)?'interslavic':'general';
+    const sourceUrl=(String(item.source_note||'').match(/https?:\/\/[^\s;]+/i)||[])[0]||'';
     desired.push({
       source_key:'training:'+String(item.id),
       source_kind:'training_example',
-      domain:'interslavic',
+      domain,
       language:'ru',
-      title:'Проверенный пример Slovo AI',
+      title:domain==='interslavic'?'Проверенный пример по межславянскому':'Проверенный пример общих знаний',
       source_slug:'approved-slovo-training',
       source_revision_id:null,
-      source_label:'Slovo Academy · проверенный обучающий пример',
-      source_url:'',
+      source_label:'Slovo Academy · проверенный обучающий пример · '+String(item.source_note||'').slice(0,250),
+      source_url:sourceUrl.slice(0,2048),
       license_label:'Academy-authored',
       trust_status:'approved',
       content,
-      content_hash:await hashKnowledgeText(content),
-      metadata:{target_tier:item.target_tier||'all',source_note:String(item.source_note||'')}
+      content_hash:await hashKnowledgeText(domain+'\n'+content),
+      metadata:{domain,target_tier:item.target_tier||'all',source_note:String(item.source_note||'')}
     });
   }
   const existing=await restGet(supabaseUrl,secretKey,
