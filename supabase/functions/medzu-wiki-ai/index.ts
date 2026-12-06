@@ -242,6 +242,8 @@ async function providerCall(config,messages,tier,maxTokens,options={}){
       body.reasoning_effort='none';
       body.chat_template_kwargs={enable_thinking:false};
     }else if(tier==='ultra'&&options.agentMode){
+      body.reasoning_effort='medium';
+      body.reasoning_budget=2048;
       body.chat_template_kwargs={enable_thinking:true,force_nonempty_content:true};
     }else{
       body.reasoning_effort='medium';
@@ -256,6 +258,7 @@ async function providerCall(config,messages,tier,maxTokens,options={}){
     body:JSON.stringify(body),
     signal:AbortSignal.timeout(timeout)
   });
+  const startedAt=Date.now();
   let response=await request();
   if(response.status===429){
     const delay=retryDelay(response.headers.get('retry-after'));
@@ -269,7 +272,7 @@ async function providerCall(config,messages,tier,maxTokens,options={}){
       response.headers.get('nvidia-request-id')||response.headers.get('nvcf-reqid')||'').trim();
     const location=response.headers.get('location')||'';
     if(!requestId&&!location)return new Response(JSON.stringify({error:'nvidia_pending_without_request_id'}),{status:502,headers:{'Content-Type':'application/json'}});
-    const deadline=Date.now()+Math.min(options.pollTimeoutMs||timeout,115000);
+    const deadline=startedAt+Math.min(options.pollTimeoutMs||timeout,115000);
     const statusUrl=location||(NVIDIA_CHAT_BASE+'/status/'+encodeURIComponent(requestId));
     while(Date.now()<deadline){
       await new Promise((resolve)=>setTimeout(resolve,1500));
