@@ -9,7 +9,7 @@ import {
 } from '../src/lib/v4-ai.js';
 
 test('Slovo V1 maps Flash and Pro to the expected NVIDIA models', () => {
-  assert.equal(SLOVO_AI_MODELS.flash, 'nvidia/nemotron-3.5-bolt-e4b');
+  assert.equal(SLOVO_AI_MODELS.flash, 'nvidia/nemotron-3.5-lightning-30b-a3b');
   assert.equal(SLOVO_AI_MODELS.pro, 'nvidia/nemotron-3.5-super-vl-120b-a12b');
   assert.equal(SLOVO_AI_MODELS.ultra, 'nvidia/nemotron-3-ultra-550b-a55b');
   assert.equal(SLOVO_AI_DAILY_LIMIT, 10);
