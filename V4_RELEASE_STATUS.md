@@ -1,34 +1,43 @@
-# Medžuslovjansky Academy — статус V4
+# Medžuslovjansky Academy — V4.5 release status
 
-**Дата:** 5 декабря 2026 г.  
-**Рабочая ветка:** `v4/release-hardening` (создана от `main`).  
-**Цель:** безопасно довести текущий продукт до проверяемого V4 без прямых изменений `main`.
+**Версия приложения:** 4.5.0  
+**Рабочая ветка:** `v4/release-hardening`  
+**Дата изменений:** 6 декабря 2026 г.
 
-## Готово в коде
+## Реализовано в коде
 
-- Сохранены 9 разделов Academy, 30-дневная структура и встроенный словарь из 334 слов.
-- Импорт JSON, чтение локального состояния и Supabase restore используют общий allowlist-нормализатор.
-- Добавлены регрессионные тесты с XSS payload, invalid state, invalid dates и enum values.
-- Supabase browser session переведена на `sessionStorage`; старая `localStorage` запись мигрирует и удаляется.
-- Выключены production source maps.
-- Исправлены GitHub-ссылки и root Pages URL.
-- Добавлен Vite GitHub Actions pipeline с PR verification и deploy только с `main`.
-- Добавлены `.nojekyll` и root-level Pages static output.
+### Основа V4
+- Сохранены 30-дневная учебная программа и все прежние разделы Academy.
+- Существующий словарь, переводчик, озвучивание, локальный Slovo, прогресс и Supabase-интеграция сохранены.
+- Импорт, локальное состояние и облачное восстановление используют единый нормализатор.
+- Сессия Supabase хранится в sessionStorage вкладки; production source maps выключены.
+- GitHub Actions собирает Vite; Pull Request не запускает production-деплой.
 
-## Проверки
+### Новая программа V4.5
+- 6 маршрутов и 18 полноценных учебных занятий.
+- В каждом занятии: цель, объяснение, практическое правило, примеры на латинице/кириллице, тесты и разбор ошибок.
+- Результат занятия сохраняется в общем профиле; XP начисляется за первое завершение, а повторение не позволяет бесконечно фармить опыт.
+- Словарная лаборатория ищет по латинице, кириллице, русскому значению, примерам и части речи.
+- Интервальное повторение использует существующие wordStats и планировщик слов.
+- Новый прогресс проходит allowlist-нормализацию и включён в JSON backup / Supabase snapshot.
+- Новая V4.5 не отправляет фоновых запросов и не обращается к внешним AI API.
 
-- `npm run check`: **12/12 PASS**.
-- `node --check src/lib/progress-state.js`: PASS.
-- `tsc --noEmit`: PASS локально на глобальном TypeScript 5.8.3.
-- GitHub Actions latest run: `npm install` PASS; `npm audit --audit-level=high` PASS (0 vulnerabilities); `npm run check` PASS; `tsc --noEmit` PASS; `npm run build` PASS. Первый аудит выявил Vite 7.2.2, обновлён до 7.3.8.
-- RLS проверен чтением каталога политик Supabase; negative tests с двумя аккаунтами ещё нужны.
+## Автоматические проверки
 
-## Осталось до релиза
+После создания нового коммита CI должен запустить:
+- `npm install --no-audit --no-fund` (lockfile генерируется и сохраняется как PR artifact; пока не закоммичен).
+- `npm audit --audit-level=high`
+- `npm run check` (syntax + unit tests).
+- `npx tsc --noEmit`.
+- `npm run build` (Vite production build).
 
-1. Добавить CI-generated `package-lock.json` (артефакт `v4-package-lock`, 35 KB) в корень репозитория и переключить install step на `npm ci`; затем повторить CI.
-2. Проверить настройки GitHub Pages → GitHub Actions.
-3. Проверить Site URL/Redirect URLs Supabase.
-4. Проверить deployment artifact и response headers на опубликованном домене.
-5. Провести двухпользовательский RLS smoke test и Gitleaks по полной истории clone.
+Успешный CI V4 на старом HEAD `cd5c15742dd3ccad3ad82b51eb847633f7e470f7` не является проверкой V4.5. Статус V4.5 будет подтверждён только новым run.
 
-`main` не изменялась. Production Supabase schema не менялась.
+## Что требует подтверждения вне исходников
+- Новый CI на commit V4.5.
+- GitHub Pages Settings → Source = GitHub Actions и успешный production deployment.
+- Supabase Auth Site URL / Redirect URL совпадают с фактическим Pages URL.
+- Два независимых тестовых аккаунта для негативных RLS проверок.
+- Gitleaks по полной истории Git и проверка HTTP security headers опубликованного сайта.
+
+До этих проверок не называть production релиз завершённым. Не менять production Supabase schema в рамках V4.5.

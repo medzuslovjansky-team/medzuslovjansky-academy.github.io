@@ -106,7 +106,7 @@ const LESSONS=[
 ['Финиш: говорю по-межславянски','Итоговый маршрут: рассказ о себе и понимание базовой речи.','Итог · все навыки',['ja','govoriti','razuměti','dom','dnes','prijatelj']]
 ];
 const START_DATE='2026-12-05';
-const defaultState=()=>({startDate:START_DATE,xp:0,completed:[],wordStats:{},mistakes:[],activeDay:1,studyDays:[],lastStudy:null,settings:{script:'both',pace:'balanced',goal:'all',voice:'ru-RU'},chat:[],translatorMode:'ru-isv',tutorMode:'all',aiEnabled:false});
+const defaultState=()=>({startDate:START_DATE,xp:0,completed:[],wordStats:{},mistakes:[],activeDay:1,studyDays:[],lastStudy:null,settings:{script:'both',pace:'balanced',goal:'all',voice:'ru-RU'},chat:[],translatorMode:'ru-isv',tutorMode:'all',v45:{completed:[],scores:{}},aiEnabled:false});
 function normalizeState(input){return normalizeProgressState(input,{wordCount:WORDS.length,startDate:START_DATE})}
 let state=loadState();let currentView='home',activeDictFilter='all',dictLetter='',dictQuery='',activeLesson=1,lessonSession=null,speakIndex=0,lastRecognition='',tutorInput='';
 function loadState(){try{const raw=localStorage.getItem('medzu_academy_v1');if(!raw)return defaultState();return normalizeState(JSON.parse(raw))}catch(e){return defaultState()}}
@@ -328,7 +328,7 @@ function toast(msg){const t=document.getElementById('toast');t.textContent=msg;t
 function setView(v){currentView=v;lessonSession=null;render()}
 const viewNames={home:'ОБЗОР',learn:'МОЙ КУРС',dictionary:'СЛОВАРЬ',translator:'ПЕРЕВОДЧИК',speak:'ПРОИЗНОШЕНИЕ',tutor:'УМНЫЙ НАСТАВНИК',progress:'ПРОГРЕСС',github:'GITHUB И ЭКСПОРТ',account:'ОБЛАЧНЫЙ АККАУНТ'};
 function render(){document.getElementById('crumb').textContent='АКАДЕМИЯ / '+(viewNames[currentView]||'ОБЗОР');updateTop();document.querySelectorAll('[data-view]').forEach(b=>b.classList.toggle('active',b.dataset.view===currentView));const page=document.getElementById('page');page.innerHTML=({home:homePage,learn:learnPage,dictionary:dictionaryPage,translator:translatorPage,speak:speakPage,tutor:tutorPage,progress:progressPage,github:githubPage,account:accountPage}[currentView]||homePage)();window.scrollTo({top:0,behavior:'instant'});}
-function footer(){return '<div class="footer-note">Medžuslovjansky Academy · Локально по умолчанию · Облако по твоему выбору · Версия 4.0</div>'}
+function footer(){return '<div class="footer-note">Medžuslovjansky Academy · Локально по умолчанию · Облако по твоему выбору · Версия 4.5</div>'}
 function homePage(){const day=getDay(),pct=Math.round(state.completed.length/30*100),today=LESSONS[day-1],streak=streakCount(),due=dueWords().length;const pathTitles=['Старт','Основа','Быт','Практика','Свободнее'];return `
 <div class="hero"><section class="card hero-main"><div class="hero-kicker">${icon('leaf')} ТВОЙ 30-ДНЕВНЫЙ МАРШРУТ · ${formatDate(state.startDate)} — ${dayDate(30)}</div><h1>От первых слов — к живому разговору.</h1><p>Межславянский без хаоса: каждый день немного слов, грамматики, чтения, слуха и речи. Твой темп — сбалансированный.</p><button class="btn" data-action="open-today">Продолжить обучение ${icon('arrow')}</button><div class="hero-decoration">${icon('logo')}</div></section>
 <section class="card goal-card"><div class="goal-top"><div><div class="eyebrow">ТВОЯ ЦЕЛЬ</div><b style="font-size:14px">Понимать и говорить</b></div><span class="goal-badge">ALL SKILLS</span></div><div class="ring-wrap"><div class="ring" style="--progress:${pct}%"><div class="ring-inner"><b>${pct}%</b><span>курса</span></div></div><div class="goal-stats"><div><b>${state.completed.length} / 30</b><span>уроков закрыто</span></div><div><b>${learnedCount()} слов</b><span>в личном запасе</span></div><div><b>${due}</b><span>повторов ждут</span></div></div></div><div style="font-size:9px;color:var(--muted)">Сегодня: ${formatDate(localDateKey())} · День ${day} / 30</div></section></div>
@@ -473,5 +473,35 @@ document.addEventListener('input',e=>{if(e.target.id==='dictSearch'){dictQuery=e
 document.addEventListener('change',e=>{if(e.target.id==='voiceLang'){state.settings.voice=e.target.value;save();toast('Режим речи обновлён.')}if(e.target.id==='importFile'&&e.target.files?.[0])importData(e.target.files[0])});
 document.addEventListener('submit',e=>{if(e.target.id==='chatForm'){e.preventDefault();const input=document.getElementById('chatInput');const q=input.value;input.value='';sendChat(q)}});
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='typedAnswer'){e.preventDefault();checkLessonAnswer(e.target.value)}if(e.key==='Enter'&&e.target.id==='dictSearch'){e.preventDefault()}});
+// Public bridge for isolated V4.5 learning modules. No network calls are made here.
+window.medzuAcademy = Object.freeze({
+  getWords: () => WORDS.map((word) => ({ ...word })),
+  getState: () => JSON.parse(JSON.stringify(state)),
+  recordWord: (id, correct) => {
+    const word = WORDS.find((item) => item.id === Number(id));
+    if (!word) return false;
+    answerWord(word, Boolean(correct));
+    markStudy();
+    return true;
+  },
+  completeV45: (id, result) => {
+    const key = String(id || '');
+    if (!/^v45-[a-z0-9-]{1,56}$/.test(key)) return false;
+    if (!state.v45 || typeof state.v45 !== 'object') state.v45 = { completed: [], scores: {} };
+    if (!Array.isArray(state.v45.completed)) state.v45.completed = [];
+    if (!state.v45.scores || typeof state.v45.scores !== 'object') state.v45.scores = {};
+    const firstCompletion = !state.v45.completed.includes(key);
+    if (firstCompletion) state.v45.completed.push(key);
+    const safeScore = Number.isFinite(result) ? Math.min(100, Math.max(0, Math.round(result))) : 0;
+    state.v45.scores[key] = Math.max(Number(state.v45.scores[key]) || 0, safeScore);
+    save();
+    if (firstCompletion) addXp(20);
+    else markStudy();
+    return { firstCompletion, bestScore: state.v45.scores[key] };
+  },
+  speak: (text) => speak(String(text || '')),
+  toast: (message) => toast(String(message || ''))
+});
+
 // Первая загрузка
 render();

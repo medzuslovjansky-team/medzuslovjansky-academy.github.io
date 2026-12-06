@@ -32,6 +32,16 @@ export function normalizeProgressState(input, { wordCount, startDate = '2026-12-
   const chat = (Array.isArray(input.chat) ? input.chat : []).slice(-40)
     .filter((message) => isRecord(message) && ['user', 'bot'].includes(message.role) && typeof message.text === 'string')
     .map((message) => ({ role: message.role, text: message.text.slice(0, 4000) }));
+  const v45Input = isRecord(input.v45) ? input.v45 : {};
+  const validV45Id = (id) => typeof id === 'string' && /^v45-[a-z0-9-]{1,56}$/.test(id);
+  const v45Completed = [...new Set((Array.isArray(v45Input.completed) ? v45Input.completed : [])
+    .filter(validV45Id))].slice(-54);
+  const v45Scores = Object.create(null);
+  if (isRecord(v45Input.scores)) {
+    for (const [id, score] of Object.entries(v45Input.scores).slice(0, 54)) {
+      if (validV45Id(id) && Number.isSafeInteger(score)) v45Scores[id] = Math.min(100, Math.max(0, score));
+    }
+  }
   return {
     startDate: isDateKey(input.startDate) ? input.startDate : startDate,
     xp: Number.isSafeInteger(input.xp) ? Math.min(10000000, Math.max(0, input.xp)) : 0,
@@ -47,6 +57,7 @@ export function normalizeProgressState(input, { wordCount, startDate = '2026-12-
     chat,
     translatorMode: ['ru-isv', 'isv-ru'].includes(input.translatorMode) ? input.translatorMode : 'ru-isv',
     tutorMode: ['all', 'language', 'daily'].includes(input.tutorMode) ? input.tutorMode : 'all',
+    v45: { completed: v45Completed, scores: v45Scores },
     aiEnabled: false,
   };
 }

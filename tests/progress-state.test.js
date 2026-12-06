@@ -42,3 +42,15 @@ test('progress normalizer keeps valid learner progress and drops unknown propert
 test('progress normalizer rejects a non-object backup', () => {
   assert.throws(() => normalizeProgressState('<script>', options), /Некорректная структура/);
 });
+
+
+test('V4.5 completion and scores survive validation with strict bounds', () => {
+  const normalized = normalizeProgressState({
+    v45: {
+      completed: ['v45-writing-1', 'v45-writing-1', 'not-an-id', 42],
+      scores: { 'v45-writing-1': 125, 'v45-bad': -10, 'v45-dialogue-2': 78.5 }
+    }
+  }, { wordCount: 334 });
+  assert.deepEqual(normalized.v45.completed, ['v45-writing-1']);
+  assert.deepEqual({ ...normalized.v45.scores }, { 'v45-writing-1': 100 });
+});
