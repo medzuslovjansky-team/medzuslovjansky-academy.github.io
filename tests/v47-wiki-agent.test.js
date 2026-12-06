@@ -204,7 +204,7 @@ test('Public Academy shell and self-paced learning replace personal dashboard fr
   const html=readFileSync(resolve('index.html'),'utf8');
   const app=readFileSync(resolve('src/legacy-app.js'),'utf8');
   assert.match(html,/app app-v5/);
-  assert.match(html,/ОТКРЫТЫЕ УЧЕБНЫЕ МАТЕРИАЛЫ/);
+  assert.match(html,/Открытые учебные материалы/i);
   assert.doesNotMatch(html,/streakTop|xpTop|Мой курс|Мой прогресс/);
   assert.match(app,/без календаря и обязательных дат/);
   assert.match(app,/function getDay\(\)\{const done=new Set/);
@@ -226,4 +226,28 @@ test('Wiki visual editor is editable and persists a Markdown representation', ()
   assert.match(source,/wiki-content-preview'&&draft/);
   assert.match(source,/data-mode="preview">✎ Визуальный редактор/);
   assert.match(source,/data-mode="source">\{\} Markdown/);
+});
+
+test('The imported dictionary uses stable non-negative learner IDs and participates in SRS', () => {
+  const app=readFileSync(resolve('src/legacy-app.js'),'utf8');
+  const progress=readFileSync(resolve('src/lib/progress-state.js'),'utf8');
+  assert.match(app,/id:BASE_WORDS\.length\+i,dbId:Number\(row\.sourceEntryId\|\|row\.id\|\|0\)/);
+  assert.match(app,/wordCount:getDictionaryWords\(\)\.length/);
+  assert.match(app,/function dueWords\(\)\{const now=Date\.now\(\);return getDictionaryWords\(\)\.filter/);
+  assert.match(progress,/id >= 0 && id < wordCount/);
+});
+test('Wiki editor presents exactly two task options and selects visual editing by default', () => {
+  const source=readFileSync(resolve('src/v47-wiki.js'),'utf8');
+  const options=[...source.matchAll(/<option value="(agent|basic|compose|rewrite|proofread|expand|review|outline)"/g)].map(m=>m[1]);
+  assert.deepEqual(options,['agent','basic']);
+  assert.match(source,/task:'basic'/);
+  assert.match(source,/editorMode:'preview'/);
+  assert.match(source,/class="'\+\(!sourceMode\?'active':''\)\+'" data-wiki-action="editor-mode" data-mode="preview"/);
+});
+test('Learning themes contain no fixed week or calendar schedule', () => {
+  const app=readFileSync(resolve('src/legacy-app.js'),'utf8');
+  const lessons=app.slice(app.indexOf('const LESSONS='),app.indexOf('const START_DATE='));
+  assert.doesNotMatch(lessons,/Неделя [0-9]|день [0-9]+ из 30|расписание/);
+  assert.match(lessons,/Числа и время/);
+  assert.match(app,/Итоговая цель курса/);
 });
