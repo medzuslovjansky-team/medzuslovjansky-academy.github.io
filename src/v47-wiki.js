@@ -136,7 +136,7 @@ function renderArticle(){
   html+='</div></div>';
   $('page').innerHTML=html;
 }
-function emptyDraft(){return {pageId:'',revisionId:'',title:'',summary:'',categoryId:categories[0]?.id||'',content:'',sources:'',changeSummary:'Первоначальная статья',aiAssisted:false,aiModel:'',tier:'flash',task:'compose',instruction:'',result:'',imageDataUrl:'',imageName:'',generatedImage:null,proposal:null,proposalBase:null};}
+function emptyDraft(){return {pageId:'',revisionId:'',title:'',summary:'',categoryId:categories[0]?.id||'',content:'',sources:'',changeSummary:'Первоначальная статья',aiAssisted:false,aiModel:'',tier:'flash',task:'compose',instruction:'',result:'',imageDataUrl:'',imageName:'',generatedImage:null,imagePrompt:'',proposal:null,proposalBase:null};}
 async function openEditor(pageId){
   draft=emptyDraft();activate();
   if(pageId){
@@ -163,6 +163,7 @@ function refreshQuota(){
   if(ultraButton){ultraButton.disabled=quota?.ultraAllowed!==true;ultraButton.title=ultraButton.disabled?'Попроси администратора выдать индивидуальный Ultra-лимит.':'';}
   const generateButton=document.querySelector('[data-wiki-action="generate"]');
   if(generateButton){const available=draft?.task==='agent'?(quota?.agentReady===true):draft?.imageDataUrl?quota?.visionReady===true:quota?.tiers?.find((x)=>x.tier===(draft?.tier||'flash'))?.providerReady===true;generateButton.disabled=busy||!available;generateButton.title=available?'':draft?.task==='agent'?'Для инструментального редактора нужен NVIDIA Pro (NVIDIA_API_KEY).':'AI-провайдер пока не подключён к Wiki.';generateButton.textContent=available?'✦ Выполнить задачу':draft?.task==='agent'?'NVIDIA Pro не подключён':'AI пока не подключён';}
+  const imageButton=document.querySelector('[data-wiki-action="generate-image"]');if(imageButton){imageButton.disabled=busy||quota?.imageGenerationReady!==true;imageButton.title=imageButton.disabled?'Нужен NVIDIA_API_KEY и вход в аккаунт.':'';}
 }
 function renderEditor(){
   activate();
@@ -203,7 +204,7 @@ function syncDraft(){
   draft.title=val('wiki-title')??draft.title;draft.summary=val('wiki-summary')??'';
   draft.categoryId=val('wiki-cat')??draft.categoryId;draft.content=val('wiki-content')??draft.content;
   draft.sources=val('wiki-sources')??draft.sources;draft.changeSummary=val('wiki-change')??'';
-  draft.instruction=val('wiki-ai-instruction')??draft.instruction;draft.task=val('wiki-ai-task')??draft.task;
+  draft.instruction=val('wiki-ai-instruction')??draft.instruction;draft.task=val('wiki-ai-task')??draft.task;draft.imagePrompt=val('wiki-ai-image-prompt')??draft.imagePrompt;
 }
 async function saveDraft(){
   syncDraft();if(!signedIn()){toast('Чтобы сохранить статью, войди в аккаунт Академии.');return false;}
@@ -247,6 +248,47 @@ async function compressWikiImage(file){
     if(output.length>5200000)throw new Error('Изображение слишком большое даже после сжатия.');
     return output;
   }finally{bitmap.close?.();}
+}
+async function generateWikiImage(){
+  syncDraft();
+  if(!signedIn()){toast('Для сохранения иллюстрации войди в аккаунт Академии.');return;}
+  if(quota?.imageGenerationReady!==true){toast('NVIDIA API сейчас не подключён к Wiki.');return;}
+  const prompt=String(draft.imagePrompt||'').trim();
+  if(prompt.length<4){toast('Опиши, какую иллюстрацию создать.');return;}
+  const button=document.querySelector('[data-wiki-action="generate-image"]');
+  if(button){button.disabled=true;button.textContent='Создаём иллюстрацию…';}
+  busy=true;
+  const id=crypto.randomUUID();
+  try{
+    const result=await cloud().wikiAiGenerateImage({prompt,requestId:id,idempotencyKey:id});
+    if(!result?.url)throw new Error('Сервер не вернул ссылку на изображение.');
+    draft.generatedImage=result;
+    const panel=document.querySelector('.wiki-ai-panel');
+    const old=document.querySelector('.wiki-generated-image');if(old)old.remove();
+    if(panel)panel.insertAdjacentHTML('beforeend','<section class="wiki-generated-image"><img src="'+esc(result.url)+'" alt="Сгенерированная иллюстрация"><div><b>Иллюстрация готова</b><small>Сохранена в Wiki Media · '+esc(result.seed??'')+'</small><button class="wiki-button primary" data-wiki-action="insert-generated-image">Вставить в статью</button></div></section>');
+    toast('Иллюстрация создана и сохранена в Wiki Media.');
+    await cloud().wikiAiStatus().then(v=>{quota=v;refreshQuota();}).catch(()=>{});
+  }catch(error){toast(error.message||'Не удалось создать иллюстрацию.');}
+  finally{
+    busy=false;
+    const b=document.querySelector('[data-wiki-action="generate-image"]');
+    if(b){b.disabled=quota?.imageGenerationReady!==true;b.textContent='✦ Создать иллюстрацию';}
+  }
+}
+function insertGeneratedImage(){
+  if(!draft?.generatedImage?.url)return;
+  syncDraft();
+  const field=$('wiki-content');if(!field)return;
+  const start=field.selectionStart||field.value.length,end=field.selectionEnd||start;
+  const alt=String(draft.title||'Иллюстрация').replace(/[\[\]\r\n]/g,' ').trim();
+  const markdownImage='!['+alt+']('+draft.generatedImage.url+')';
+  const prefix=start>0&&field.value[start-1]!=='\n'?'\n\n':'';
+  const suffix=end<field.value.length&&field.value[end]!=='\n'?'\n\n':'\n';
+  draft.content=field.value.slice(0,start)+prefix+markdownImage+suffix+field.value.slice(end);
+  field.value=draft.content;field.focus();
+  const position=start+prefix.length+markdownImage.length+suffix.length;
+  field.setSelectionRange(position,position);
+  toast('Иллюстрация добавлена в текст. Сохрани черновик отдельно.');
 }
 async function generate(){
   syncDraft();
@@ -399,6 +441,8 @@ async function onClick(event){
   if(action==='save'){await saveDraft();return;}
   if(action==='submit')return submitDraft();
   if(action==='generate')return generate();
+  if(action==='generate-image')return generateWikiImage();
+  if(action==='insert-generated-image')return insertGeneratedImage();
   if(action==='insert')return applySuggestion(false);
   if(action==='replace')return applySuggestion(true);
   if(action==='apply-agent')return applyAgentProposal();
@@ -435,10 +479,10 @@ async function onClick(event){
 document.addEventListener('click',onClick,true);
 document.addEventListener('input',(event)=>{
   if(event.target.id==='wiki-search'){clearTimeout(searchDelay);searchDelay=setTimeout(()=>search(event.target.value,$('wiki-category-filter')?.value||''),250);}
-  if(draft&&['wiki-title','wiki-summary','wiki-content','wiki-sources','wiki-change','wiki-ai-instruction'].includes(event.target.id)){
+  if(draft&&['wiki-title','wiki-summary','wiki-content','wiki-sources','wiki-change','wiki-ai-instruction','wiki-ai-image-prompt'].includes(event.target.id)){
     const value=(id)=>$(id)?.value;
     draft.title=value('wiki-title')??draft.title;draft.summary=value('wiki-summary')||'';draft.content=value('wiki-content')??draft.content;
-    draft.sources=value('wiki-sources')??draft.sources;draft.changeSummary=value('wiki-change')||'';draft.instruction=value('wiki-ai-instruction')||'';
+    draft.sources=value('wiki-sources')??draft.sources;draft.changeSummary=value('wiki-change')||'';draft.instruction=value('wiki-ai-instruction')||'';draft.imagePrompt=value('wiki-ai-image-prompt')||'';
   }
 });
 document.addEventListener('change',async(event)=>{
