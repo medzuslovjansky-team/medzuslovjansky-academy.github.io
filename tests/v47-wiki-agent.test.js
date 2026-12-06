@@ -92,7 +92,7 @@ test('Wiki tools reject no-op edits and leave the document untouched', () => {
   const original=document.content;
   const noOpSection=executeWikiTool(document,'replace_section',{
     heading:'Scope',
-    content:'The section is already correct.',
+    content:'## Scope\n\nThe section is already correct.',
     reason:'No actual correction'
   });
   assert.equal(noOpSection.ok,false);
@@ -124,7 +124,7 @@ test('Wiki agent continues after a rejected no-op and records only a real change
   };
   const responses=[
     {choices:[{message:{role:'assistant',content:null,tool_calls:[{id:'inspect',type:'function',function:{name:'inspect_article',arguments:'{}'}}]},finish_reason:'tool_calls'}]},
-    {choices:[{message:{role:'assistant',content:null,tool_calls:[{id:'noop',type:'function',function:{name:'replace_section',arguments:JSON.stringify({heading:'Scope',content:'The section is already correct.',reason:'Try a duplicate edit'})}}]},finish_reason:'tool_calls'}]},
+    {choices:[{message:{role:'assistant',content:null,tool_calls:[{id:'noop',type:'function',function:{name:'replace_section',arguments:JSON.stringify({heading:'Scope',content:'## Scope\n\nThe section is already correct.',reason:'Try a duplicate edit'})}}]},finish_reason:'tool_calls'}]},
     {choices:[{message:{role:'assistant',content:null,tool_calls:[{id:'read',type:'function',function:{name:'get_section',arguments:JSON.stringify({heading:'Examples'})}}]},finish_reason:'tool_calls'}]},
     {choices:[{message:{role:'assistant',content:null,tool_calls:[{id:'edit',type:'function',function:{name:'replace_section',arguments:JSON.stringify({heading:'Examples',content:'An example with a precise translation and a short explanation of the grammatical form.',reason:'Add the missing translation and grammatical explanation'})}}]},finish_reason:'tool_calls'}]},
     {choices:[{message:{role:'assistant',content:JSON.stringify({summary:'Добавлен перевод и объяснение к примеру.',changeSummary:'Улучшен учебный пример.',reviewNotes:[]})},finish_reason:'stop'}]}
@@ -189,15 +189,15 @@ test('Wiki editor keeps the AI proposal outside the editor/assistant grid', () =
   const css=readFileSync(resolve('src/v47.css'),'utf8');
   assert.match(source,/class="wiki-editor-grid wiki-editor-grid-v49"/);
   assert.match(source,/<div id="wiki-agent-preview-root">/);
-  assert.match(source,/function renderAgentProposal\\(\\)/);
+  assert.ok(source.includes('function renderAgentProposal(){'));
   assert.match(css,/\\.wiki-editor-grid-v49\\{display:grid;grid-template-columns:minmax\\(0,1fr\\)/);
   assert.match(css,/\\.wiki-agent-preview-v49\\{width:100%;max-width:none/);
 });
 
 test('A cached agent proposal preserves Ultra model and selected reference articles', () => {
   const source=readFileSync(resolve('supabase/functions/medzu-wiki-ai/index.ts'),'utf8');
-  assert.match(source,/proposal\\.model=config\\.model/);
-  assert.match(source,/proposal\\.tier=effectiveTier/);
-  assert.match(source,/proposal\\.referenceSlugs=references\\.slugs/);
-  assert.match(source,/const stored=JSON\\.stringify\\(proposal\\)/);
+  assert.ok(source.includes('proposal.model=config.model'));
+  assert.ok(source.includes('proposal.tier=effectiveTier'));
+  assert.ok(source.includes('proposal.referenceSlugs=references.slugs'));
+  assert.ok(source.includes('const stored=JSON.stringify(proposal)'));
 });
