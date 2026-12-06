@@ -203,11 +203,16 @@ export async function runWikiAgent(args) {
       return {document,operations:[],stats:{toolCalls:callsUsed,changedOperations:0},summary:'Модель не подготовила реальных изменений.',changeSummary:'Без изменений',reviewNotes:['Модель вернула пустой финальный текст. Ничего не применено.']};
     }
     const final=parseAgentFinal(finalText);
+    const noChanges=operations.length===0;
+    const finalNotes=Array.isArray(final.reviewNotes)?final.reviewNotes.slice(0,12).map((x)=>previewText(x,500)):[];
+    if(noChanges)finalNotes.unshift('Содержательные изменения не подготовлены и не сохранены. Это не является подтверждением полной корректности статьи.');
     return {
       document,operations,stats:{toolCalls:callsUsed,changedOperations:operations.length},
-      summary:previewText(final.summary||(operations.length?'Изменения подготовлены.':'Реальных изменений не внесено.'),1600),
-      changeSummary:previewText(final.changeSummary||'Инструментальная редактура Slovo AI',600),
-      reviewNotes:Array.isArray(final.reviewNotes)?final.reviewNotes.slice(0,12).map((x)=>previewText(x,500)):[]
+      summary:noChanges
+        ?'Проверка завершена, но AI не подготовил ни одной содержательной правки. Статья осталась без изменений.'
+        :previewText(final.summary||'Изменения подготовлены.',1600),
+      changeSummary:noChanges?'Без изменений':previewText(final.changeSummary||'Инструментальная редактура Slovo AI',600),
+      reviewNotes:finalNotes.slice(0,12)
     };
   }
   if(operations.length){
