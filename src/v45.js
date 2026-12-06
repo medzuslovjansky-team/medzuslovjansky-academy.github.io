@@ -32,7 +32,7 @@ function addNavigationButton(container, mobile = false) {
   button.type = 'button';
   button.dataset.view = 'v45';
   button.setAttribute('aria-label', 'Открыть учебные маршруты V4.5');
-  button.innerHTML = '<span aria-hidden="true">' + icon + '</span>' + (mobile ? 'V4.5' : 'Практика V4.5');
+  button.innerHTML = '<span aria-hidden="true">' + icon + '</span>' + (mobile ? 'Практика' : 'Практика');
   container.append(button);
 }
 
@@ -151,10 +151,10 @@ function homePage() {
   const nextUnit = V45_UNITS.find((unit) => !completed.has(unit.id)) || V45_UNITS[V45_UNITS.length - 1];
   const due = buildReviewQueue(academy.getWords(), appState.wordStats, Date.now(), 12).length;
   return '<div class="v45-page">' +
-    '<div class="eyebrow">MEDŽUSLOVJANSKY ACADEMY · RELEASE 4.5</div>' +
+    '<div class="eyebrow">MEDŽUSLOVJANSKY ACADEMY · ПРАКТИЧЕСКАЯ ПРОГРАММА</div>' +
     '<h1 class="page-title">Учись глубже. Говори увереннее.</h1>' +
-    '<p class="page-sub">Дополнительная программа из 18 коротких занятий: от письменности до самостоятельного диалога. Всё работает локально и сохраняется в твоём профиле.</p>' +
-    '<section class="v45-hero"><div class="v45-hero-main"><div class="v45-kicker">НОВАЯ УЧЕБНАЯ ПРОГРАММА · V4.5</div>' +
+    '<p class="page-sub">18 коротких занятий: от письменности и произношения до самостоятельного диалога. Проходи их в удобном темпе.</p>' +
+    '<section class="v45-hero"><div class="v45-hero-main"><div class="v45-kicker">УЧЕБНАЯ ПРАКТИКА</div>' +
     '<h2>Не просто запоминай слова — собирай из них речь.</h2><p>Каждый блок сочетает объяснение, примеры в двух письменностях и проверку понимания. После занятий слова попадают в интервальное повторение.</p>' +
     '<div class="v45-hero-stats"><div class="v45-stat"><b>' + summary.completed + '/' + summary.total + '</b><span>занятий завершено</span></div>' +
     '<div class="v45-stat"><b>' + summary.averageScore + '%</b><span>средний результат</span></div>' +
