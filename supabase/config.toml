@@ -1,0 +1,3 @@
+[functions.medzu-nvidia-tutor]
+# The handler validates the user access token with Supabase Auth because the project uses publishable keys.
+verify_jwt = false
