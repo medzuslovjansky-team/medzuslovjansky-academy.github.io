@@ -47,6 +47,22 @@ test('tool-agent payload carries full article and source context', () => {
   assert.equal(payload.content, '# Vowels\\nText');
 });
 
+
+test('Wiki AI accepts a compressed image data URL only for Pro and Ultra', () => {
+  const image = 'data:image/jpeg;base64,' + 'A'.repeat(64);
+  const payload = buildWikiAiPayload({
+    tier:'pro', task:'agent', requestId:'image-id', idempotencyKey:'image-key',
+    content:'# Pronunciation', image
+  });
+  assert.equal(payload.image, image);
+  assert.throws(() => buildWikiAiPayload({
+    tier:'flash', task:'proofread', requestId:'x', idempotencyKey:'y', image
+  }), /изображения/i);
+  assert.throws(() => buildWikiAiPayload({
+    tier:'pro', task:'proofread', requestId:'x', idempotencyKey:'y', image:'https://example.org/picture.jpg'
+  }), /изображения/i);
+});
+
 test('quota labels are robust against invalid values', () => {
   assert.equal(formatWikiQuota(3, 10), '3 / 10');
   assert.equal(formatWikiQuota(3, 0), 'Недоступно');

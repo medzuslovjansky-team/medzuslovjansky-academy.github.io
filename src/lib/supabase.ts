@@ -128,7 +128,7 @@ async function loadApprovedDictionary(): Promise<{ entries: any[]; overrides: an
   if (!configured) return { entries: [], overrides: [] };
   const headers = { apikey: SUPABASE_PUBLISHABLE_KEY };
   const [entriesResponse, overridesResponse] = await Promise.all([
-    fetch(`${SUPABASE_URL}/rest/v1/dictionary_entries?select=id,latin,cyrillic,russian,part_of_speech,example_isv,example_ru,source_status&source_status=in.(reviewed,verified)&order=latin.asc`, { headers }),
+    fetch(`${SUPABASE_URL}/rest/v1/dictionary_entries?select=id,latin,cyrillic,russian,part_of_speech,example_isv,example_ru,source_status,illustration_url,illustration_prompt&source_status=in.(reviewed,verified)&order=latin.asc`, { headers }),
     fetch(`${SUPABASE_URL}/rest/v1/v5_dictionary_overrides?select=target_latin,latin,cyrillic,russian,part_of_speech,example_isv,example_ru&order=target_latin.asc`, { headers }),
   ]);
   const [entries, overrides] = await Promise.all([
@@ -216,5 +216,8 @@ export const cloudSync = {
   },
   async wikiAiGenerate(payload: Record<string, unknown>): Promise<any> {
     return wikiRequest<any>({ ...payload, action: 'generate' }, 'medzu-wiki-ai');
+  },
+  async wikiAiGenerateImage(payload: Record<string, unknown>): Promise<any> {
+    return wikiRequest<any>({ ...payload, action: 'generate-image' }, 'medzu-wiki-ai');
   },
 };
