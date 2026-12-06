@@ -509,7 +509,7 @@ function nvidiaTutorCard(){
    '<button type="button" class="slovo-model-card '+(tier==='pro'?'active':'')+'" data-action="slovo-tier" data-tier="pro"><span class="slovo-model-name">Slovo AI V1.5 Pro</span><strong>Углублённый режим</strong><small>Nemotron 3.5 Super VL 120B · сложная грамматика и длинные разборы</small></button>'+ultra+
   '</div>'+
   '<div id="slovoKnowledgeAdminTools" class="slovo-knowledge-admin-tools"></div>'+
-  '<div class="tipbox" style="margin-top:12px"><b>Перед включением AI</b><p class="tiny muted">В NVIDIA отправятся вопрос, до 10 последних реплик текущего аккаунта, учебные примеры и краткая сводка прогресса. Не отправляй пароли и секреты. В trial-режиме NVIDIA может записывать запросы и ответы. Общий лимит — до 10 запросов в день.</p></div>'+
+  '<div class="tipbox" style="margin-top:12px"><b>Перед включением AI</b><p class="tiny muted">В NVIDIA отправятся вопрос, до 10 последних реплик текущего аккаунта, учебные примеры и краткая сводка прогресса. Не отправляй пароли и секреты. В trial-режиме NVIDIA может записывать запросы и ответы. Для обычных аккаунтов действует дневная квота; у администратора внутренний счётчик Академии не блокирует запросы, но все операции учитываются в журнале.</p></div>'+
   '<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:12px"><button class="btn '+(enabled?'btn-outline':'btn-primary')+'" data-action="toggle-slovo-ai" '+(!signedIn?'disabled':'')+'>'+(enabled?'Выключить Slovo AI':'Включить Slovo AI')+'</button><button class="btn btn-light btn-sm" data-action="refresh-slovo-ai-status">Проверить подключение</button></div>'+
   '<p id="slovoAiServerStatus" class="tiny muted" aria-live="polite" style="margin:10px 0 0">'+(!signedIn?'Сначала войди в аккаунт.':(ready?(enabled?'AI включён для этого аккаунта.':'Модель доступна после явного согласия.'):'Проверяю серверную настройку…'))+'</p>'+
   '<p class="tiny muted">Ключи Flash и Pro хранятся только в Supabase Secrets. Ultra дополнительно закрыта отдельным списком UUID, проверяемым на сервере.</p>'+
@@ -577,7 +577,8 @@ async function toggleSlovoAI(){
  if(!status){try{status=await window.medzuCloud.getSlovoAiStatus();slovoAiStatusCache=status}catch(e){toast('Не удалось проверить сервер: '+e.message);return}}
  const configured=tier==='ultra'?status.ultraConfigured:tier==='pro'?status.proConfigured:status.flashConfigured;
  if(!configured){toast(tier==='ultra'?'Ultra доступна только доверенным аккаунтам.':'Выбранная модель ещё не настроена на сервере.');return}
- const accepted=confirm('Включить Slovo V1 '+name+'? В NVIDIA отправятся вопрос, до 10 последних реплик текущего аккаунта, учебные примеры и сводка прогресса. Не отправляй пароли и секреты. В trial-режиме провайдер может записывать запросы и ответы. Общий лимит — 10 запросов в день.');
+ const quotaNotice=status.adminUnlimited===true?'Внутреннего дневного лимита Академии для администратора нет; запросы всё равно учитываются в журнале.':('Внутренний лимит — '+String(status.dailyLimit||10)+' запросов в день.');
+ const accepted=confirm('Включить Slovo V1 '+name+'? В NVIDIA отправятся вопрос, до 10 последних реплик текущего аккаунта, учебные примеры и сводка прогресса. Не отправляй пароли и секреты. В trial-режиме провайдер может записывать запросы и ответы. '+quotaNotice);
  if(!accepted)return;
  localStorage.setItem('medzu_slovo_ai_enabled_user',session.user.id);localStorage.setItem('medzu_slovo_ai_enabled_tier',tier);
  toast('Slovo V1 '+name+' включён.');
@@ -636,7 +637,8 @@ async function sendChat(q){
  try{
   const payload=buildSlovoAiPayload({tier,message:q,history,mode:state.tutorMode||'all',lessonContext:buildSlovoLessonContext(q),studentContext:buildSlovoStudentContext()});
   const result=await window.medzuCloud.askSlovoAi(payload);
-  pending.text=String(result.answer||'Модель не вернула текст.')+'\n\n'+('Slovo AI '+modelName)+' · '+String(result.used||'?')+'/'+String(result.limit||10)+' запросов сегодня.';
+  const quotaLabel=result.unlimited===true||result.limit===-1?'Внутренний лимит не применяется; использование журналируется.':'Использовано '+String(result.used||'?')+' из '+String(result.limit||10)+' запросов сегодня.';
+  pending.text=String(result.answer||'Модель не вернула текст.')+'\n\n'+('Slovo AI '+modelName)+' · '+quotaLabel;
   pending.provider=tier;
  }catch(error){pending.provider='local';pending.text='Slovo AI временно недоступен: '+String(error?.message||error)+'\n\nПерехожу в локальный режим.\n\n'+tutorReply(q)}
  if(state.chat.length>40)state.chat=state.chat.slice(-40);save();updateTutorBubble(pendingNode,pending);scrollTutorChatToBottom();
