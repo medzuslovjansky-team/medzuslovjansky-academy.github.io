@@ -1,4 +1,4 @@
-import { buildWikiAiPayload, formatWikiQuota, parseWikiSourceLines, WIKI_AI_MODES } from './lib/v47-wiki.js';
+import { buildWikiAiPayload, formatWikiQuota, parseWikiSourceLines, slugifyWikiTitle, WIKI_AI_MODES } from './lib/v47-wiki.js';
 
 const cloud = () => window.medzuCloud;
 const $ = (id) => document.getElementById(id);
@@ -21,6 +21,19 @@ function extractWikiHeadings(value){
     return {level,title,id:'wiki-'+base+(count>1?'-'+count:'')};
   }).filter(Boolean);
 }
+function inlineMarkdown(value){
+  let html=esc(value);
+  html=html.replace(/!\[([^\]]*)\]\((https:\/\/[^)\s]+)\)/g,'<figure class="wiki-inline-figure"><img src="$2" alt="$1" loading="lazy" decoding="async"><figcaption>$1</figcaption></figure>');
+  html=html.replace(/\[\[([^\]|]+)(?:\|([^\]]+))?\]\]/g,(_match,title,label)=>{
+    const target=String(title||'').trim();
+    return '<a class="wiki-internal-link" href="#" data-wiki-action="open" data-slug="'+esc(slugifyWikiTitle(target))+'">'+esc(label||target)+'</a>';
+  });
+  html=html.replace(/\[([^\]]+)\]\((https?:\/\/[^)\s]+)\)/g,'<a href="$2" target="_blank" rel="noopener noreferrer">$1</a>');
+  const tick=String.fromCharCode(96);
+  html=html.replace(new RegExp(tick+'([^'+tick+']+)'+tick,'g'),'<code>$1</code>');
+  html=html.replace(/\*\*(.+?)\*\*/g,'<strong>$1</strong>');
+  return html;
+}
 function markdown(value){
   const out=[];let list=false,headingIndex=0;
   const headings=extractWikiHeadings(value);
@@ -30,13 +43,13 @@ function markdown(value){
     const h=/^(#{1,3})\s+(.+)$/.exec(line);
     if(h){
       close();const n=h[1].length+1,info=headings[headingIndex++];
-      out.push('<h'+n+' id="'+esc(info?.id||'wiki-section')+'">'+esc(h[2])+'</h'+n+'>');
+      out.push('<h'+n+' id="'+esc(info?.id||'wiki-section')+'">'+inlineMarkdown(h[2])+'</h'+n+'>');
     }else if(/^\s*[-*]\s+/.test(line)){
       if(!list){out.push('<ul>');list=true;}
-      out.push('<li>'+esc(line.replace(/^\s*[-*]\s+/,''))+'</li>');
+      out.push('<li>'+inlineMarkdown(line.replace(/^\s*[-*]\s+/,''))+'</li>');
     }else if(/^>\s?/.test(line)){
-      close();out.push('<blockquote>'+esc(line.replace(/^>\s?/,''))+'</blockquote>');
-    }else{close();out.push('<p>'+esc(line)+'</p>');}
+      close();out.push('<blockquote>'+inlineMarkdown(line.replace(/^>\s?/,''))+'</blockquote>');
+    }else{close();out.push('<p>'+inlineMarkdown(line)+'</p>');}
   }
   close();return out.join('');
 }
