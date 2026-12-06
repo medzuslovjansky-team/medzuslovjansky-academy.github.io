@@ -106,3 +106,92 @@
 .training-example p{margin:4px 0;font-size:10px;line-height:1.55}
 .training-actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:8px}
 @media(max-width:680px){.slovo-model-grid{grid-template-columns:1fr}}
+
+
+
+/* V4.8 Academy UI — unified visual system */
+:root{
+  --paper:#f6f7f2;
+  --panel:#ffffff;
+  --line:#e4e9e1;
+  --ink:#1d3039;
+  --muted:#75847b;
+  --green:#ccef82;
+  --green2:#9fc85d;
+  --green-dark:#354c29;
+  --shadow:0 10px 28px rgba(27,48,41,.055);
+  --radius:18px;
+}
+html{scroll-behavior:smooth;scroll-padding-top:88px}
+body{background:var(--paper);color:var(--ink);font-feature-settings:"ss01" on}
+button,input,textarea,select{font-family:inherit}
+button{transition:background .16s ease,border-color .16s ease,box-shadow .16s ease,transform .16s ease}
+button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{
+  outline:3px solid rgba(133,174,79,.32);outline-offset:2px
+}
+::selection{background:#e2f5b7;color:#23372c}
+.app{background:var(--paper)}
+.sidebar{box-shadow:8px 0 28px rgba(13,31,39,.045)}
+.brand{padding-bottom:30px}
+.brandmark{box-shadow:0 7px 18px rgba(173,220,100,.18)}
+.nav button{min-height:43px;letter-spacing:-.01em}
+.nav button.active{box-shadow:inset 3px 0 0 #789a48,0 6px 16px rgba(181,222,102,.12)}
+.nav button:focus-visible{outline-color:rgba(207,239,130,.65)}
+.topbar{background:rgba(247,248,244,.9);border-color:#e7ece5}
+.crumb{letter-spacing:.085em}
+.top-pill{border-color:#e6ebe3;box-shadow:0 2px 6px rgba(26,42,33,.025)}
+.avatar{box-shadow:0 4px 12px rgba(20,40,47,.13)}
+.content{padding-top:36px;padding-bottom:76px}
+.page-title{letter-spacing:-.055em}
+.section-head{align-items:flex-end}
+.card{border-color:#e6ebe4;box-shadow:var(--shadow);border-radius:18px}
+.pad{padding:24px}
+.btn{min-height:40px;border-radius:11px;letter-spacing:-.01em}
+.btn-primary{background:linear-gradient(180deg,#d4f29a,#c5e87f);border:1px solid #c1e37a}
+.btn-dark{box-shadow:0 5px 13px rgba(21,43,51,.12)}
+.btn-light,.btn-outline{border-color:#e3e9e1}
+.btn:focus-visible{outline:3px solid rgba(145,183,91,.38);outline-offset:2px}
+.field,.translate-panel input,.translate-panel textarea,.admin-panel input,.admin-panel textarea,.admin-panel select{
+  border-color:#e1e8df;border-radius:12px
+}
+.field:focus,.translate-panel input:focus,.translate-panel textarea:focus,.admin-panel input:focus,.admin-panel textarea:focus,.admin-panel select:focus{
+  border-color:#a9c77d;box-shadow:0 0 0 3px rgba(166,194,132,.13);outline:0
+}
+.hero-main{border-radius:20px;box-shadow:0 14px 32px rgba(47,76,43,.08)}
+.goal-card,.tutor-mini{border-radius:19px}
+.lesson-row,.path-step,.course-day,.dict-entry,.translate-panel,.speak-panel{
+  transition:background .16s ease,border-color .16s ease,box-shadow .16s ease,transform .16s ease
+}
+.lesson-row:hover{box-shadow:0 7px 16px rgba(28,48,40,.045)}
+.course-sidebar,.lesson-panel{border-radius:18px}
+.lesson-panel{box-shadow:var(--shadow);border:1px solid var(--line)}
+.chat-messages{scrollbar-gutter:stable}
+.bubble{border-radius:15px}
+.toast{border:1px solid rgba(255,255,255,.09);box-shadow:0 14px 35px rgba(13,33,41,.18)}
+.mobile-nav{border-top:1px solid #e3e9e1;box-shadow:0 -8px 26px rgba(24,44,37,.055);background:rgba(255,255,252,.96);backdrop-filter:blur(16px)}
+.mobile-nav button{min-height:58px}
+.mobile-nav button.active{color:#4e6a32}
+table{border-collapse:collapse}
+pre,code{font-family:'DM Mono',ui-monospace,SFMono-Regular,Consolas,monospace}
+img{max-width:100%}
+@media(max-width:1100px){
+  .sidebar{padding-left:14px;padding-right:14px}
+  .content{padding-left:27px;padding-right:27px}
+}
+@media(max-width:800px){
+  .content{padding:24px 16px 94px}
+  .section-head{align-items:flex-start}
+  .card{border-radius:16px}
+}
+@media(max-width:520px){
+  .content{padding-left:13px;padding-right:13px}
+  .page-title{font-size:29px;letter-spacing:-.05em}
+  .pad{padding:17px}
+  .section-head{gap:9px}
+  .topbar{padding:0 13px}
+  .top-actions{gap:6px}
+}
+@media(prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+}
