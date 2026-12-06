@@ -83,9 +83,9 @@ test('package declares V5.0 and workflow generates a lockfile for review', () =>
 });
 
 
-test('PWA shell cache is versioned for the V4.5 update', () => {
+test('PWA shell cache is versioned for the V5.1 update', () => {
   const worker = fs.readFileSync(path.join(root, 'public/sw.js'), 'utf8');
-  assert.match(worker, /medzu-academy-v5-shell/);
+  assert.match(worker, /medzu-academy-v51-shell/);
   assert.match(worker, /await cache\.put\(req, response\.clone\(\)\)/);
 });
 
@@ -122,9 +122,9 @@ test('V5 AI quota is server-only and private from browser roles', () => {
   assert.match(sql, /security invoker/i);
 });
 
-test('V5 keeps its PWA cache namespace separate from V4.5', () => {
+test('V5.1 keeps its PWA cache namespace separate from V4.5', () => {
   const worker = fs.readFileSync(path.join(root, 'public/sw.js'), 'utf8');
-  assert.match(worker, /medzu-academy-v5-shell/);
+  assert.match(worker, /medzu-academy-v51-shell/);
   assert.doesNotMatch(worker, /medzu-academy-v45-shell/);
 });
 
