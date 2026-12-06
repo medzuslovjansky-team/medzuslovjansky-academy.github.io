@@ -150,8 +150,8 @@ test('V5 Edge Function source parses and rejects oversized request bodies', () =
   assert.match(edge, /MAX_REQUEST_CHARS = 20000/);
   assert.match(edge, /request_too_large/);
   assert.match(edge, /invalid_json/);
-  assert.match(edge, /temperature: 1\\.0/);
-  assert.match(edge, /top_p: 0\\.95/);
-  assert.match(edge, /max_tokens: 2048/);
-  assert.match(edge, /chat_template_kwargs: \\{ enable_thinking: true \\}/);
+  assert.ok(edge.includes('temperature: 1.0'));
+  assert.ok(edge.includes('top_p: 0.95'));
+  assert.ok(edge.includes('max_tokens: 2048'));
+  assert.ok(edge.includes('chat_template_kwargs: { enable_thinking: true }'));
 });
