@@ -420,3 +420,32 @@ end;
 $$;
 revoke all on function public.wiki_create_page(uuid,text,text,text,uuid,text,boolean,text) from public,anon,authenticated;
 grant execute on function public.wiki_create_page(uuid,text,text,text,uuid,text,boolean,text) to service_role;
+
+
+create or replace function public.wiki_restore_revision(
+ p_admin_id uuid,p_page_id uuid,p_source_revision_id uuid
+) returns jsonb language plpgsql security invoker set search_path=''
+as $$
+declare v_page public.wiki_pages%rowtype; v_source public.wiki_revisions%rowtype;
+ v_revision public.wiki_revisions%rowtype; v_no integer;
+begin
+ if not exists(select 1 from public.v5_dictionary_admins a where a.user_id=p_admin_id) then
+  raise exception 'admin_only' using errcode='42501';
+ end if;
+ select * into v_page from public.wiki_pages where id=p_page_id for update;
+ if not found or v_page.status<>'published' then raise exception 'wiki_page_not_published' using errcode='P0002'; end if;
+ select * into v_source from public.wiki_revisions where id=p_source_revision_id and page_id=p_page_id and status='approved';
+ if not found then raise exception 'wiki_source_revision_not_found' using errcode='P0002'; end if;
+ select coalesce(max(revision_no),0)+1 into v_no from public.wiki_revisions where page_id=p_page_id;
+ insert into public.wiki_revisions(page_id,revision_no,title,summary,content,change_summary,status,created_by,reviewed_by,reviewed_at,review_note,ai_assisted,ai_model)
+ values(p_page_id,v_no,v_source.title,v_source.summary,v_source.content,'Восстановление редакции №'||v_source.revision_no,'approved',p_admin_id,p_admin_id,now(),'Восстановлено администратором из истории версий.',v_source.ai_assisted,v_source.ai_model)
+ returning * into v_revision;
+ update public.wiki_pages set current_revision_id=v_revision.id,title=v_revision.title,summary=v_revision.summary,
+  updated_by=p_admin_id,updated_at=now(),published_at=coalesce(published_at,now()) where id=p_page_id;
+ insert into public.wiki_review_events(page_id,revision_id,actor_user_id,action,note)
+ values(p_page_id,v_revision.id,p_admin_id,'restored','Создана новая редакция на основе версии №'||v_source.revision_no);
+ return jsonb_build_object('page_id',p_page_id,'revision_id',v_revision.id,'revision_no',v_revision.revision_no,'status','published');
+end;
+$$;
+revoke all on function public.wiki_restore_revision(uuid,uuid,uuid) from public,anon,authenticated;
+grant execute on function public.wiki_restore_revision(uuid,uuid,uuid) to service_role;

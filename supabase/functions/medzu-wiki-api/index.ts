@@ -132,7 +132,15 @@ Deno.serve(async(req)=>{
     if(action==='mine'){
       requireUser(user);
       const rows=await restJson(url,secret,'wiki_pages?select=id,slug,title,summary,category_id,status,current_revision_id,updated_at,created_at&created_by=eq.'+encodeURIComponent(user.id)+'&order=updated_at.desc&limit=100');
-      const pages=[];for(const page of (Array.isArray(rows)?rows:[]))pages.push(await pageWithRevision(url,secret,page,true));
+      const proposals=await restJson(url,secret,'wiki_revisions?select=page_id&created_by=eq.'+encodeURIComponent(user.id)+'&order=created_at.desc&limit=100');
+      const ids=[...new Set([...(Array.isArray(rows)?rows:[]).map((x)=>x.id),...(Array.isArray(proposals)?proposals:[]).map((x)=>x.page_id)])];
+      const byId=new Map((Array.isArray(rows)?rows:[]).map((x)=>[x.id,x]));
+      const missing=ids.filter((id)=>!byId.has(id));
+      if(missing.length){
+        const extra=await restJson(url,secret,'wiki_pages?select=id,slug,title,summary,category_id,status,current_revision_id,updated_at,created_at&id=in.('+missing.join(',')+')');
+        for(const page of (Array.isArray(extra)?extra:[]))byId.set(page.id,page);
+      }
+      const pages=[];for(const id of ids){const page=byId.get(id);if(page)pages.push(await pageWithRevision(url,secret,page,true));}
       return json(200,{pages},cors);
     }
     if(action==='create'){
@@ -171,6 +179,25 @@ Deno.serve(async(req)=>{
       const pages=ids.length?await restJson(url,secret,'wiki_pages?select=id,slug,title,summary,category_id,status,created_by&id=in.('+ids.join(',')+')'):[];
       const map=new Map((Array.isArray(pages)?pages:[]).map((x)=>[x.id,x]));
       return json(200,{queue:(Array.isArray(revisions)?revisions:[]).map((x)=>({...x,page:map.get(x.page_id)||null}))},cors);
+    }
+    if(action==='history'){
+      const slug=clean(body?.slug,120),pageId=clean(body?.pageId,64);
+      if(!slug&&!pageId)return json(400,{error:'page_identifier_required'},cors);
+      const filter=slug?'slug=eq.'+encodeURIComponent(slug):'id=eq.'+encodeURIComponent(pageId);
+      const rows=await restJson(url,secret,'wiki_pages?select=id,slug,title,status,created_by&'+filter+'&limit=1');
+      const page=Array.isArray(rows)?rows[0]||null:null;
+      if(!page||(page.status!=='published'&&page.created_by!==user?.id&&!admin))return json(404,{error:'page_not_found'},cors);
+      const privateHistory=Boolean(admin||(user&&page.created_by===user.id));
+      const statusFilter=privateHistory?'':'&status=eq.approved';
+      const revisions=await restJson(url,secret,'wiki_revisions?select=id,revision_no,title,summary,status,change_summary,created_by,created_at,reviewed_at,review_note,ai_assisted,ai_model&page_id=eq.'+encodeURIComponent(page.id)+statusFilter+'&order=revision_no.desc&limit=100');
+      return json(200,{page,revisions:Array.isArray(revisions)?revisions:[],canRestore:admin},cors);
+    }
+    if(action==='restore'){
+      if(!admin)return json(403,{error:'admin_only'},cors);
+      const pageId=clean(body?.pageId,64),revisionId=clean(body?.revisionId,64);
+      if(!pageId||!revisionId)return json(400,{error:'restore_target_required'},cors);
+      const result=await rpc(url,secret,'wiki_restore_revision',{p_admin_id:user.id,p_page_id:pageId,p_source_revision_id:revisionId});
+      return json(200,{result},cors);
     }
     if(action==='review'){
       if(!admin)return json(403,{error:'admin_only'},cors);

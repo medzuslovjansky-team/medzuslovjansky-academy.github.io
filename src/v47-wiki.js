@@ -73,7 +73,7 @@ async function openArticle(slug){
 function renderArticle(){
   activate();const p=article?.page,r=article?.revision;if(!p||!r)return loadHome();
   const sources=(article.sources||[]).map((s)=>{const a=s.wiki_sources||{};return '<li><a href="'+esc(a.url||'#')+'" target="_blank" rel="noopener noreferrer">'+esc(a.title||a.url||'Источник')+'</a>'+(a.publisher?'<small>'+esc(a.publisher)+'</small>':'')+'</li>';}).join('');
-  let html='<div class="wiki-shell wiki-reader"><button class="wiki-back" data-wiki-action="home">← К энциклопедии</button><div class="wiki-reader-layout"><article class="wiki-article"><div class="wiki-eyebrow">'+esc(categories.find((c)=>c.id===p.category_id)?.title||'SLOVO WIKI')+' · РЕДАКЦИЯ '+esc(r.revision_no)+'</div><h1>'+esc(r.title)+'</h1><p class="wiki-lead">'+esc(r.summary||'')+'</p><div class="wiki-article-meta"><span>'+esc(statusName(p.status))+'</span><span>Обновлено '+esc(new Date(p.updated_at).toLocaleDateString('ru-RU'))+'</span>'+(r.ai_assisted?'<span>AI-assisted draft</span>':'')+'</div><div class="wiki-prose">'+markdown(r.content)+'</div><section class="wiki-sources"><h3>Источники</h3>'+(sources?'<ol>'+sources+'</ol>':'<p>Источники пока не добавлены. Проверяющий может запросить подтверждения.</p>')+'</section><div class="wiki-article-footer"><button class="wiki-button primary" data-wiki-action="edit" data-page-id="'+esc(p.id)+'">Предложить правку</button></div></article><aside class="wiki-toc"><strong>О статье</strong><p>Каждая редакция сохраняется отдельно. Предлагаемые изменения проходят проверку перед публикацией.</p><div class="wiki-toc-status"><span>Текущий статус</span><b>'+esc(statusName(p.status))+'</b></div></aside></div></div>';
+  let html='<div class="wiki-shell wiki-reader"><button class="wiki-back" data-wiki-action="home">← К энциклопедии</button><div class="wiki-reader-layout"><article class="wiki-article"><div class="wiki-eyebrow">'+esc(categories.find((c)=>c.id===p.category_id)?.title||'SLOVO WIKI')+' · РЕДАКЦИЯ '+esc(r.revision_no)+'</div><h1>'+esc(r.title)+'</h1><p class="wiki-lead">'+esc(r.summary||'')+'</p><div class="wiki-article-meta"><span>'+esc(statusName(p.status))+'</span><span>Обновлено '+esc(new Date(p.updated_at).toLocaleDateString('ru-RU'))+'</span>'+(r.ai_assisted?'<span>AI-assisted draft</span>':'')+'</div><div class="wiki-prose">'+markdown(r.content)+'</div><section class="wiki-sources"><h3>Источники</h3>'+(sources?'<ol>'+sources+'</ol>':'<p>Источники пока не добавлены. Проверяющий может запросить подтверждения.</p>')+'</section><div class="wiki-article-footer"><button class="wiki-button primary" data-wiki-action="edit" data-page-id="'+esc(p.id)+'">Предложить правку</button><button class="wiki-button" data-wiki-action="history" data-page-id="'+esc(p.id)+'">История версий</button></div></article><aside class="wiki-toc"><strong>О статье</strong><p>Каждая редакция сохраняется отдельно. Предлагаемые изменения проходят проверку перед публикацией.</p><div class="wiki-toc-status"><span>Текущий статус</span><b>'+esc(statusName(p.status))+'</b></div></aside></div></div>';
   $('page').innerHTML=html;
 }
 function emptyDraft(){return {pageId:'',revisionId:'',title:'',summary:'',categoryId:categories[0]?.id||'',content:'',sources:'',changeSummary:'Первоначальная статья',aiAssisted:false,aiModel:'',tier:'flash',task:'compose',instruction:'',result:''};}
@@ -174,6 +174,17 @@ function applySuggestion(replace){
   field.value=draft.content;field.focus();const pos=replace&&end>start?start+draft.result.length:draft.content.length;
   field.setSelectionRange(pos,pos);draft.result='';$('wiki-ai-preview').hidden=true;toast('Предложение вставлено. Сохрани черновик отдельно.');
 }
+
+async function showHistory(pageId){
+  activate();$('page').innerHTML='<div class="wiki-loading"><span class="wiki-spinner"></span><p>Загружаем историю версий…</p></div>';
+  try{
+    const result=await cloud().wikiApi({action:'history',pageId});
+    const rows=result.revisions||[];
+    $('page').innerHTML='<div class="wiki-shell"><button class="wiki-back" data-wiki-action="open" data-slug="'+esc(result.page.slug)+'">← К статье</button><div class="wiki-eyebrow">VERSION HISTORY</div><h1>История редакций</h1><p class="wiki-lead">Каждое одобренное изменение сохраняется как отдельная версия. Восстановление создаёт новую редакцию, не удаляя историю.</p>'+
+      (rows.length?'<div class="wiki-history-list">'+rows.map((r)=>'<section class="wiki-history-card"><div class="wiki-history-top"><b>Редакция №'+esc(r.revision_no)+' · '+esc(r.title)+'</b><span>'+esc(statusName(r.status))+'</span></div><p>'+esc(r.change_summary||'Без комментария')+'</p><small>'+esc(new Date(r.created_at).toLocaleString('ru-RU'))+(r.ai_assisted?' · AI-assisted':'')+'</small>'+(result.canRestore&&r.status==='approved'&&String(r.id)!==String(result.page.current_revision_id)?'<button class="wiki-button" data-wiki-action="restore" data-page-id="'+esc(pageId)+'" data-revision-id="'+esc(r.id)+'">Восстановить эту версию</button>':'')+'</section>').join('')+'</div>':'<div class="wiki-empty-inline">История пока пуста.</div>')+'</div>';
+  }catch(e){$('page').innerHTML='<section class="wiki-empty"><h2>Не удалось открыть историю</h2><p>'+esc(e.message)+'</p></section>';}
+}
+
 async function showMine(){
   activate();if(!signedIn()){$('page').innerHTML='<section class="wiki-empty"><h2>Мои материалы</h2><p>Войди в аккаунт, чтобы сохранять и продолжать работу над статьями.</p><button class="wiki-button primary" data-wiki-action="account">Открыть аккаунт</button></section>';return;}
   $('page').innerHTML='<div class="wiki-loading"><span class="wiki-spinner"></span><p>Загружаем твои материалы…</p></div>';
@@ -202,6 +213,7 @@ async function onClick(event){
   if(action==='home'||action==='reload')return loadHome();
   if(action==='new')return openEditor('');
   if(action==='mine')return showMine();
+  if(action==='history')return showHistory(node.dataset.pageId);
   if(action==='queue')return showQueue();
   if(action==='open')return openArticle(node.dataset.slug);
   if(action==='edit')return openEditor(node.dataset.pageId);
@@ -212,6 +224,13 @@ async function onClick(event){
   if(action==='insert')return applySuggestion(false);
   if(action==='replace')return applySuggestion(true);
   if(action==='ultra'&&draft){draft.tier=draft.tier==='ultra'?'pro':'ultra';renderEditor();return;}
+  if(action==='restore'){
+    const pageId=node.dataset.pageId,revisionId=node.dataset.revisionId;
+    if(!confirm('Создать новую опубликованную редакцию на основе этой версии?'))return;
+    try{await cloud().wikiApi({action:'restore',pageId,revisionId});toast('Версия восстановлена новой редакцией.');await showHistory(pageId);}
+    catch(e){toast(e.message);}
+    return;
+  }
   if(action==='review'){
     const id=node.dataset.id,decision=node.dataset.decision,note=$('wiki-review-note-'+id)?.value||'';
     try{await cloud().wikiApi({action:'review',revisionId:id,decision,note});toast('Решение сохранено.');await showQueue();}
