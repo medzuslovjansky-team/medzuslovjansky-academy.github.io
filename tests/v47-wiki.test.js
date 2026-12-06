@@ -67,4 +67,7 @@ test('quota labels are robust against invalid values', () => {
   assert.equal(formatWikiQuota(3, 10), '3 / 10');
   assert.equal(formatWikiQuota(3, 0), 'Недоступно');
   assert.equal(formatWikiQuota(123, -1), '123 / ∞');
+  assert.equal(WIKI_AI_MODES.flash.id, 'nvidia/nemotron-3.5-lightning-30b-a3b');
+  assert.equal(WIKI_AI_MODES.pro.id, 'nvidia/nemotron-3.5-super-vl-120b-a12b');
+  assert.equal(WIKI_AI_MODES.ultra.id, 'nvidia/nemotron-3-ultra-550b-a55b');
 });
