@@ -6,7 +6,7 @@ The format Vx.x1.x2 means major generation, minor capability release, and patch/
 ## Product decisions
 - Full Wiki from day one: language, dictionary, learning, history, culture, linguistics, practice and Academy.
 - Authenticated visitors/students can create drafts and submit them; publication always requires moderator review.
-- Guest AI may create a temporary local draft with low quotas. Saving, editing across sessions and submitting require an account.
+- Guest AI may create an AI draft preview with low quotas after Cloudflare Turnstile verification. Saving, editing across sessions and submitting require an account. Configure the repository variable `VITE_TURNSTILE_SITE_KEY` and Supabase secrets `SLOVO_WIKI_TURNSTILE_SECRET_KEY` and `SLOVO_WIKI_GUEST_HASH_SECRET` (at least 32 random characters).
 - AI Researcher schema is part of this release; automatic external research is activated in a later milestone.
 - Wiki AI is independent from the learning tutor: separate counters, limits and request ledger.
 - Each save creates a new revision. A pending revision never replaces the live published one.

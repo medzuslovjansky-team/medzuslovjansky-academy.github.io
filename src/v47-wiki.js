@@ -194,6 +194,8 @@ async function onClick(event){
   if(nav){event.preventDefault();event.stopPropagation();event.stopImmediatePropagation();await loadHome();return;}
   const tier=event.target.closest('[data-wiki-tier]');
   if(tier&&draft){draft.tier=tier.dataset.wikiTier==='pro'?'pro':'flash';renderEditor();return;}
+  const categoryNode=event.target.closest('[data-wiki-category]');
+  if(categoryNode){const select=$('wiki-category-filter');if(select)select.value=categoryNode.dataset.wikiCategory;await search($('wiki-search')?.value||'',categoryNode.dataset.wikiCategory);return;}
   const node=event.target.closest('[data-wiki-action]');
   if(!node||!$('page')?.contains(node))return;
   const action=node.dataset.wikiAction;
