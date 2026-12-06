@@ -1,51 +1,37 @@
 # Roadmap Medžuslovjansky Academy
 
-Номер релиза отражает фактически готовые возможности, а не только наличие отдельных экранов. Каждый этап проходит отдельный review и автоматические проверки.
+Release numbering uses Vx.x1.x2: major generation, minor capability release, patch/hotfix. Keep package metadata, UI, docs and release tags aligned.
 
-## V4.0 — переход на платформу
-- GitHub Pages как канал публикации приложения.
-- Модульная сборка Vite и разделённые учебные модули.
-- Supabase Auth, Postgres и Edge Functions.
-- Облачное сохранение учебного прогресса и перенос между устройствами.
-- Изоляция данных по аккаунтам, резервные копии и проверяемые миграции.
+## V4.7.0 — Slovo Wiki & AI Editor
+- Complete multi-category Wiki and public article pages.
+- Author/editor, revision history, sources and review queue.
+- Flash / Pro / Ultra AI writing modes with independent operation quotas.
+- Server-side provider gateway and idempotent quota reservation.
+- AI Researcher data model and knowledge retrieval foundation.
+- See V4_7_0_SLOVO_WIKI.md.
 
-Статус: основная инфраструктура работает. Остались end-to-end проверки восстановления аккаунта и нескольких устройств.
+Status: in development; production enablement is gated on migrations, CI, backend deployment and a production-authorized model endpoint.
 
-## V4.5 — Slovo AI
-- Slovo V1 Flash — быстрый наставник на NVIDIA Nemotron 3.5 Bolt E4B.
-- Slovo V1 Pro — расширенный наставник на NVIDIA Nemotron 3.5 Super VL 120B.
-- Свободные вопросы, диалог, объяснения и разбор ошибок.
-- Контекст занятий, повторений и прогресса текущего пользователя.
-- Аккаунтная изоляция истории диалога.
-- Проверяемая база знаний и эталонные примеры под редакторским контролем.
-- Без автоматического обучения на сообщениях учеников.
+## V4.6.0 — Persistent tutor session
+- Supabase Auth session persistence and migration from older tab sessions.
+- Hardened model access and allowlist checks.
 
-Статус: серверные профили и клиентская интеграция готовятся к включению. Flash ждёт отдельный серверный секрет `SLOVO_FLASH_API_KEY`; Pro использует существующий серверный NVIDIA ключ.
+## V4.5.0 — Slovo V1 AI and learning routes
+- Flash / Pro tutor, curated examples, student context.
+- Six learning routes and 18 lessons.
+- Dictionary learning lab and spaced review.
 
-## V5.0 — большая языковая Академия
-- 1 500–2 000 проверенных слов.
-- Словоформы, примеры, синонимы и пометы вариантов.
-- Морфологический поиск и полноценная грамматика.
-- Единая редакторская система качества словаря.
+## Later milestones
+- V4.8.0 — author profiles, detailed review UX, source quality workflow and edit proposals.
+- V4.9.0 — hybrid retrieval rollout and cross-surface Knowledge Engine.
+- V5.0.0 — controlled external web research / Slovo Web.
+- V5.1.0 — automated AI Researcher execution and editor workflow.
+- V5.2.0 — evaluation benchmark, curated dataset and fine-tuning experiments.
 
-## V5.5 — голос и общение
-- Диалоги голосом, диктанты и аудирование.
-- Распознавание речи и оценка произношения.
-- Разговорные симуляции и ролевые сценарии.
-
-## V6.0 — адаптивное обучение
-- Персональные маршруты и определение слабых мест.
-- Экзамены A1–B2, рекомендации и настройка учебной нагрузки.
-- Интервальное повторение на основе фактических ошибок.
-
-## V7.0 — полноценная образовательная платформа
-- Авторские материалы и расширенный редактор курсов.
-- Несколько курсов и уровней, статистика прогресса.
-- Мобильная PWA, надёжный офлайн-режим и синхронизация.
-
-## Принципы качества
-1. Каждый релиз проходит автоматические тесты, проверку типов и production build.
-2. Изменения базы — через версионированные миграции с RLS и проверкой привилегий.
-3. Секреты остаются только в серверных хранилищах.
-4. ИИ не превращает пользовательские сообщения в эталонные учебные данные автоматически.
-5. Нормативные формы требуют источника и редакторского подтверждения.
+## Quality gates
+1. All DB writes via migrations; RLS enabled for every exposed table.
+2. No model key in client assets.
+3. AI responses never publish automatically.
+4. Provider failure releases reserved quota.
+5. CI: syntax, unit tests, TypeScript, dependency audit and production build.
+6. Release is not complete until production deployment and real browser smoke tests pass.
