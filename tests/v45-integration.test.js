@@ -79,13 +79,13 @@ test('Offline PWA cache changes for the V4.8.0 Wiki release', () => {
   const sw = read('public/sw.js');
   assert.match(sw, /medzu-academy-v481-dictionary-illustrations/);
 });
-test('The app presents itself as V4.8.0 with consistent release metadata', () => {
+test('The app presents itself as V4.9.0 with consistent release metadata', () => {
   const pkg = JSON.parse(read('package.json'));
   const manifest = read('public/manifest.webmanifest');
   const index = read('index.html');
-  assert.equal(pkg.version, '4.8.1');
-  assert.match(manifest, /V4\.8\.1/);
-  assert.match(index, /Medžuslovjansky Academy · V4\.8\.1/);
+  assert.equal(pkg.version, '4.9.0');
+  assert.match(manifest, /V4\.9\.0/);
+  assert.match(index, /Medžuslovjansky Academy · V4\.9\.0/);
 });
 
 test('Auth sessions persist across tabs and migrate old tab-scoped sessions',()=>{const c=read('src/lib/supabase.ts'),h=read('src/lib/auth-session.js');assert.match(c,/persistentStorage:\s*localStorage/);assert.match(c,/tabStorage:\s*sessionStorage/);assert.match(h,/safeSet\(persistentStorage,\s*storageKey,\s*tabValue\)/);assert.match(h,/safeRemove\(persistentStorage,\s*storageKey\)/)});
