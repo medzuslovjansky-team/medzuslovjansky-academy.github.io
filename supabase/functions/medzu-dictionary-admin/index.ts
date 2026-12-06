@@ -118,6 +118,12 @@ Deno.serve(async(req)=>{
       const rationale=clean(modelJson?.rationale,1200);
       const uncertainties=Array.isArray(modelJson?.uncertainties)?modelJson.uncertainties.slice(0,8).map(item=>clean(item,240)).filter(Boolean):[];
       if(operation==='add'&&knownLatin.includes(candidate))return jsonResponse(409,{error:'duplicate_candidate',message:'Это слово уже присутствует в Академии. Выбери исправление существующей карточки.'},corsHeaders);
+      if(operation==='edit'){
+        const currentCardKeys=new Set([exactKey(targetLatin),exactKey(currentEntry?.latin)]);
+        if(knownLatin.some(key=>key===candidate&&!currentCardKeys.has(key))){
+          return jsonResponse(409,{error:'duplicate_static_word',message:'Такое написание уже используется другой карточкой встроенного словаря.'},corsHeaders);
+        }
+      }
       const [duplicateEntries,duplicateOverrides]=await Promise.all([
         restJson(supabaseUrl,secretKey,'dictionary_entries?select=latin&latin=eq.'+encodeURIComponent(entry.latin)+'&limit=1'),
         restJson(supabaseUrl,secretKey,'v5_dictionary_overrides?select=target_latin,latin&latin=eq.'+encodeURIComponent(entry.latin)+'&limit=2')
