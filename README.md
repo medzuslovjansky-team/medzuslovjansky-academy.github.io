@@ -59,7 +59,7 @@ npm run preview
 
 Репозиторий называется `medzuslovjansky-academy.github.io`, а владелец — организация `medzuslovjansky-team`. Это GitHub Pages project site, поэтому стандартный URL включает имя репозитория, а Vite использует `base: '/medzuslovjansky-academy.github.io/'`. Workflow `.github/workflows/deploy.yml` выполняет `npm install`, аудит пакетов, тесты, проверку TypeScript и `vite build`; PR проверяется без production-деплоя. CI генерирует lockfile `v4-package-lock` как артефакт PR. Сам lockfile пока не закоммичен, поэтому workflow продолжает использовать `npm install`; перед переходом на `npm ci` нужно добавить и проверить lockfile в репозитории. Push в `main` собирает и публикует `dist/` через GitHub Actions.
 
-В GitHub Settings → Pages → Build and deployment → Source должно быть выбрано **GitHub Actions**. Этот параметр должен быть проверен в настройках репозитория перед первым workflow-деплоем.
+GitHub Pages source настроен на **GitHub Actions**. Production build и deployment прошли успешно 6 декабря 2026 г. по коммиту `e708d9fe26f8516745ff578dd0c72ca8a8820c08`. Публичный адрес: `https://medzuslovjansky-team.github.io/medzuslovjansky-academy.github.io/`.
 
 ## Supabase
 
@@ -83,4 +83,4 @@ npm run preview
 
 ## Разработка и публикация
 
-Рабочая ветка для релизной подготовки: `v4/release-hardening`. Изменения проходят через Pull Request в `main`; production-ветка не редактируется вручную.
+Версия 4.5.0 слита в `main` через PR #1. Дальнейшие изменения проходят через отдельные ветки и Pull Request.
