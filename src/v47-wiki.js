@@ -121,8 +121,15 @@ function articleCards(items){
 }
 async function search(query,categoryId){
   categoryFilter=categoryId||'';
-  try{const r=await cloud().wikiApi({action:'list',query,categoryId:categoryFilter});pages=r.pages||[];if($('wiki-article-grid'))$('wiki-article-grid').innerHTML=articleCards(pages);
-  catch(e){toast(e.message);}
+  try{
+    const r=await cloud().wikiApi({action:'list',query,categoryId:categoryFilter});
+    pages=r.pages||[];
+    if($('wiki-article-grid'))$('wiki-article-grid').innerHTML=articleCards(pages);
+    document.querySelectorAll('[data-wiki-category]').forEach((node)=>{
+      node.classList.toggle('active',String(node.dataset.wikiCategory||'')===String(categoryFilter));
+    });
+    const count=$('wiki-results-count');if(count)count.textContent=String(pages.length);
+  }catch(e){toast(e.message);}
 }
 async function openArticle(slug){
   activate();$('page').innerHTML='<div class="wiki-loading"><span class="wiki-spinner"></span><p>Открываем статью…</p></div>';
