@@ -36,7 +36,7 @@ export function parseWikiSourceLines(value) {
 
 export function buildWikiAiPayload({ tier = 'flash', task = 'compose', title = '', summary = '', content = '', sources = '', selection = '', instruction = '', category = '', image = '', requestId, idempotencyKey, turnstileToken = '' } = {}) {
   if (!['flash', 'pro', 'ultra'].includes(tier)) throw new TypeError('Неизвестный режим Slovo Wiki AI.');
-  if (!['outline', 'compose', 'rewrite', 'proofread', 'expand', 'review', 'agent'].includes(task)) throw new TypeError('Неизвестная задача редактора.');
+  if (!['basic', 'outline', 'compose', 'rewrite', 'proofread', 'expand', 'review', 'agent'].includes(task)) throw new TypeError('Неизвестная задача редактора.');
   if (!requestId || !idempotencyKey) throw new TypeError('Для AI-операции необходим idempotency key.');
   const safeImage = String(image ?? '').trim();
   if (safeImage && (tier === 'flash' || safeImage.length > 5200000 || !/^data:image\/(?:jpeg|png|webp);base64,[A-Za-z0-9+/]+={0,2}$/.test(safeImage))) {
