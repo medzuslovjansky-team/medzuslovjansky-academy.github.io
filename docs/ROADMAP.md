@@ -1,3 +1,10 @@
+## V5.1.1 — Unified admin quota behavior
+- Tutor's `v5_consume_ai_request` verifies Academy admin membership, bypasses the internal 10/day cap, and still increments usage telemetry.
+- Wiki AI admin bypass remains independent from provider limits and is separately logged.
+- Tutor API/UI exposes the unlimited state so an admin does not see a false daily cap.
+
+Status: **database migration and Edge Function deployed**. Tutor is active at v18; Wiki AI is active at v22. SQL smoke test proved two admin calls both pass with an artificial daily cap of one; transaction was rolled back.
+
 ## V5.1.0 — Shared Slovo Knowledge Engine
 - Added one source-tracked knowledge store shared by Tutor and Slovo Wiki AI.
 - Built PostgreSQL hybrid retrieval: BGE-M3 vectors plus PostgreSQL full-text search; lexical-only mode remains usable when the embedding endpoint is unavailable.
@@ -6,7 +13,7 @@
 - Tutor and Wiki AI query the same hybrid RPC; indexing is now an explicit administrator action and runs in bounded 120-entry dictionary batches rather than on every learner message.
 - Added progress reporting and tests for trusted-source filtering, lexical fallback and batch indexing.
 
-Status: **database and lexical retrieval deployed; application code and edge functions are being rolled out**. Initial shared store contains 2,544 chunks. BGE-M3 vectorization is optional and is started from the administrator's “Обновить индекс знаний” action; no claim is made that the 2,500 dictionary vectors are already generated. Imported dictionary fields are source-reviewed, not independently re-verified by Academy linguists.
+Status: **deployed to production on 2026-12-07**. The shared store contains 2,544 chunks; Tutor Edge Function v18 and Wiki AI Edge Function v22 are active. Full-text retrieval is verified. BGE-M3 vectorization is started from the administrator's “Обновить индекс знаний” action; no claim is made that the 2,500 dictionary vectors are already generated. Imported dictionary fields are source-reviewed, not independently re-verified by Academy linguists.
 
 ## V4.9.0 — Ultra Agent & Reference Knowledge Engine
 - Fix server routing so Wiki agent tasks run on the account-selected Ultra tier when allowed, otherwise Pro; Vision/OCR always runs on Pro-VL.
@@ -60,11 +67,11 @@ Status: deployed to production on 2026-12-06. Wiki DB, API functions and GitHub 
 - Six learning routes and 18 lessons.
 - Dictionary learning lab and spaced review.
 
-## Later milestones
-- V4.9.0 — hybrid retrieval rollout and cross-surface Knowledge Engine.
-- V5.0.0 — controlled external web research / Slovo Web.
-- V5.1.0 — automated AI Researcher execution and editor workflow.
-- V5.2.0 — evaluation benchmark, curated dataset and fine-tuning experiments.
+## Next milestones
+- V5.2.0 — controlled external research / Slovo Web: safe source discovery and URL fetching, citation capture, licence/reliability metadata, and drafts that always require review.
+- V5.3.0 — AI Researcher execution: multi-source research plans, source comparison, structured findings, review notes and Wiki draft handoff.
+- V5.4.0 — evaluation benchmark and curated data: 200–300 held-out questions, scoring for correctness/source faithfulness/diacritics, and tracked Flash/Pro/Ultra comparisons.
+- V5.5.0 — only after benchmark evidence, assess fine-tuning/LoRA and model hosting. Retrieval/few-shot must remain clearly separate from changes to model weights.
 
 ## Quality gates
 1. All DB writes via migrations; RLS enabled for every exposed table.
