@@ -265,7 +265,8 @@ begin
  end if;
  select * into v_page from public.wiki_pages where id=p_page_id for update;
  if not found then raise exception 'wiki_page_not_found' using errcode='P0002'; end if;
- if v_page.created_by<>p_user_id and not exists(select 1 from public.v5_dictionary_admins a where a.user_id=p_user_id) then
+ if v_page.created_by<>p_user_id and v_page.status<>'published'
+  and not exists(select 1 from public.v5_dictionary_admins a where a.user_id=p_user_id) then
   raise exception 'wiki_page_owner_only' using errcode='42501';
  end if;
  if v_page.status='archived' then raise exception 'wiki_page_archived' using errcode='55000'; end if;
@@ -273,8 +274,10 @@ begin
  insert into public.wiki_revisions(page_id,revision_no,title,summary,content,change_summary,created_by,status,ai_assisted,ai_model)
   values(p_page_id,v_no,btrim(p_title),coalesce(p_summary,''),p_content,coalesce(p_change_summary,''),p_user_id,'draft',coalesce(p_ai_assisted,false),left(coalesce(p_ai_model,''),120))
   returning * into v_revision;
- update public.wiki_pages set title=v_revision.title,summary=v_revision.summary,updated_by=p_user_id,updated_at=now(),
-  ai_assisted=wiki_pages.ai_assisted or v_revision.ai_assisted where id=p_page_id;
+ update public.wiki_pages set
+  title=case when current_revision_id is null then v_revision.title else title end,
+  summary=case when current_revision_id is null then v_revision.summary else summary end,
+  updated_by=p_user_id,updated_at=now(),ai_assisted=wiki_pages.ai_assisted or v_revision.ai_assisted where id=p_page_id;
  return jsonb_build_object('id',v_revision.id,'page_id',p_page_id,'revision_no',v_revision.revision_no,'status',v_revision.status);
 end;
 $$;
@@ -390,3 +393,30 @@ insert into public.wiki_categories(slug,title,description,sort_order) values
  ('practice','Практика','Переводы, тексты и примеры употребления',70),
  ('academy','Академия','Материалы о проектах и правилах Академии',80)
 on conflict(slug) do nothing;
+
+
+create or replace function public.wiki_create_page(
+ p_user_id uuid,p_slug text,p_title text,p_summary text,p_category_id uuid,p_content text,
+ p_ai_assisted boolean default false,p_ai_model text default ''
+) returns jsonb language plpgsql security invoker set search_path=''
+as $$
+declare v_page public.wiki_pages%rowtype; v_revision public.wiki_revisions%rowtype;
+begin
+ if p_user_id is null or char_length(coalesce(p_slug,'')) not between 1 and 120
+  or p_slug !~ '^[a-z0-9][a-z0-9-]{0,119}$'
+  or char_length(btrim(coalesce(p_title,''))) not between 2 and 180
+  or char_length(coalesce(p_summary,''))>600
+  or char_length(coalesce(p_content,'')) not between 1 and 100000 then
+  raise exception 'invalid_wiki_page' using errcode='22023';
+ end if;
+ insert into public.wiki_pages(slug,title,summary,category_id,status,created_by,updated_by,ai_assisted)
+  values(p_slug,btrim(p_title),coalesce(p_summary,''),p_category_id,'draft',p_user_id,p_user_id,coalesce(p_ai_assisted,false))
+  returning * into v_page;
+ insert into public.wiki_revisions(page_id,revision_no,title,summary,content,change_summary,status,created_by,ai_assisted,ai_model)
+  values(v_page.id,1,v_page.title,v_page.summary,p_content,'Первоначальный черновик','draft',p_user_id,coalesce(p_ai_assisted,false),left(coalesce(p_ai_model,''),120))
+  returning * into v_revision;
+ return jsonb_build_object('page_id',v_page.id,'slug',v_page.slug,'revision_id',v_revision.id,'revision_no',1,'status','draft');
+end;
+$$;
+revoke all on function public.wiki_create_page(uuid,text,text,text,uuid,text,boolean,text) from public,anon,authenticated;
+grant execute on function public.wiki_create_page(uuid,text,text,text,uuid,text,boolean,text) to service_role;
