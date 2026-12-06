@@ -109,7 +109,7 @@ async function wikiRequest<T>(payload: Record<string, unknown>, endpoint: 'medzu
   let token = '';
   if (session) {
     try { token = (await validSession()).access_token; }
-    catch { token = session.access_token || ''; }
+    catch { token = ''; writeSession(null); }
   }
   const response = await fetch(\`\${SUPABASE_URL}/functions/v1/\${endpoint}\`, {
     method: 'POST',

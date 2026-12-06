@@ -4,7 +4,7 @@ const cloud = () => window.medzuCloud;
 const $ = (id) => document.getElementById(id);
 const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const signedIn = () => Boolean(cloud()?.getSession?.()?.user?.id);
-const toast = (m) => cloud()?.toast?.(m);
+const toast = (m) => cloud()?.toast?.(m) ?? window.medzuAcademy?.toast?.(m) ?? console.info(m);
 let categories=[], pages=[], article=null, draft=null, quota=null, admin=false, busy=false, searchDelay=null, captchaId=null, captchaToken='';
 
 function markdown(value){
