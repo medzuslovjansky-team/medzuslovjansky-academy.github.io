@@ -18,11 +18,13 @@ Counts are successful model operations, not message counts. Opening the editor, 
 | Role | Flash/day | Pro/day | Ultra/day | Flash/month | Pro/month | Ultra/month |
 |---|---:|---:|---:|---:|---:|---:|
 | Guest | 5 | 1 | 0 | 50 | 5 | 0 |
-| Student | 30 | 8 | 1 | 500 | 100 | 8 |
-| Trusted contributor | 50 | 15 | 3 | 900 | 250 | 35 |
+| Student | 30 | 8 | 0* | 500 | 100 | 0* |
+| Trusted contributor | 50 | 15 | 0* | 900 | 250 | 0* |
 | Admin | 500 | 250 | 100 | 10,000 | 5,000 | 2,000 |
 
-Values are adjustable server-side defaults, not user-facing promises. Per-user overrides, monthly caps, model enable flags, input size and output token limits are included. A separate global kill switch will be added to the AI gateway.
+Values are adjustable server-side defaults, not user-facing promises. Ultra is disabled for students/contributors by default; an admin grants access through a positive per-user Ultra override (daily and monthly limits). Administrators have Ultra access. Per-user overrides, monthly caps, model enable flags, input size and output token limits are included. A separate global kill switch will be added to the AI gateway.
+
+* Ultra access is not granted by a standard account alone; it requires an individual administrator-issued limit.
 
 ## NVIDIA provider and production
 The browser calls only the Slovo Wiki AI Edge Function. Provider credentials never reach the client.

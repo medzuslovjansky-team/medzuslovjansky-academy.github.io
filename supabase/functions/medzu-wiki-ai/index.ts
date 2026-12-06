@@ -52,6 +52,15 @@ async function isContributor(url,secret,userId){
   const rows=await restJson(url,secret,'wiki_contributors?select=user_id&user_id=eq.'+encodeURIComponent(userId)+'&limit=1');
   return Array.isArray(rows)&&rows.some((row)=>row.user_id===userId);
 }
+
+async function isUltraAllowed(url,secret,userId,admin){
+  if(admin)return true;
+  if(!userId)return false;
+  const rows=await restJson(url,secret,'wiki_ai_limit_overrides?select=daily_limit,monthly_limit,enabled&user_id=eq.'+encodeURIComponent(userId)+'&tier=eq.ultra&limit=1');
+  const row=Array.isArray(rows)?rows[0]:null;
+  return Boolean(row?.enabled&&Number(row.daily_limit)>0&&Number(row.monthly_limit)>0);
+}
+
 async function guestOwnerKey(req){
   const secret=Deno.env.get('SLOVO_WIKI_GUEST_HASH_SECRET')||'';
   if(secret.length<32)return '';
@@ -204,12 +213,13 @@ Deno.serve(async(req)=>{
         quotaLimits(url,secret,role,user?.id||null)
       ]);
       const tiers=['flash','pro','ultra'].map((t,i)=>({tier:t,limit:limits[i],used:used[i],providerReady:modelConfig(t).ready,providerTrial:modelConfig(t).trial===true}));
-      return json(200,{role,providerReady:tiers.some((x)=>x.providerReady),providerTrial:tiers.some((x)=>x.providerTrial),tiers},cors);
+      const ultraAllowed=await isUltraAllowed(url,secret,user?.id||null,admin);
+      return json(200,{role,ultraAllowed,providerReady:tiers.some((x)=>x.providerReady),providerTrial:tiers.some((x)=>x.providerTrial),tiers},cors);
     }
     if(action!=='generate')return json(400,{error:'unknown_action'},cors);
     if(!TASKS.has(body?.task))return json(400,{error:'invalid_task'},cors);
     if(!['flash','pro','ultra'].includes(body?.tier))return json(400,{error:'invalid_tier'},cors);
-    if(!user&&tier==='ultra')return json(403,{error:'ultra_guest_disabled',message:'Глубокое Мышление доступно после входа в аккаунт.'},cors);
+    if(tier==='ultra'&&!await isUltraAllowed(url,secret,user?.id||null,admin))return json(403,{error:'ultra_access_required',message:'Глубокое Мышление доступно администраторам и пользователям с индивидуальным разрешением.'},cors);
     if(!config.ready)return json(503,{error:config.reason||'provider_not_configured',message:'AI-редактор пока не подключён к разрешённому провайдеру.'},cors);
     if(!config.model||config.model.length>160)return json(503,{error:'model_not_configured'},cors);
     const prompt=await getPrompt(url,secret,tier);

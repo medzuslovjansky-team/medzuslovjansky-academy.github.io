@@ -107,8 +107,8 @@ create table if not exists public.wiki_ai_limits (
 );
 insert into public.wiki_ai_limits(role,tier,daily_limit,monthly_limit,max_input_chars,max_output_tokens,enabled) values
  ('guest','flash',5,50,6000,1200,true),('guest','pro',1,5,6000,1800,true),('guest','ultra',0,0,6000,2400,false),
- ('student','flash',30,500,12000,1800,true),('student','pro',8,100,16000,3000,true),('student','ultra',1,8,16000,4000,true),
- ('contributor','flash',50,900,16000,2200,true),('contributor','pro',15,250,20000,3500,true),('contributor','ultra',3,35,20000,5000,true),
+ ('student','flash',30,500,12000,1800,true),('student','pro',8,100,16000,3000,true),('student','ultra',0,0,16000,4000,false),
+ ('contributor','flash',50,900,16000,2200,true),('contributor','pro',15,250,20000,3500,true),('contributor','ultra',0,0,20000,5000,false),
  ('admin','flash',500,10000,30000,3000,true),('admin','pro',250,5000,30000,5000,true),('admin','ultra',100,2000,30000,7000,true)
 on conflict(role,tier) do nothing;
 
