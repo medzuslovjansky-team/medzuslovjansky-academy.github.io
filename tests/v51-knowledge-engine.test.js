@@ -66,3 +66,21 @@ test('admin indexing UI can run multiple batches and report progress',()=>{
   assert.match(client,/onProgress\?\.\(latest\)/);
   assert.match(client,/latest\.dictionaryRemaining/);
 });
+
+test('Tutor admin quota bypass is server-verified and remains logged',()=>{
+  const quotaMigration=fs.readFileSync('supabase/migrations/20261207210000_v511_tutor_admin_unlimited.sql','utf8');
+  assert.match(quotaMigration,/public\.v5_dictionary_admins/);
+  assert.match(quotaMigration,/if v_admin then/);
+  assert.match(quotaMigration,/request_count=daily_usage\.request_count\+1/);
+  assert.match(quotaMigration,/return query select true,v_used,v_reset/);
+  assert.match(tutor,/adminUnlimited=await isAcademyAdmin\(supabaseUrl,secretKey,user\.id\)/);
+  assert.match(tutor,/limit:adminUnlimited\?-1:DAILY_LIMIT/);
+  assert.match(tutor,/unlimited:adminUnlimited/);
+});
+
+test('Tutor quota display does not falsely show the daily limit for administrators',()=>{
+  const legacy=fs.readFileSync('src/legacy-app.js','utf8');
+  assert.match(legacy,/status\.adminUnlimited===true/);
+  assert.match(legacy,/result\.unlimited===true\|\|result\.limit===-1/);
+  assert.doesNotMatch(legacy,/Общий лимит — до 10 запросов в день/);
+});
