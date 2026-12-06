@@ -235,12 +235,12 @@ function renderEditor(){
   const sourceMode=draft.editorMode==='source';
   let html='<div class="wiki-shell wiki-editor-shell wiki-editor-v49">';
   html+='<div class="wiki-editor-top"><button class="wiki-back" data-wiki-action="home">← Назад к энциклопедии</button><div class="wiki-editor-top-meta"><span class="wiki-draft-state">● Черновик</span><span class="wiki-save-hint">Ничего не публикуется без твоего подтверждения</span></div></div>';
-  html+='<header class="wiki-editor-head-v49"><div><div class="wiki-eyebrow">SLOVO WIKI · РЕДАКЦИОННОЕ ПРОСТРАНСТВО</div><h1>'+(draft.pageId?'Редактирование статьи':'Новая статья')+'</h1><p>Пиши в Markdown, проверяй отображение и используй Slovo AI для содержательных правок. Каждое изменение можно проверить до сохранения.</p></div><div class="wiki-editor-head-actions"><button class="wiki-button" data-wiki-action="save">Сохранить черновик</button><button class="wiki-button primary" data-wiki-action="submit">Отправить на проверку</button></div></header>';
+  html+='<header class="wiki-editor-head-v49"><div><div class="wiki-eyebrow">SLOVO WIKI · РЕДАКЦИОННОЕ ПРОСТРАНСТВО</div><h1>'+(draft.pageId?'Редактирование статьи':'Новая статья')+'</h1><p>Редактируй текст прямо в визуальном поле: заголовки, форматирование, списки и ссылки. При необходимости переключись на исходный Markdown. Slovo AI покажет каждую правку до сохранения.</p></div><div class="wiki-editor-head-actions"><button class="wiki-button" data-wiki-action="save">Сохранить черновик</button><button class="wiki-button primary" data-wiki-action="submit">Отправить на проверку</button></div></header>';
   html+='<div class="wiki-editor-grid wiki-editor-grid-v49"><section class="wiki-editor-main wiki-editor-main-v49">';
   html+='<div class="wiki-editor-fields-grid"><label class="wiki-field"><span>Название статьи</span><input id="wiki-title" maxlength="180" value="'+esc(draft.title)+'" placeholder="Например, Система падежей"></label>';
   html+='<label class="wiki-field"><span>Раздел энциклопедии</span><select id="wiki-cat">'+opts+'</select></label>';
   html+='<label class="wiki-field wiki-field-wide"><span>Краткое описание</span><input id="wiki-summary" maxlength="600" value="'+esc(draft.summary)+'" placeholder="Что читатель узнает из этой статьи"></label></div>';
-  html+='<section class="wiki-content-workspace"><div class="wiki-content-workspace-head"><div><div class="wiki-eyebrow">СОДЕРЖАНИЕ</div><h2>Текст статьи</h2><p>Один раздел — одна мысль. Подтверждай примеры и отделяй варианты от основной нормы.</p></div><div class="wiki-editor-mode-switch"><button class="'+(sourceMode?'active':'')+'" data-wiki-action="editor-mode" data-mode="source">✎ Текст</button><button class="'+(!sourceMode?'active':'')+'" data-wiki-action="editor-mode" data-mode="preview">◉ Предпросмотр</button></div></div>';
+  html+='<section class="wiki-content-workspace"><div class="wiki-content-workspace-head"><div><div class="wiki-eyebrow">СОДЕРЖАНИЕ</div><h2>Текст статьи</h2><p>Один раздел — одна мысль. Подтверждай примеры и отделяй варианты от основной нормы.</p></div><div class="wiki-editor-mode-switch"><button class="'+(sourceMode?'active':'')+'" data-wiki-action="editor-mode" data-mode="preview">✎ Визуальный редактор</button><button class="'+(sourceMode?'active':'')+'" data-wiki-action="editor-mode" data-mode="source">{} Markdown</button></div></div>';
   html+='<div class="wiki-markdown-toolbar"><div class="wiki-markdown-tools">';
   html+='<button type="button" data-wiki-action="format" data-format="h2">H2</button><button type="button" data-wiki-action="format" data-format="h3">H3</button><span></span><button type="button" data-wiki-action="format" data-format="bold"><b>B</b></button><button type="button" data-wiki-action="format" data-format="italic"><i>I</i></button><button type="button" data-wiki-action="format" data-format="quote">❝</button><button type="button" data-wiki-action="format" data-format="list">• Список</button><button type="button" data-wiki-action="format" data-format="number">1. Список</button><button type="button" data-wiki-action="format" data-format="link">↗ Ссылка</button><button type="button" data-wiki-action="format" data-format="image">▧ Рисунок</button></div>';
   html+='<div class="wiki-content-stats" id="wiki-content-stats">'+words.toLocaleString('ru-RU')+' слов · '+chars.toLocaleString('ru-RU')+' знаков</div></div>';
@@ -671,13 +671,26 @@ async function onClick(event){
 }
 document.addEventListener('click',onClick,true);
 document.addEventListener('input',(event)=>{
+  if(event.target?.id==='wiki-content-preview'&&draft){
+    draft.content=visualEditorToMarkdown();
+    const source=$('wiki-content');if(source)source.value=draft.content;
+    refreshContentStats();return;
+  }
   if(event.target.id==='wiki-search'){clearTimeout(searchDelay);searchDelay=setTimeout(()=>search(event.target.value,$('wiki-category-filter')?.value||''),250);}
   if(draft&&['wiki-title','wiki-summary','wiki-content','wiki-sources','wiki-change','wiki-ai-instruction','wiki-ai-image-prompt'].includes(event.target.id)){
     const value=(id)=>$(id)?.value;
     draft.title=value('wiki-title')??draft.title;draft.summary=value('wiki-summary')||'';draft.content=value('wiki-content')??draft.content;
     draft.sources=value('wiki-sources')??draft.sources;draft.changeSummary=value('wiki-change')||'';draft.instruction=value('wiki-ai-instruction')||'';draft.imagePrompt=value('wiki-ai-image-prompt')||'';
     if(event.target.id==='wiki-content')refreshContentStats();
-    if(event.target.id==='wiki-content'&&draft.editorMode==='preview'){$('wiki-content-preview').innerHTML=markdown(draft.content);}
+    if(event.target.id==='wiki-content'&&draft.editorMode==='source'){$('wiki-content-preview').innerHTML=markdown(draft.content);}
+  }
+});
+document.addEventListener('paste',(event)=>{
+  if(event.target?.closest?.('#wiki-content-preview')){
+    event.preventDefault();
+    const text=event.clipboardData?.getData('text/plain')||'';
+    document.execCommand('insertText',false,text);
+    if(draft){draft.content=visualEditorToMarkdown();const field=$('wiki-content');if(field)field.value=draft.content;refreshContentStats();}
   }
 });
 document.addEventListener('change',async(event)=>{
