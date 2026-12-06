@@ -420,16 +420,21 @@ function homePage(){return `
  </div>
  <div class="public-hero-art"><div class="public-language-orbit"></div><div class="public-language-mark">М</div><span>JEDINSTVO V RAZNOČI</span></div>
 </section>
-<section class="public-section-head"><div><div class="eyebrow">ИЗУЧАЙ И ИСПОЛЬЗУЙ</div><h2>Инструменты академии</h2><p>Все основные разделы собраны в одном месте.</p></div></section>
+<section class="public-stats" aria-label="Состав академии">
+ <div><b>${getDictionaryWords().length.toLocaleString('ru-RU')}+</b><span>слов и значений в словаре</span></div>
+ <div><b>30</b><span>самостоятельных учебных тем</span></div>
+ <div><b>14</b><span>редакционных статей Slovo Wiki</span></div>
+</section>
+<section class="public-section-head"><div><div class="eyebrow">ИЗУЧАЙ И ИСПОЛЬЗУЙ</div><h2>Разделы академии</h2><p>Открытые инструменты и материалы — без обязательной регистрации.</p></div></section>
 <section class="public-feature-grid">
  <button class="public-feature-card" data-view="learn"><span class="public-feature-icon">${icon('bookopen')}</span><b>Курс и уроки</b><p>Последовательные темы, упражнения и самостоятельный темп обучения.</p><span>Перейти к урокам ↗</span></button>
- <button class="public-feature-card" data-view="dictionary"><span class="public-feature-icon">${icon('search')}</span><b>Словарь</b><p>Поиск межславянских слов, кириллических форм, значений и примеров.</p><span>Открыть словарь ↗</span></button>
+ <button class="public-feature-card" data-view="dictionary"><span class="public-feature-icon">${icon('search')}</span><b>Словарь</b><p>${getDictionaryWords().length.toLocaleString('ru-RU')} словарных записей с русскими и английскими глоссами, поиском по обеим письменностям.</p><span>Открыть словарь ↗</span></button>
  <button class="public-feature-card" data-view="translator"><span class="public-feature-icon">${icon('translate')}</span><b>Переводчик</b><p>Переводи короткие фразы и сравнивай латиницу с кириллицей.</p><span>Открыть переводчик ↗</span></button>
  <button class="public-feature-card" data-view="speak"><span class="public-feature-icon">${icon('mic')}</span><b>Произношение</b><p>Слушай примеры и тренируй понятную, естественную речь.</p><span>Тренировать речь ↗</span></button>
  <button class="public-feature-card" data-view="tutor"><span class="public-feature-icon">${icon('spark')}</span><b>Умный наставник</b><p>Задавай вопросы о грамматике, словах и построении фраз.</p><span>Спросить наставника ↗</span></button>
  <button class="public-feature-card" data-view="wiki"><span class="public-feature-icon">${icon('book')}</span><b>Slovo Wiki</b><p>Открытая энциклопедия с категориями, статьями и связанными темами.</p><span>Читать энциклопедию ↗</span></button>
 </section>
-<section class="public-bottom-band"><div><div class="eyebrow">ОТКРЫТЫЙ ПРОЕКТ</div><h2>Учись, проверяй, дополняй.</h2><p>Академия развивается как общедоступный образовательный ресурс. Материалы Wiki проходят редакционную проверку, а личный прогресс остаётся под контролем ученика.</p></div><button class="btn btn-primary" data-view="progress">Мой учебный прогресс ${icon('arrow')}</button></section>
+<section class="public-bottom-band"><div><div class="eyebrow">ОТКРЫТЫЙ ПРОЕКТ</div><h2>Читай, изучай, используй.</h2><p>Академия открыта для самостоятельного изучения. Статьи связаны внутренними ссылками, а новые редакции проходят проверку перед публикацией.</p></div><button class="btn btn-primary" data-view="progress">Открыть энциклопедию ${icon('arrow')}</button></section>
 `;}
 function lessonWords(day){const ids=LESSONS[day-1][3];const keys=[...ids,...(BONUS_BY_DAY[day]||[])];return [...new Set(keys)].map(k=>WORDS.find(w=>w.lat===k)).filter(Boolean)}
 function learnPage(){const day=getDay();if(!activeLesson)activeLesson=day;const lesson=LESSONS[activeLesson-1];const words=lessonWords(activeLesson);let sidebar=LESSONS.map((l,i)=>`<button class="course-day ${activeLesson===i+1?'active':''} ${state.completed.includes(i+1)?'done':''}" data-action="select-day" data-day="${i+1}"><span class="day-dot">${state.completed.includes(i+1)?icon('check'):(i+1).toString().padStart(2,'0')}</span><span class="daycopy"><b>${esc(l[0])}</b><small>${esc(l[2])}</small></span>${state.completed.includes(i+1)?'<span class="check">✓</span>':''}</button>`).join('');
