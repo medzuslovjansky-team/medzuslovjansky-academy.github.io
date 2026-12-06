@@ -1,6 +1,11 @@
 # Changelog
 
-## V4.8.0 — Slovo Wiki Knowledge Workspace & NVIDIA AI (in validation)
+## V4.8.1 — Persistent dictionary word illustrations (deployed 2026-12-06)
+- Добавлен отдельный публичный каталог `dictionary_word_illustrations` с ключом по нормализованному межславянскому слову; анонимные и авторизованные клиенты имеют только SELECT.
+- Встроенные словарные карточки загружают сохранённые иллюстрации и показывают создание/обновление рисунка.
+- Серверный pipeline Nemotron Flash → FLUX.1-schnell → Storage сохраняет URL и метаданные словарного слова; записи не зависят от `dictionary_entries`, который пока пуст.
+
+## V4.8.0 — Slovo Wiki Knowledge Workspace & NVIDIA AI (deployed 2026-12-06)
 - Wiki главная перестроена как библиотека знаний: категории, поиск, article cards и редакционные подсказки.
 - Страница статьи получила breadcrumb, оглавление по заголовкам, время чтения, счётчик слов, метаданные редакции, источники и историю.
 - Markdown поддерживает внутренние Wiki-ссылки, внешние ссылки, изображения, списки, цитаты, inline code и fenced code blocks.
@@ -11,6 +16,8 @@
 - NVIDIA model IDs: Lightning 30B A3B (Flash), Super-VL 120B A12B (Pro), Nemotron 3 Ultra 550B A55B (Ultra fallback).
 - Kimi K3.1 Pro не подключён: NVIDIA пока не предоставляет программный API endpoint для этого варианта.
 - Глобальная UI-полировка: общая система поверхностей, focus states, навигация, формы, адаптивность и обновлённый offline cache namespace.
+- Release CI passed: source validation, unit tests, TypeScript check and Vite production build.
+- Supabase Edge Function `medzu-wiki-ai` deployed (V4.8.1: version 14).
 - CI tests, type check and production build must pass before merge and deploy.
 
 ## V4.7.0 — Slovo Wiki & AI Editor (deployed 2026-12-06)
