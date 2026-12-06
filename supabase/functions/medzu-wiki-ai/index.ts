@@ -173,10 +173,10 @@ async function loadReferenceContext(url,secret,body){
   };
 }
 async function loadSemanticKnowledge(url,secret,body,taskText){
-  const base=(Deno.env.get('SLOVO_WIKI_AI_BASE_URL')||'').replace(/\\/+$/,'');
+  const base=(Deno.env.get('SLOVO_WIKI_AI_BASE_URL')||'').replace(/\/+$/,'');
   const key=Deno.env.get('SLOVO_WIKI_AI_API_KEY')||'';
   const query=[body?.title,body?.summary,body?.category,body?.instruction,taskText]
-    .map(x=>String(x||'')).join('\\n\\n').slice(0,2400);
+    .map(x=>String(x||'')).join('\n\n').slice(0,2400);
   if(query.trim().length<3)return {text:'',count:0};
   let vector=null;
   if(base&&key){
@@ -209,14 +209,14 @@ async function loadSemanticKnowledge(url,secret,body,taskText){
     const rows=await response.json();
     const relevant=(Array.isArray(rows)?rows:[]).filter(x=>Number(x.similarity)>=0.10).slice(0,5);
     const blocks=relevant.map(row=>
-      '### '+String(row.title||'Материал Академии')+'\\n'+
-      'Источник: '+String(row.source_label||'Slovo Knowledge Base')+'\\n'+
-      (row.source_url?'URL: '+String(row.source_url)+'\\n':'')+
-      'Статус проверки: '+String(row.trust_status||'unverified')+'\\n'+
-      'Область: '+String(row.domain||'interslavic')+' · релевантность: '+Number(row.similarity).toFixed(3)+'\\n'+
+      '### '+String(row.title||'Материал Академии')+'\n'+
+      'Источник: '+String(row.source_label||'Slovo Knowledge Base')+'\n'+
+      (row.source_url?'URL: '+String(row.source_url)+'\n':'')+
+      'Статус проверки: '+String(row.trust_status||'unverified')+'\n'+
+      'Область: '+String(row.domain||'interslavic')+' · релевантность: '+Number(row.similarity).toFixed(3)+'\n'+
       String(row.content||'')
     );
-    return {text:blocks.length?'\\n\\n=== ОБЩАЯ БАЗА ЗНАНИЙ SLOVO AI ===\\n'+blocks.join('\\n\\n'):'',count:blocks.length};
+    return {text:blocks.length?'\n\n=== ОБЩАЯ БАЗА ЗНАНИЙ SLOVO AI ===\n'+blocks.join('\n\n'):'',count:blocks.length};
   }catch(error){
     console.warn('wiki_hybrid_knowledge_unavailable',String(error?.message||error).slice(0,160));
     return {text:'',count:0};
