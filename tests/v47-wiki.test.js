@@ -66,4 +66,5 @@ test('Wiki AI accepts a compressed image data URL only for Pro and Ultra', () =>
 test('quota labels are robust against invalid values', () => {
   assert.equal(formatWikiQuota(3, 10), '3 / 10');
   assert.equal(formatWikiQuota(3, 0), 'Недоступно');
+  assert.equal(formatWikiQuota(123, -1), '123 / ∞');
 });
