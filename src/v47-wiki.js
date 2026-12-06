@@ -98,7 +98,7 @@ function renderHome(){
   }).join('');
   let html='<div class="wiki-shell wiki-home-v2">';
   html+='<header class="wiki-home-heading"><div><div class="wiki-eyebrow">OPEN KNOWLEDGE · MEDŽUSLOVJANSKY</div><h1>Slovo Wiki</h1><p>Живая энциклопедия межславянского языка: грамматика, произношение, словарь, история и культура. Статьи связаны между собой и проходят редакционную проверку.</p></div>';
-  html+='<div class="wiki-home-actions"><button class="wiki-button primary" data-wiki-action="new">＋ Создать статью</button><button class="wiki-button" data-wiki-action="mine">Мои материалы</button>'+(admin?'<button class="wiki-button" data-wiki-action="queue">Очередь проверки</button><button class="wiki-button" data-wiki-action="ai-settings">Настройки AI</button>':'')+'</div></header>';
+  html+='<div class="wiki-home-actions"><button class="wiki-button primary" data-wiki-action="new">＋ Создать статью</button><button class="wiki-button" data-wiki-action="mine">Мои материалы</button>'+(admin?'<button class="wiki-button" data-wiki-action="queue">Очередь проверки</button><button class="wiki-button" data-wiki-action="ai-settings">Настройки AI</button><button class="wiki-button" data-wiki-action="research">Исследователь</button>':'')+'</div></header>';
   html+='<section class="wiki-search-panel wiki-search-v2"><div class="wiki-search-box"><span>⌕</span><input id="wiki-search" placeholder="Поиск по названию, термину и содержимому статей…" autocomplete="off"></div><select id="wiki-category-filter"><option value="">Все категории</option>'+categories.map((c)=>'<option value="'+esc(c.id)+'" '+(categoryFilter===c.id?'selected':'')+'>'+esc(c.title)+'</option>').join('')+'</select><span class="wiki-search-hint">Поиск по Wiki</span></section>';
   html+='<div class="wiki-home-layout"><aside class="wiki-home-rail"><div class="wiki-rail-heading"><b>Разделы знаний</b><span>'+categories.length+'</span></div><button class="wiki-rail-category '+(!categoryFilter?'active':'')+'" data-wiki-category=""><span class="wiki-rail-category-mark">⌂</span><span class="wiki-rail-category-copy"><b>Все статьи</b><small>'+total+' материалов</small></span><span class="wiki-rail-arrow">›</span></button>'+categoryButtons+
     '<div class="wiki-rail-note"><b>Редакционный стандарт</b><p>Существенные изменения сохраняются как новые редакции. Источники и спорные места остаются видимыми проверяющим.</p></div></aside>';
@@ -484,6 +484,50 @@ async function showMine(){
   }catch(e){$('page').innerHTML='<section class="wiki-empty"><h2>Ошибка</h2><p>'+esc(e.message)+'</p></section>';}
 }
 
+async function showResearcher(){
+  activate();
+  $('page').innerHTML='<div class="wiki-loading"><span class="wiki-spinner"></span><p>Загружаем исследовательские задания…</p></div>';
+  try{
+    const result=await cloud().wikiResearch({action:'list'});
+    const jobs=Array.isArray(result.jobs)?result.jobs:[];
+    const categoryOptions=categories.map(c=>'<option value="'+esc(c.id)+'">'+esc(c.title)+'</option>').join('');
+    const statusLabels={queued:'В очереди',researching:'Сбор источников',drafted:'Черновик готов',needs_review:'Требует проверки',failed:'Ошибка',cancelled:'Отменено'};
+    const jobCards=jobs.length?jobs.map(job=>{
+      const sources=Array.isArray(job.source_manifest)?job.source_manifest:[];
+      const draft=job.draft;
+      return '<article class="wiki-research-job">'+
+        '<div class="wiki-research-job-head"><span class="wiki-research-status">'+esc(statusLabels[job.status]||job.status)+'</span><span class="wiki-research-job-date">'+esc(new Date(job.created_at).toLocaleString('ru-RU'))+'</span></div>'+
+        '<h3>'+esc(job.topic)+'</h3>'+
+        (job.result_summary?'<p>'+esc(job.result_summary)+'</p>':'')+
+        '<div class="wiki-research-job-meta"><span>'+sources.length+' источников</span><span>'+esc(job.preferred_tier||'pro')+'</span></div>'+
+        (sources.length?'<ul class="wiki-research-sources">'+sources.map(x=>'<li><a href="'+esc(x.url)+'" target="_blank" rel="noopener noreferrer">'+esc(x.title||x.url)+'</a><small>'+esc(x.domain||'')+' · '+esc(x.license||'лицензия не установлена')+'</small></li>').join('')+'</ul>':'')+
+        (draft?.slug?'<button class="wiki-button" data-wiki-action="open" data-slug="'+esc(draft.slug)+'">Открыть черновик исследования</button>':'')+
+        (job.error_code?'<small class="wiki-research-error">'+esc(job.error_code)+'</small>':'')+
+      '</article>';
+    }).join(''):'<div class="wiki-empty-inline"><b>Исследований пока нет</b><small>Укажи тему — Researcher соберёт открытые источники и создаст приватный черновик.</small></div>';
+    let html='<div class="wiki-shell wiki-researcher-shell">'+
+      '<button class="wiki-back" data-wiki-action="home">← Slovo Wiki</button>'+
+      '<div class="wiki-eyebrow">SOURCE COLLECTION · ADMIN ONLY</div>'+
+      '<h1>Slovo Researcher</h1>'+
+      '<p class="wiki-lead">Сборщик источников для подготовки энциклопедических материалов. Он не пишет факты от себя, не публикует статьи и не запускает платную AI-генерацию.</p>'+
+      '<section class="wiki-research-form">'+
+        '<label>Тема исследования<input id="wiki-research-topic" maxlength="500" placeholder="Например: система падежей в межславянском языке"></label>'+
+        '<label>Что именно выяснить<textarea id="wiki-research-instructions" rows="4" maxlength="4000" placeholder="Укажи вопросы, термины, временные рамки и спорные моменты, которые нужно сравнить."></textarea></label>'+
+        '<label>Ссылки на источники (необязательно, по одной на строку)<textarea id="wiki-research-urls" rows="4" placeholder="https://en.wikipedia.org/wiki/...&#10;https://interslavic-dictionary.com/..."></textarea></label>'+
+        '<label>Категория Wiki<select id="wiki-research-category"><option value="">Без категории</option>'+categoryOptions+'</select></label>'+
+        '<div class="wiki-research-allowlist"><b>Автоматический поиск и загрузка разрешены только на:</b><span>Wikipedia · Wikidata · Wiktionary · Interslavic Dictionary · steen.free.fr</span><small>Только HTTPS. Максимум 8 источников, до 1 МБ на источник. Другие домены блокируются.</small></div>'+
+        '<button class="wiki-button primary" data-wiki-action="research-run">Собрать источники и создать черновик</button>'+
+        '<p id="wiki-research-status" class="wiki-research-status-note" aria-live="polite">Результат будет создан как приватный Wiki-черновик. Каждый источник останется связан с редакцией и потребует проверки лицензии и достоверности.</p>'+
+      '</section>'+
+      '<div class="wiki-section-heading"><div><div class="wiki-eyebrow">RESEARCH LOG</div><h2>Последние задания</h2></div><button class="wiki-button" data-wiki-action="research">Обновить</button></div>'+
+      '<div class="wiki-research-jobs">'+jobCards+'</div>'+
+    '</div>';
+    $('page').innerHTML=html;
+  }catch(e){
+    $('page').innerHTML='<section class="wiki-empty"><h2>Исследователь недоступен</h2><p>'+esc(e.message)+'</p><button class="wiki-button" data-wiki-action="home">← Slovo Wiki</button></section>';
+  }
+}
+
 const ROLE_LABELS={guest:'Гость',student:'Ученик',contributor:'Проверенный участник',admin:'Администратор'};
 const TIER_LABELS={flash:'V1.5 Flash',pro:'V1.5 Pro',ultra:'V1 Ultra'};
 async function showAiSettings(){
@@ -545,6 +589,27 @@ async function onClick(event){
   if(action==='history')return showHistory(node.dataset.pageId);
   if(action==='queue')return showQueue();
   if(action==='ai-settings')return showAiSettings();
+  if(action==='research')return showResearcher();
+  if(action==='research-run'){
+    const topic=$('wiki-research-topic')?.value?.trim()||'';
+    const instructions=$('wiki-research-instructions')?.value||'';
+    const urls=($('wiki-research-urls')?.value||'').split(/\\r?\\n/).map(x=>x.trim()).filter(Boolean).slice(0,8);
+    const categoryId=$('wiki-research-category')?.value||null;
+    const status=$('wiki-research-status');
+    if(topic.length<3){toast('Укажи тему исследования.');return;}
+    node.disabled=true;node.textContent='Собираем источники…';
+    if(status)status.textContent='Идёт сбор источников. Это может занять до двух минут; платная генерация текста не запускается.';
+    try{
+      const result=await cloud().wikiResearch({action:'run',topic,instructions,urls,categoryId});
+      toast('Создан приватный черновик. Источников: '+String(result.sourceCount||0)+'.');
+      await showResearcher();
+    }catch(e){
+      if(status)status.textContent='Исследование не завершено: '+String(e.message||e);
+      toast(e.message);
+      node.disabled=false;node.textContent='Собрать источники и создать черновик';
+    }
+    return;
+  }
   if(action==='open')return openArticle(node.dataset.slug);
   if(action==='edit')return openEditor(node.dataset.pageId);
   if(action==='account'){document.querySelector('[data-view="account"]')?.click();return;}
