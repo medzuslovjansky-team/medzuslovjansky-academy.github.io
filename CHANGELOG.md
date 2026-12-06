@@ -1,3 +1,9 @@
+## V5.1.1 — Tutor admin quota parity (2026-12-07)
+- Extended unlimited Academy-side admin quota behavior from Wiki AI to the main Slovo Tutor.
+- `v5_consume_ai_request` now verifies `v5_dictionary_admins`, counts admin requests for telemetry, and never rejects them for the internal daily cap.
+- Tutor status and successful response include admin-unlimited state; the client consent and chat usage note reflect it.
+- Ordinary Tutor users retain the existing 10/day cap; Wiki AI keeps its independent role-based daily/monthly budgets.
+
 ## V5.1.0 — Shared hybrid Slovo Knowledge Engine (2026-12-07)
 - Added a shared, source-tracked knowledge index for Tutor and Slovo Wiki AI.
 - Added PostgreSQL hybrid retrieval: BGE-M3 vector similarity + PostgreSQL full-text search, with a working lexical-only fallback when embeddings are unavailable.
