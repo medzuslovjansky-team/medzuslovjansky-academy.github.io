@@ -130,7 +130,7 @@ Deno.serve(async(req)=>{
       if(user&&!ownerPreview){const own=await restJson(url,secret,'wiki_revisions?select=id&page_id=eq.'+encodeURIComponent(page.id)+'&created_by=eq.'+encodeURIComponent(user.id)+'&status=in.(draft,pending_review)&limit=1');ownProposal=Array.isArray(own)&&own.length>0;}
       const showOwnDraft=ownerPreview||ownProposal;
       const result=await pageWithRevision(url,secret,page,showOwnDraft,showOwnDraft?user.id:null);
-      if(result.revision?.status!=='approved'&&!ownerPreview&&!admin)return json(404,{error:'revision_not_published'},cors);
+      if(result.revision?.status!=='approved'&&!ownerPreview&&!admin&&!ownProposal)return json(404,{error:'revision_not_published'},cors);
       return json(200,result,cors);
     }
     if(action==='mine'){
@@ -156,8 +156,8 @@ Deno.serve(async(req)=>{
         p_user_id:user.id,p_slug:slugify(title),p_title:title,p_summary:summary,p_category_id:categoryId,
         p_content:content,p_ai_assisted:body?.aiAssisted===true,p_ai_model:clean(body?.aiModel,120)
       });
-      await attachSources(url,secret,user.id,result.revision_id,body?.sources);
-      return json(200,{page:result},cors);
+      const sourceWarnings=await attachSources(url,secret,user.id,result.revision_id,body?.sources);
+      return json(200,{page:result,sourceWarnings},cors);
     }
     if(action==='save'){
       requireUser(user);
@@ -167,8 +167,8 @@ Deno.serve(async(req)=>{
         p_user_id:user.id,p_page_id:pageId,p_title:title,p_summary:summary,p_content:content,
         p_change_summary:clean(body?.changeSummary,600),p_ai_assisted:body?.aiAssisted===true,p_ai_model:clean(body?.aiModel,120)
       });
-      await attachSources(url,secret,user.id,result.id,body?.sources);
-      return json(200,{revision:result},cors);
+      const sourceWarnings=await attachSources(url,secret,user.id,result.id,body?.sources);
+      return json(200,{revision:result,sourceWarnings},cors);
     }
     if(action==='submit'){
       requireUser(user);

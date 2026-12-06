@@ -306,7 +306,7 @@ $$;
 create or replace function public.wiki_review_revision(p_admin_id uuid,p_revision_id uuid,p_decision text,p_note text default '')
 returns jsonb language plpgsql security invoker set search_path=''
 as $$
-declare v_revision public.wiki_revisions%rowtype; v_page public.wiki_pages%rowtype; v_status text;
+declare v_revision public.wiki_revisions%rowtype; v_page public.wiki_pages%rowtype; v_status text; v_current_revision_no integer;
 begin
  if not exists(select 1 from public.v5_dictionary_admins a where a.user_id=p_admin_id) then raise exception 'admin_only' using errcode='42501'; end if;
  if p_decision not in ('approve','reject','return') then raise exception 'invalid_review_decision' using errcode='22023'; end if;
@@ -314,6 +314,12 @@ begin
  if not found then raise exception 'wiki_revision_not_found' using errcode='P0002'; end if;
  select * into v_page from public.wiki_pages where id=v_revision.page_id for update;
  if v_revision.status<>'pending_review' then raise exception 'wiki_revision_not_pending' using errcode='55000'; end if;
+ if p_decision='approve' and v_page.current_revision_id is not null then
+  select revision_no into v_current_revision_no from public.wiki_revisions where id=v_page.current_revision_id;
+  if v_revision.revision_no<=coalesce(v_current_revision_no,0) then
+   raise exception 'wiki_revision_stale' using errcode='55000';
+  end if;
+ end if;
  v_status:=case when p_decision='approve' then 'approved' when p_decision='reject' then 'rejected' else 'draft' end;
  update public.wiki_revisions set status=v_status,reviewed_by=p_admin_id,reviewed_at=now(),review_note=left(coalesce(p_note,''),1200) where id=p_revision_id;
  if p_decision='approve' then

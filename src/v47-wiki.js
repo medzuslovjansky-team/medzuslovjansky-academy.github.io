@@ -140,9 +140,11 @@ async function saveDraft(){
     if(!draft.pageId){
       result=await cloud().wikiApi({action:'create',title:draft.title,summary:draft.summary,categoryId:draft.categoryId,content:draft.content,aiAssisted:draft.aiAssisted,aiModel:draft.aiModel,sources});
       draft.pageId=result.page.page_id;draft.revisionId=result.page.revision_id;
+      if(result.sourceWarnings?.length)toast('Черновик сохранён, но часть источников не привязалась. Проверь список URL.');
     }else{
       result=await cloud().wikiApi({action:'save',pageId:draft.pageId,title:draft.title,summary:draft.summary,content:draft.content,changeSummary:draft.changeSummary,aiAssisted:draft.aiAssisted,aiModel:draft.aiModel,sources});
       draft.revisionId=result.revision.id;
+      if(result.sourceWarnings?.length)toast('Редакция сохранена, но часть источников не привязалась. Проверь список URL.');
     }
     toast('Черновик сохранён.');return true;
   }catch(e){toast(e.message);return false;}
