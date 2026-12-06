@@ -179,6 +179,14 @@ export const cloudSync = {
   async loadApprovedDictionary(): Promise<{ entries: any[]; overrides: any[] }> {
     return loadApprovedDictionary();
   },
+  async loadDictionaryIllustrations(): Promise<{ illustrations: any[] }> {
+    ensureConfigured();
+    const response = await fetch(`${SUPABASE_URL}/rest/v1/dictionary_word_illustrations?select=word_key,word_latin,word_cyrillic,russian,illustration_url,illustration_prompt&order=word_latin.asc`, {
+      headers: { apikey: SUPABASE_PUBLISHABLE_KEY },
+    });
+    const illustrations = await parseResponse<any[]>(response);
+    return { illustrations: Array.isArray(illustrations) ? illustrations : [] };
+  },
   async getDictionaryAdminStatus(): Promise<{ isAdmin: boolean }> {
     return dictionaryAdminRequest<{ isAdmin: boolean }>({ action: 'status' });
   },
