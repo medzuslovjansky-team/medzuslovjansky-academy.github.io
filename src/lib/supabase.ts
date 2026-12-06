@@ -104,7 +104,7 @@ async function dictionaryAdminRequest<T>(payload: Record<string, unknown>): Prom
 }
 
 
-async function wikiRequest<T>(payload: Record<string, unknown>, endpoint: 'medzu-wiki-api' | 'medzu-wiki-ai' = 'medzu-wiki-api'): Promise<T> {
+async function wikiRequest<T>(payload: Record<string, unknown>, endpoint: 'medzu-wiki-api' | 'medzu-wiki-ai' | 'medzu-wiki-research' = 'medzu-wiki-api'): Promise<T> {
   const session = readSession();
   let token = '';
   if (session) {
@@ -119,7 +119,7 @@ async function wikiRequest<T>(payload: Record<string, unknown>, endpoint: 'medzu
       ...(token ? { Authorization: 'Bearer ' + token } : {}),
     },
     body: JSON.stringify(payload),
-    signal: AbortSignal.timeout(endpoint === 'medzu-wiki-ai' ? 110000 : 45000),
+    signal: AbortSignal.timeout(endpoint === 'medzu-wiki-ai' ? 110000 : endpoint === 'medzu-wiki-research' ? 145000 : 45000),
   });
   return parseResponse<T>(response);
 }
@@ -256,5 +256,8 @@ export const cloudSync = {
   },
   async wikiAiGenerateImage(payload: Record<string, unknown>): Promise<any> {
     return wikiRequest<any>({ ...payload, action: 'generate-image' }, 'medzu-wiki-ai');
+  },
+  async wikiResearch(payload: Record<string, unknown>): Promise<any> {
+    return wikiRequest<any>(payload, 'medzu-wiki-research');
   },
 };
