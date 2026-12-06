@@ -1,3 +1,13 @@
+## V5.2.0 — Safe Wiki Researcher
+- Added administrator-only source collection from Wikipedia search or explicitly supplied links.
+- HTTPS host allowlist covers Wikipedia, Wikidata, Wiktionary, InterSlavic Dictionary and Steen only.
+- Blocks unknown hosts, cross-domain redirects, unsupported content types and large sources; max 1 MB per source, 8 sources per run.
+- Preserves source URL, title, attribution, licence, access time and unassessed trust status.
+- Creates a private Wiki draft and attaches sources to the draft revision. No auto-approval, auto-publishing or model generation.
+- Added Source Collector UI in the Slovo Wiki admin area and regression tests.
+
+Status: deployed to production on 2026-12-07. Edge Function medzu-wiki-research is ACTIVE v1; source collector code, client transport and UI are published in V5.2.0.
+
 ## V5.1.1 — Unified admin quota behavior
 - Tutor's `v5_consume_ai_request` verifies Academy admin membership, bypasses the internal 10/day cap, and still increments usage telemetry.
 - Wiki AI admin bypass remains independent from provider limits and is separately logged.
