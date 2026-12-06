@@ -148,7 +148,7 @@ function splitKnowledgeText(title,summary,content,maxChars=2400,overlap=220) {
   return chunks;
 }
 async function syncPublishedWikiKnowledge(supabaseUrl,secretKey) {
-  const base=(Deno.env.get('SLOVO_WIKI_AI_BASE_URL')||'').replace(/\\/+$/,'');
+  const base=(Deno.env.get('SLOVO_WIKI_AI_BASE_URL')||'').replace(/\/+$/,'');
   const key=Deno.env.get('SLOVO_WIKI_AI_API_KEY')||'';
   if(!base||!key)return {configured:false,indexed:0};
   const pages=await restGet(supabaseUrl,secretKey,'wiki_pages?select=id,slug,title,summary,current_revision_id,is_reference,reference_rank&status=eq.published&order=reference_rank.asc&limit=100');
@@ -206,7 +206,7 @@ async function syncPublishedWikiKnowledge(supabaseUrl,secretKey) {
   return {configured:true,indexed:existing.length+vectorsByRow.length,synced:vectorsByRow.length};
 }
 async function retrieveSemanticKnowledge(supabaseUrl,secretKey,message,mode) {
-  const base=(Deno.env.get('SLOVO_WIKI_AI_BASE_URL')||'').replace(/\\/+$/,'');
+  const base=(Deno.env.get('SLOVO_WIKI_AI_BASE_URL')||'').replace(/\/+$/,'');
   const key=Deno.env.get('SLOVO_WIKI_AI_API_KEY')||'';
   if(!base||!key)return {context:'',count:0,synced:0,configured:false};
   try{
