@@ -171,8 +171,8 @@ async function refreshSlovoAiStatus(){
   let tier=selectedSlovoTier();
   if(tier==='ultra'&&!slovoAiStatusCache.ultraConfigured){tier='pro';localStorage.setItem('medzu_slovo_ai_tier','pro');localStorage.setItem('medzu_slovo_ai_tier_user',session.user.id);}
   const configured=tier==='ultra'?slovoAiStatusCache.ultraConfigured:tier==='pro'?slovoAiStatusCache.proConfigured:slovoAiStatusCache.flashConfigured;
-  const name=tier==='ultra'?'Ultra':tier==='pro'?'Pro':'Flash';
-  statusEl.textContent=configured?(slovoAiEnabled()?'Slovo V1 '+name+' готов.':'Модель настроена. Нажми «Включить Slovo AI».'):(tier==='flash'?'Slovo V1 Flash пока не настроен.':'Slovo V1 Pro пока не настроен.');
+  const name=tier==='ultra'?'V1 Ultra':tier==='pro'?'V1.5 Pro':'V1.5 Flash';
+  statusEl.textContent=configured?(slovoAiEnabled()?'Slovo AI '+name+' готов.':'Модель настроена. Нажми «Включить Slovo AI».'):(tier==='flash'?'Slovo AI V1.5 Flash пока не настроен.':'Slovo AI V1.5 Pro пока не настроен.');
   const badge=document.getElementById('slovoAiStatus');if(badge)badge.textContent=configured?(slovoAiEnabled()?'AI включён':'Готов к включению'):'Ожидает настройки';
   const grid=document.querySelector('.slovo-model-grid');
   if(grid){const existing=grid.querySelector('[data-tier="ultra"]');if(slovoAiStatusCache.ultraConfigured&&!existing)grid.insertAdjacentHTML('beforeend','<button type="button" class="slovo-model-card" data-action="slovo-tier" data-tier="ultra"><span class="slovo-model-name">Slovo V1 Ultra</span><strong>Экспертный режим</strong><small>Nemotron 3 Ultra 550B · только доверенные аккаунты</small></button>');else if(!slovoAiStatusCache.ultraConfigured&&existing)existing.remove();}
@@ -498,10 +498,10 @@ function nvidiaTutorCard(){
  const ready=tier==='ultra'?slovoAiStatusCache?.ultraConfigured:tier==='pro'?slovoAiStatusCache?.proConfigured:slovoAiStatusCache?.flashConfigured;
  const ultra=slovoAiStatusCache?.ultraConfigured?'<button type="button" class="slovo-model-card '+(tier==='ultra'?'active':'')+'" data-action="slovo-tier" data-tier="ultra"><span class="slovo-model-name">Slovo V1 Ultra</span><strong>Экспертный режим</strong><small>Nemotron 3 Ultra 550B · только доверенные аккаунты</small></button>':'';
  return '<section class="card pad ai-connect-card" style="margin-top:14px">'+
-  '<div class="slovo-ai-heading"><div><b style="font-size:14px">Slovo V1 · AI-наставник</b><p class="tiny muted">Flash для быстрых вопросов, Pro для сложных разборов; Ultra — только для доверенных аккаунтов</p></div><span class="tag" id="slovoAiStatus">'+(ready?(enabled?'AI включён':'Готов к включению'):'Ожидает настройки')+'</span></div>'+
+  '<div class="slovo-ai-heading"><div><b style="font-size:14px">Slovo AI · V1.5 + V1 Ultra</b><p class="tiny muted">V1.5 Flash/Pro — универсальная работа и языковая специализация; V1 Ultra — экспертные многошаговые задачи</p></div><span class="tag" id="slovoAiStatus">'+(ready?(enabled?'AI включён':'Готов к включению'):'Ожидает настройки')+'</span></div>'+
   '<div class="slovo-model-grid">'+
-   '<button type="button" class="slovo-model-card '+(tier==='flash'?'active':'')+'" data-action="slovo-tier" data-tier="flash"><span class="slovo-model-name">Slovo V1 Flash</span><strong>Быстрый режим</strong><small>Nemotron 3.5 Bolt E4B · короткие объяснения и ежедневные вопросы</small></button>'+
-   '<button type="button" class="slovo-model-card '+(tier==='pro'?'active':'')+'" data-action="slovo-tier" data-tier="pro"><span class="slovo-model-name">Slovo V1 Pro</span><strong>Углублённый режим</strong><small>Nemotron 3.5 Super VL 120B · сложная грамматика и длинные разборы</small></button>'+ultra+
+   '<button type="button" class="slovo-model-card '+(tier==='flash'?'active':'')+'" data-action="slovo-tier" data-tier="flash"><span class="slovo-model-name">Slovo AI V1.5 Flash</span><strong>Быстрый режим</strong><small>Nemotron 3.5 Lightning 30B · короткие объяснения и ежедневные вопросы</small></button>'+
+   '<button type="button" class="slovo-model-card '+(tier==='pro'?'active':'')+'" data-action="slovo-tier" data-tier="pro"><span class="slovo-model-name">Slovo AI V1.5 Pro</span><strong>Углублённый режим</strong><small>Nemotron 3.5 Super VL 120B · сложная грамматика и длинные разборы</small></button>'+ultra+
   '</div>'+
   '<div class="tipbox" style="margin-top:12px"><b>Перед включением AI</b><p class="tiny muted">В NVIDIA отправятся вопрос, до 10 последних реплик текущего аккаунта, учебные примеры и краткая сводка прогресса. Не отправляй пароли и секреты. В trial-режиме NVIDIA может записывать запросы и ответы. Общий лимит — до 10 запросов в день.</p></div>'+
   '<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:12px"><button class="btn '+(enabled?'btn-outline':'btn-primary')+'" data-action="toggle-slovo-ai" '+(!signedIn?'disabled':'')+'>'+(enabled?'Выключить Slovo AI':'Включить Slovo AI')+'</button><button class="btn btn-light btn-sm" data-action="refresh-slovo-ai-status">Проверить подключение</button></div>'+
@@ -542,10 +542,10 @@ function buildSlovoLessonContext(question){
 }
 function tutorPage(){
  ensureChatOwner();
- const chat=state.chat.length?state.chat:[{role:'bot',provider:'local',text:'Привет! Я Slovo Offline — локальный учебный режим Академии. Когда ты включишь Slovo V1 Flash или Pro, я буду отвечать как генеративный ИИ и использовать доступный учебный контекст. Словарь и курс остаются доступны и без внешней модели.'}];
+ const chat=state.chat.length?state.chat:[{role:'bot',provider:'local',text:'Привет! Я Slovo Offline — локальный учебный режим Академии. Когда ты включишь Slovo AI V1.5 Flash или Pro, я буду отвечать как генеративный ИИ и использовать доступный учебный контекст. Словарь и курс остаются доступны и без внешней модели.'}];
  const mode=state.tutorMode||'all';
- return '<div class="eyebrow">ПЕРСОНАЛЬНЫЙ AI-НАСТАВНИК · V4.5</div>'+
- '<h1 class="page-title">Slovo V1</h1><p class="page-sub">Один наставник, два режима: Flash для быстрых вопросов и Pro для сложных разборов.</p>'+
+ return '<div class="eyebrow">ОБЩИЙ AI-ПОМОЩНИК · V1.5 / V1 ULTRA</div>'+
+ '<h1 class="page-title">Slovo AI</h1><p class="page-sub">Два поколения моделей: V1.5 Flash и Pro для повседневных и сложных задач; V1 Ultra — для глубокого экспертного анализа.</p>'+
  '<div class="tutor-status"><div class="status-mark">S</div><div><b>Учебная память привязана к текущему аккаунту</b><p>Slovo получает только текущий диалог, выбранные материалы курса и краткую сводку твоего прогресса. Другие пользователи и их диалоги недоступны.</p></div></div>'+
  '<div class="tutor-modebar"><button class="tutor-mode '+(mode==='all'?'active':'')+'" data-action="tutor-mode" data-mode="all">Авто: язык + повседневное</button><button class="tutor-mode '+(mode==='language'?'active':'')+'" data-action="tutor-mode" data-mode="language">Межславянский</button><button class="tutor-mode '+(mode==='daily'?'active':'')+'" data-action="tutor-mode" data-mode="daily">Повседневное</button></div>'+
  nvidiaTutorCard()+
