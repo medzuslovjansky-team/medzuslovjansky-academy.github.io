@@ -173,7 +173,7 @@ async function generate(){
   if(!signedIn()){token=window.turnstile&&captchaId!==null?window.turnstile.getResponse(captchaId)||'':'';if(!token){toast('Пройди проверку гостевого доступа.');return;}}
   const id=crypto.randomUUID(),tier=draft.tier,task=draft.task||'compose';
   const category=categories.find((c)=>c.id===draft.categoryId)?.title||'';
-  const base={title:draft.title,summary:draft.summary,content:draft.content,sources:draft.sources};
+  const base={title:draft.title,summary:draft.summary,content:draft.content,sources:draft.sources,changeSummary:draft.changeSummary};
   const payload=buildWikiAiPayload({tier,task,title:draft.title,summary:draft.summary,content:draft.content,sources:draft.sources,selection,instruction:draft.instruction,category,requestId:id,idempotencyKey:id,turnstileToken:token});
   busy=true;const button=document.querySelector('[data-wiki-action="generate"]');if(button){button.disabled=true;button.textContent=task==='agent'?'Slovo изучает и редактирует…':'Slovo работает…';}
   try{
@@ -212,8 +212,8 @@ function renderAgentProposal(){
 function applyAgentProposal(){
   syncDraft();
   const proposal=draft?.proposal,base=draft?.proposalBase;if(!proposal?.document||!base)return;
-  const current={title:draft.title,summary:draft.summary,content:draft.content,sources:draft.sources};
-  if(current.title!==base.title||current.summary!==base.summary||current.content!==base.content||current.sources!==base.sources){
+  const current={title:draft.title,summary:draft.summary,content:draft.content,sources:draft.sources,changeSummary:draft.changeSummary};
+  if(current.title!==base.title||current.summary!==base.summary||current.content!==base.content||current.sources!==base.sources||current.changeSummary!==base.changeSummary){
     toast('Статья изменилась после запуска AI. Чтобы не затереть твою правку, запусти инструментальный режим ещё раз.');return;
   }
   const doc=proposal.document;
