@@ -10,7 +10,7 @@ Release numbering uses Vx.x1.x2: major generation, minor capability release, pat
 - AI Researcher data model and knowledge retrieval foundation.
 - See V4_7_0_SLOVO_WIKI.md.
 
-Status: in development; production enablement is gated on migrations, CI, backend deployment and a production-authorized model endpoint.
+Status: **deployed to production on 2026-12-06**. Wiki database, API functions and GitHub Pages are live. Model generation remains disabled until a production-authorized endpoint is configured; guest AI additionally requires Turnstile and HMAC secrets.
 
 ## V4.6.0 — Persistent tutor session
 - Supabase Auth session persistence and migration from older tab sessions.
