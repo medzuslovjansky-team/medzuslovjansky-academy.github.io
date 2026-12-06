@@ -1,4 +1,4 @@
-## V4.9.0 — Ultra agent, editorial corpus and Wiki Studio (in validation)
+## V4.9.0 — Ultra agent, editorial corpus and Wiki Studio (deployed 2026-12-06)
 - Agent tasks now use the requested Pro/Ultra model; Flash requests are safely routed to Pro, while Vision/OCR always uses Pro-VL.
 - Ultra function calling uses NVIDIA Nemotron 3 Ultra's non-empty reasoning template and the selected tier is passed all the way through to the provider.
 - Tool operations reject no-op writes. Identical section/text/metadata replacements are returned as errors and do not count as successful edits.
@@ -8,6 +8,9 @@
 - Refined Academy-wide navigation, cards, buttons, forms, focus states and responsive layouts.
 - Added regression tests for no-op rejection, a no-op-then-real-edit agent cycle, Ultra routing, reference-corpus retrieval, reference slugs and full-width diff UI.
 - Database migrations applied for reference flags/ranks and initial approved corpus; all 14 articles have published current revisions and linked sources.
+- CI passed: 50/50 tests, TypeScript check, production build and GitHub Pages deploy.
+- Supabase Edge Function `medzu-wiki-ai` deployed and active at version 15.
+- A signed-in, live NVIDIA inference smoke test is still required; CI verifies code paths and mocked model/tool responses, not the user's NVIDIA key or provider trial state.
 
 # Changelog
 
