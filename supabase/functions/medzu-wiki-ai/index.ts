@@ -233,7 +233,7 @@ async function providerCall(config,messages,tier,maxTokens,options={}){
   };
   if(options.tools)body.tools=options.tools;
   if(options.toolChoice)body.tool_choice=options.toolChoice;
-  if(options.parallelToolCalls===false)body.parallel_tool_calls=false;
+  if(typeof options.parallelToolCalls==='boolean')body.parallel_tool_calls=options.parallelToolCalls;
   if(config.provider==='nvidia'){
     if(tier==='flash'||options.disableThinking){
       body.chat_template_kwargs={enable_thinking:false};
@@ -249,7 +249,7 @@ async function providerCall(config,messages,tier,maxTokens,options={}){
   }else if(config.model==='@cf/zai-org/glm-4.7-flash'){
     body.chat_template_kwargs={enable_thinking:false};
   }
-  const timeout=options.timeoutMs||(tier==='ultra'?90000:tier==='pro'?60000:35000);
+  const timeout=Math.min(options.timeoutMs||(tier==='ultra'?90000:tier==='pro'?60000:35000),88000);
   const request=()=>fetch(config.base+'/chat/completions',{
     method:'POST',
     headers:{Authorization:'Bearer '+config.key,'Content-Type':'application/json'},
