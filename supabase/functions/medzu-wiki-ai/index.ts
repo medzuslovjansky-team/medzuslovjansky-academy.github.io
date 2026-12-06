@@ -14,6 +14,7 @@ const NVIDIA_CHAT_BASE = 'https://integrate.api.nvidia.com/v1';
 const MAX_BODY_CHARS = 6000000;
 const MAX_IMAGE_CHARS = 5200000;
 const TASKS = new Set(['basic','outline','compose','rewrite','proofread','expand','review','agent']);
+const OUTPUT_TOKEN_CAPS = Object.freeze({flash:32768,pro:131072,ultra:32768});
 
 function json(status,payload,headers){
   return new Response(JSON.stringify(payload),{status,headers:{...headers,'Content-Type':'application/json','Cache-Control':'no-store'}});
@@ -232,7 +233,9 @@ async function quotaLimits(url,secret,role,userId){
   return ['flash','pro','ultra'].map((tier)=>{
     const row=(Array.isArray(base)?base:[]).find((x)=>x.tier===tier)||null;
     const over=(Array.isArray(overrides)?overrides:[]).find((x)=>x.tier===tier)||null;
-    return row?{...row,daily_limit:over?.daily_limit??row.daily_limit,monthly_limit:over?.monthly_limit??row.monthly_limit,enabled:over?.enabled??row.enabled}:null;
+    if(!row)return null;
+    if(role==='admin')return {...row,daily_limit:-1,monthly_limit:-1,enabled:true,unlimited:true};
+    return {...row,daily_limit:over?.daily_limit??row.daily_limit,monthly_limit:over?.monthly_limit??row.monthly_limit,enabled:over?.enabled??row.enabled,unlimited:false};
   });
 }
 function taskPrompt(task,body){
@@ -500,8 +503,8 @@ Deno.serve(async(req)=>{
       }
       if(reserve?.allowed!==true){
         const reason=reserve?.reason||'quota_unavailable';
-        const status=reason==='daily_limit'||reason==='monthly_limit'?429:403;
-        return json(status,{error:reason,message:reason==='daily_limit'?'Дневной лимит Flash исчерпан.':reason==='monthly_limit'?'Месячный лимит Flash исчерпан.':'Генерация изображений сейчас недоступна.',used:reserve?.used||0,limit:reserve?.limit||0,resetAt:reserve?.reset_at||null},cors);
+        const status=reason==='input_limit'?413:reason==='daily_limit'||reason==='monthly_limit'?429:403;
+        return json(status,{error:reason,message:reason==='input_limit'?'Текст длиннее разрешённого входного лимита для этой роли.':reason==='daily_limit'?'Дневной лимит Flash исчерпан.':reason==='monthly_limit'?'Месячный лимит Flash исчерпан.':'Генерация изображений сейчас недоступна.',maxInputChars:reserve?.max_input_chars,used:reserve?.used||0,limit:reserve?.limit||0,resetAt:reserve?.reset_at||null},cors);
       }
       reservationId=requestId;
       try{
@@ -532,7 +535,7 @@ Deno.serve(async(req)=>{
     if(!config.model||config.model.length>160)return json(503,{error:'model_not_configured'},cors);
     const prompt=await getPrompt(url,secret,tier);
     const userPrompt=taskPrompt(body.task,body);
-    const maxInput=body.task==='agent'||imageInput?30000:role==='guest'?6000:role==='student'?16000:30000;
+    const maxInput=50000; // The role-specific limit is enforced atomically by wiki_reserve_ai_request.
     if(userPrompt.length>maxInput)return json(413,{error:'input_too_large',message:'Сократи контекст или выделенный фрагмент.'},cors);
     const requestId=clean(body?.requestId,64),idempotencyKey=clean(body?.idempotencyKey,64);
     if(!/^[0-9a-f-]{36}$/i.test(requestId)||!/^[0-9a-f-]{36}$/i.test(idempotencyKey))return json(400,{error:'idempotency_required'},cors);
@@ -549,8 +552,8 @@ Deno.serve(async(req)=>{
     }
     if(reserve?.allowed!==true){
       const reason=reserve?.reason||'quota_unavailable';
-      const status=reason==='daily_limit'||reason==='monthly_limit'?429:403;
-      return json(status,{error:reason,message:reason==='daily_limit'?'Дневной лимит этого режима исчерпан.':reason==='monthly_limit'?'Месячный лимит этого режима исчерпан.':'Этот режим сейчас недоступен.',used:reserve?.used||0,limit:reserve?.limit||0,resetAt:reserve?.reset_at||null},cors);
+      const status=reason==='input_limit'?413:reason==='daily_limit'||reason==='monthly_limit'?429:403;
+      return json(status,{error:reason,message:reason==='input_limit'?'Текст длиннее разрешённого входного лимита для этой роли.':reason==='daily_limit'?'Дневной лимит этого режима исчерпан.':reason==='monthly_limit'?'Месячный лимит этого режима исчерпан.':'Этот режим сейчас недоступен.',maxInputChars:reserve?.max_input_chars,used:reserve?.used||0,limit:reserve?.limit||0,resetAt:reserve?.reset_at||null},cors);
     }
     reservationId=requestId;
     const references=await loadReferenceContext(url,secret,body);
@@ -562,7 +565,7 @@ Deno.serve(async(req)=>{
         {type:'image_url',image_url:{url:imageInput}}
       ]:userPrompt}
     ];
-    const maxOutputTokens=Math.min(Number(reserve.max_output_tokens)||1800,tier==='flash'?1800:tier==='pro'?3500:7000);
+    const maxOutputTokens=Math.min(Math.max(100,Number(reserve.max_output_tokens)||2048),OUTPUT_TOKEN_CAPS[tier]);
     if(body.task==='agent'){
       const document={title:clean(body?.title,180),summary:clean(body?.summary,600),content:clean(body?.content,30000),
         sources:String(body?.sources||'').split(/\r?\n/).map((x)=>clean(x,2048)).filter(Boolean).slice(0,15)};
