@@ -5,9 +5,9 @@ import {
 } from '../src/lib/v47-wiki.js';
 
 test('Wiki AI has three distinct tiers and human labels', () => {
-  assert.equal(WIKI_AI_MODES.flash.label, 'Стандартный');
-  assert.equal(WIKI_AI_MODES.pro.label, 'Продвинутый');
-  assert.equal(WIKI_AI_MODES.ultra.label, 'Глубокое Мышление');
+  assert.equal(WIKI_AI_MODES.flash.label, 'V1.5 Flash');
+  assert.equal(WIKI_AI_MODES.pro.label, 'V1.5 Pro');
+  assert.equal(WIKI_AI_MODES.ultra.label, 'V1 Ultra');
 });
 
 test('article title slug is normalized and safe', () => {
