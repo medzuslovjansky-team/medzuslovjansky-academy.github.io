@@ -4,17 +4,11 @@ const allowedOrigins = new Set([
   'http://localhost:5173',
   'http://127.0.0.1:5173'
 ]);
-// Cloudflare Workers AI models available on the Workers Free plan.
-// Tiers are quality presets, not separate guaranteed service levels.
+// Slovo Wiki uses NVIDIA-hosted Nemotron endpoints. No silent provider fallback is allowed.
 const MODELS = Object.freeze({
   flash:'nvidia/nemotron-3.5-lightning-30b-a3b',
   pro:'nvidia/nemotron-3.5-super-vl-120b-a12b',
   ultra:'nvidia/nemotron-3-ultra-550b-a55b'
-});
-const CLOUDFLARE_MODELS = Object.freeze({
-  flash:'@cf/zai-org/glm-4.7-flash',
-  pro:'@cf/google/gemma-4-26b-a4b-it',
-  ultra:'@cf/nvidia/nemotron-3-120b-a12b'
 });
 const NVIDIA_CHAT_BASE = 'https://integrate.api.nvidia.com/v1';
 const MAX_BODY_CHARS = 6000000;
@@ -104,27 +98,11 @@ function modelConfig(tier){
     tier==='pro'?Deno.env.get('SLOVO_WIKI_PRO_MODEL_ID'):Deno.env.get('SLOVO_WIKI_ULTRA_MODEL_ID');
   const modelOverride=String(configuredModel||'').trim();
   const model=modelOverride.startsWith('nvidia/')?modelOverride:MODELS[tier];
-  const nvidiaKey=Deno.env.get('NVIDIA_API_KEY')||Deno.env.get('SLOVO_WIKI_NVIDIA_API_KEY')||'';
-  if(nvidiaKey){
-    return {ready:true,trial:true,provider:'nvidia',base:NVIDIA_CHAT_BASE,key:nvidiaKey,model,tier,
-      supportsTools:tier==='pro',supportsVision:tier==='pro'};
-  }
-
-  // Temporary compatibility fallback while the NVIDIA key is being added to Supabase.
-  // The tool-using editor and image understanding deliberately require NVIDIA Pro.
-  const providerMode=Deno.env.get('SLOVO_WIKI_PROVIDER_MODE')||'disabled';
-  const env=Deno.env.get('SLOVO_WIKI_ENV')||'production';
-  if(providerMode==='production'&&env==='production'){
-    const base=(Deno.env.get('SLOVO_WIKI_AI_BASE_URL')||'').replace(/\/+$/,'');
-    const key=Deno.env.get('SLOVO_WIKI_AI_API_KEY')||'';
-    const model=CLOUDFLARE_MODELS[tier];
-    if(base==='https://api.cloudflare.com/client/v4/accounts/5b65062af05e1b1ad5d49ce18ce009d3/ai/v1'&&key){
-      return {ready:true,trial:false,provider:'cloudflare',base,key,model,tier,
-        supportsTools:false,supportsVision:false};
-    }
-  }
-  return {ready:false,trial:false,provider:'none',reason:'nvidia_api_key_required',
-    model:configuredModel||MODELS[tier],tier,supportsTools:false,supportsVision:false};
+  const key=Deno.env.get('NVIDIA_API_KEY')||Deno.env.get('SLOVO_WIKI_NVIDIA_API_KEY')||'';
+  if(!key)return {ready:false,trial:false,provider:'none',reason:'nvidia_api_key_required',model,tier,
+    supportsTools:false,supportsVision:false};
+  return {ready:true,trial:true,provider:'nvidia',base:NVIDIA_CHAT_BASE,key,model,tier,
+    supportsTools:tier==='pro',supportsVision:tier==='pro'};
 }
 function parseImageDataUrl(value){
   const image=String(value||'');
