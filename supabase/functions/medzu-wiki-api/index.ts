@@ -201,7 +201,7 @@ Deno.serve(async(req)=>{
       const tier=['flash','pro','ultra'].includes(body?.tier)?body.tier:'';
       const daily=Number(body?.dailyLimit),monthly=Number(body?.monthlyLimit),maxInput=Number(body?.maxInputChars),maxOutput=Number(body?.maxOutputTokens);
       if(!role||!tier||!Number.isInteger(daily)||daily<0||daily>10000||!Number.isInteger(monthly)||monthly<0||monthly>100000||
-        !Number.isInteger(maxInput)||maxInput<500||maxInput>50000||!Number.isInteger(maxOutput)||maxOutput<100||maxOutput>8000||typeof body?.enabled!=='boolean')
+        !Number.isInteger(maxInput)||maxInput<500||maxInput>50000||!Number.isInteger(maxOutput)||maxOutput<100||maxOutput>(tier==='pro'?131072:32768)||typeof body?.enabled!=='boolean')
         return json(400,{error:'invalid_limit_settings'},cors);
       const updated=await restJson(url,secret,'wiki_ai_limits?role=eq.'+role+'&tier=eq.'+tier,{
         method:'PATCH',headers:{Prefer:'return=representation'},
