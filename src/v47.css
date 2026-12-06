@@ -55,3 +55,6 @@
 .wiki-usage-list{display:grid;gap:6px}.wiki-usage-list>div{display:grid;grid-template-columns:70px 90px minmax(0,1fr) 150px;gap:8px;align-items:center;padding:10px 12px;background:#fff;border:1px solid var(--line);border-radius:9px;font-size:9px}.wiki-usage-list b{color:#607b43}.wiki-usage-list small{color:#9aa49a;text-align:right}
 @media(max-width:980px){.wiki-limit-grid,.wiki-prompt-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:620px){.wiki-limit-grid,.wiki-prompt-grid{grid-template-columns:1fr}.wiki-override-fields{grid-template-columns:1fr 1fr}.wiki-usage-list>div{grid-template-columns:60px 75px minmax(0,1fr)}.wiki-usage-list small{grid-column:1/-1;text-align:left}}
+
+.wiki-ultra-access-note{margin-top:8px;font-size:8px;line-height:1.5;color:#8a82a0}
+.wiki-ultra-toggle:disabled{opacity:.55;cursor:not-allowed;background:#f7f7f5}
