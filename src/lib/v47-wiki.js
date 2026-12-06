@@ -34,13 +34,13 @@ export function parseWikiSourceLines(value) {
     }).filter(Boolean).slice(0, 15);
 }
 
-export function buildWikiAiPayload({ tier = 'flash', task = 'compose', title = '', summary = '', content = '', selection = '', instruction = '', category = '', requestId, idempotencyKey, turnstileToken = '' } = {}) {
+export function buildWikiAiPayload({ tier = 'flash', task = 'compose', title = '', summary = '', content = '', sources = '', selection = '', instruction = '', category = '', requestId, idempotencyKey, turnstileToken = '' } = {}) {
   if (!['flash', 'pro', 'ultra'].includes(tier)) throw new TypeError('Неизвестный режим Slovo Wiki AI.');
-  if (!['outline', 'compose', 'rewrite', 'proofread', 'expand', 'review'].includes(task)) throw new TypeError('Неизвестная задача редактора.');
+  if (!['outline', 'compose', 'rewrite', 'proofread', 'expand', 'review', 'agent'].includes(task)) throw new TypeError('Неизвестная задача редактора.');
   if (!requestId || !idempotencyKey) throw new TypeError('Для AI-операции необходим idempotency key.');
   const payload = {
     tier, task, title: sanitizeWikiText(title, 180), summary: sanitizeWikiText(summary, 600),
-    content: sanitizeWikiText(content, 30000), selection: sanitizeWikiText(selection, 12000),
+    content: sanitizeWikiText(content, 30000), sources: sanitizeWikiText(sources, 4000), selection: sanitizeWikiText(selection, 12000),
     instruction: sanitizeWikiText(instruction, 3000), category: sanitizeWikiText(category, 120),
     requestId, idempotencyKey,
   };
