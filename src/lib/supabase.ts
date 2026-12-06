@@ -217,4 +217,7 @@ export const cloudSync = {
   async wikiAiGenerate(payload: Record<string, unknown>): Promise<any> {
     return wikiRequest<any>({ ...payload, action: 'generate' }, 'medzu-wiki-ai');
   },
+  async wikiAiGenerateImage(payload: Record<string, unknown>): Promise<any> {
+    return wikiRequest<any>({ ...payload, action: 'generate-image' }, 'medzu-wiki-ai');
+  },
 };
