@@ -242,9 +242,7 @@ async function providerCall(config,messages,tier,maxTokens,options={}){
       body.reasoning_effort='none';
       body.chat_template_kwargs={enable_thinking:false};
     }else if(tier==='ultra'&&options.agentMode){
-      body.reasoning_effort='medium';
-      body.reasoning_budget=1536;
-      body.chat_template_kwargs={enable_thinking:true,force_nonempty_content:true};
+      body.chat_template_kwargs={enable_thinking:true,medium_effort:true,force_nonempty_content:true};
     }else{
       body.reasoning_effort='medium';
     }
