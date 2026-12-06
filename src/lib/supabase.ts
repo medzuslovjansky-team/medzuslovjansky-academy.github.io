@@ -127,6 +127,20 @@ export const cloudSync = {
       body: JSON.stringify({ user_id: session.user.id, state, updated_at: new Date().toISOString() }),
     });
   },
+  async askNvidiaTutor(payload: { message: string; history?: Array<{ role: 'user' | 'assistant'; content: string }>; mode?: 'all' | 'language' | 'daily'; lessonContext?: string }): Promise<{ answer: string; used: number; limit: number; resetAt?: string | null; model: string }> {
+    const session = await validSession();
+    const response = await fetch(`${SUPABASE_URL}/functions/v1/medzu-nvidia-tutor`, {
+      method: 'POST',
+      headers: {
+        apikey: SUPABASE_PUBLISHABLE_KEY,
+        Authorization: `Bearer ${session.access_token}`,
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify(payload),
+      signal: AbortSignal.timeout(35000),
+    });
+    return parseResponse<{ answer: string; used: number; limit: number; resetAt?: string | null; model: string }>(response);
+  },
   async loadProgress(): Promise<ProgressRow | null> {
     const session = await validSession();
     const rows = await dataRequest<ProgressRow[]>(`user_progress?select=state,updated_at&user_id=eq.${encodeURIComponent(session.user.id)}&limit=1`);

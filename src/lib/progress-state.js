@@ -33,7 +33,7 @@ export function normalizeProgressState(input, { wordCount, startDate = '2026-12-
   const studyDays = [...new Set((Array.isArray(input.studyDays) ? input.studyDays : []).filter(isDateKey))].slice(-3650);
   const chat = (Array.isArray(input.chat) ? input.chat : []).slice(-40)
     .filter((message) => isRecord(message) && ['user', 'bot'].includes(message.role) && typeof message.text === 'string')
-    .map((message) => ({ role: message.role, text: message.text.slice(0, 4000) }));
+    .map((message) => ({ role: message.role, provider: ['nvidia', 'local'].includes(message.provider) ? message.provider : 'local', text: message.text.slice(0, 4000) }));
   const v45Input = isRecord(input.v45) ? input.v45 : {};
   const validV45Ids = new Set(V45_UNITS.map((unit) => unit.id));
   const validV45Id = (id) => typeof id === 'string' && validV45Ids.has(id);

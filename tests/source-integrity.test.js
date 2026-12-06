@@ -72,10 +72,10 @@ test('V4.5 progress is normalized and preserved in export/cloud state', () => {
   assert.match(app, /completeV45/);
 });
 
-test('package declares V4.5 and workflow generates a lockfile for review', () => {
+test('package declares V5.0 and workflow generates a lockfile for review', () => {
   const pkg = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8'));
   const workflow = fs.readFileSync(path.join(root, '.github/workflows/deploy.yml'), 'utf8');
-  assert.equal(pkg.version, '4.5.0');
+  assert.equal(pkg.version, '5.0.0');
   assert.match(pkg.scripts.check, /v45-learning\.js/);
   assert.match(workflow, /npm install --no-audit --no-fund/);
   assert.match(workflow, /Upload generated lockfile for review/);
@@ -84,7 +84,7 @@ test('package declares V4.5 and workflow generates a lockfile for review', () =>
 
 test('PWA shell cache is versioned for the V4.5 update', () => {
   const worker = fs.readFileSync(path.join(root, 'public/sw.js'), 'utf8');
-  assert.match(worker, /medzu-academy-v45-shell/);
+  assert.match(worker, /medzu-academy-v5-shell/);
   assert.match(worker, /await cache\.put\(req, response\.clone\(\)\)/);
 });
 
@@ -92,4 +92,37 @@ test('PWA shell cache is versioned for the V4.5 update', () => {
 test('GitHub Pages project-site base uses the repository path, not organization root', () => {
   const vite = fs.readFileSync(path.join(root, 'vite.config.js'), 'utf8');
   assert.match(vite, /base:\s*'\/medzuslovjansky-academy\.github\.io\/'/);
+});
+
+
+test('V5 NVIDIA tutor is optional, authenticated and keeps provider keys server-side', () => {
+  const client = fs.readFileSync(path.join(root, 'src/lib/supabase.ts'), 'utf8');
+  const helper = fs.readFileSync(path.join(root, 'src/lib/v5-ai.js'), 'utf8');
+  const edge = fs.readFileSync(path.join(root, 'supabase/functions/medzu-nvidia-tutor/index.ts'), 'utf8');
+  const config = fs.readFileSync(path.join(root, 'supabase/config.toml'), 'utf8');
+  assert.match(app, /toggle-nvidia-ai/);
+  assert.match(app, /tutorReply\(q\)/);
+  assert.doesNotMatch(app, /medzu_ai_endpoint|saveAiEndpoint|testAiEndpoint/);
+  assert.match(client, /functions\/v1\/medzu-nvidia-tutor/);
+  assert.doesNotMatch(client, /NVIDIA_API_KEY|SUPABASE_SECRET_KEYS|SUPABASE_SERVICE_ROLE_KEY/);
+  assert.match(helper, /V5_AI_DAILY_LIMIT = 10/);
+  assert.match(edge, /NVIDIA_API_KEY/);
+  assert.match(edge, /NVIDIA_ALLOWED_USER_IDS/);
+  assert.match(edge, /NVIDIA_AI_ENTERPRISE_LICENSED/);
+  assert.match(edge, /v5_consume_ai_request/);
+  assert.match(config, /verify_jwt = false/);
+});
+
+test('V5 AI quota is server-only and private from browser roles', () => {
+  const sql = fs.readFileSync(path.join(root, 'supabase/sql/v5_ai_usage.sql'), 'utf8');
+  assert.match(sql, /enable row level security/i);
+  assert.match(sql, /revoke all on table public\.v5_ai_usage_daily from anon, authenticated/i);
+  assert.match(sql, /grant execute on function public\.v5_consume_ai_request\(uuid, integer\) to service_role/i);
+  assert.match(sql, /security invoker/i);
+});
+
+test('V5 keeps its PWA cache namespace separate from V4.5', () => {
+  const worker = fs.readFileSync(path.join(root, 'public/sw.js'), 'utf8');
+  assert.match(worker, /medzu-academy-v5-shell/);
+  assert.doesNotMatch(worker, /medzu-academy-v45-shell/);
 });

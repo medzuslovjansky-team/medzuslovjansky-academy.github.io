@@ -1,5 +1,15 @@
 # Changelog
 
+## 5.0.0 — development branch
+
+- Prepared optional NVIDIA Nemotron 3.5 Super VL tutor behind authenticated Supabase Edge Function.
+- Added local-first fallback and explicit consent warning for NVIDIA trial data handling.
+- Added development allowlist, enterprise-license gate and server-side daily quota (10 requests per account).
+- Removed the old arbitrary user-supplied chat endpoint setting.
+- Added server-only SQL quota script and V5 security tests.
+
+# Changelog
+
 ## 4.5.0 — 2026-12-06
 
 - Добавлены шесть новых маршрутов и 18 интерактивных занятий.

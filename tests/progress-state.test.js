@@ -19,7 +19,7 @@ test('progress normalizer discards injected markup and clamps untrusted numeric 
   assert.equal(normalized.settings.voice, 'ru-RU');
   assert.deepEqual(normalized.wordStats['0'], { level: 6, seen: 0, correct: 0, due: 0 });
   assert.equal(normalized.wordStats['999'], undefined);
-  assert.deepEqual(normalized.chat, [{ role: 'user', text: '<img src=x onerror=alert(1)>' }]);
+  assert.deepEqual(normalized.chat, [{ role: 'user', provider: 'local', text: '<img src=x onerror=alert(1)>' }]);
   assert.equal(normalized.tutorMode, 'all');
 });
 
@@ -53,4 +53,16 @@ test('V4.5 completion and scores survive validation with strict bounds', () => {
   }, { wordCount: 334 });
   assert.deepEqual(normalized.v45.completed, ['v45-writing-1']);
   assert.deepEqual({ ...normalized.v45.scores }, { 'v45-writing-1': 100 });
+});
+
+
+test('V5 chat provider labels are allowlisted and display-only metadata', () => {
+  const normalized = normalizeProgressState({ chat: [
+    { role: 'bot', provider: 'nvidia', text: 'Tutor reply' },
+    { role: 'bot', provider: 'remote-secret', text: 'Imported text' }
+  ] }, options);
+  assert.deepEqual(normalized.chat, [
+    { role: 'bot', provider: 'nvidia', text: 'Tutor reply' },
+    { role: 'bot', provider: 'local', text: 'Imported text' }
+  ]);
 });
