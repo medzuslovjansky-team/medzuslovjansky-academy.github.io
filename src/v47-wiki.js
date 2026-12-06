@@ -76,7 +76,7 @@ function renderArticle(){
   let html='<div class="wiki-shell wiki-reader"><button class="wiki-back" data-wiki-action="home">← К энциклопедии</button><div class="wiki-reader-layout"><article class="wiki-article"><div class="wiki-eyebrow">'+esc(categories.find((c)=>c.id===p.category_id)?.title||'SLOVO WIKI')+' · РЕДАКЦИЯ '+esc(r.revision_no)+'</div><h1>'+esc(r.title)+'</h1><p class="wiki-lead">'+esc(r.summary||'')+'</p><div class="wiki-article-meta"><span>'+esc(r.status==='approved'?statusName(p.status):statusName(r.status)+' · предпросмотр')+'</span><span>Обновлено '+esc(new Date(p.updated_at).toLocaleDateString('ru-RU'))+'</span>'+(r.ai_assisted?'<span>AI-assisted draft</span>':'')+'</div><div class="wiki-prose">'+markdown(r.content)+'</div><section class="wiki-sources"><h3>Источники</h3>'+(sources?'<ol>'+sources+'</ol>':'<p>Источники пока не добавлены. Проверяющий может запросить подтверждения.</p>')+'</section><div class="wiki-article-footer"><button class="wiki-button primary" data-wiki-action="edit" data-page-id="'+esc(p.id)+'">Предложить правку</button><button class="wiki-button" data-wiki-action="history" data-page-id="'+esc(p.id)+'">История версий</button></div></article><aside class="wiki-toc"><strong>О статье</strong><p>Каждая редакция сохраняется отдельно. Предлагаемые изменения проходят проверку перед публикацией.</p><div class="wiki-toc-status"><span>Текущий статус</span><b>'+esc(r.status==='approved'?statusName(p.status):statusName(r.status)+' · предпросмотр')+'</b></div></aside></div></div>';
   $('page').innerHTML=html;
 }
-function emptyDraft(){return {pageId:'',revisionId:'',title:'',summary:'',categoryId:categories[0]?.id||'',content:'',sources:'',changeSummary:'Первоначальная статья',aiAssisted:false,aiModel:'',tier:'flash',task:'compose',instruction:'',result:'',proposal:null,proposalBase:null};}
+function emptyDraft(){return {pageId:'',revisionId:'',title:'',summary:'',categoryId:categories[0]?.id||'',content:'',sources:'',changeSummary:'Первоначальная статья',aiAssisted:false,aiModel:'',tier:'flash',task:'compose',instruction:'',result:'',imageDataUrl:'',imageName:'',proposal:null,proposalBase:null};}
 async function openEditor(pageId){
   draft=emptyDraft();activate();
   if(pageId){
@@ -86,7 +86,7 @@ async function openEditor(pageId){
       draft.pageId=data.page.id;draft.revisionId=data.revision?.id||'';draft.title=data.revision?.title||data.page.title||'';
       draft.summary=data.revision?.summary||data.page.summary||'';draft.categoryId=data.page.category_id||categories[0]?.id||'';
       draft.content=data.revision?.content||'';draft.sources=(data.sources||[]).map((s)=>s.wiki_sources?.url||'').filter(Boolean).join('\n');
-      draft.changeSummary='Предложение новой редакции';draft.task='agent';
+      draft.changeSummary='Предложение новой редакции';draft.task='agent';draft.tier='pro';
     }catch(e){toast(e.message);return loadHome();}
   }
   renderEditor();
@@ -102,7 +102,7 @@ function refreshQuota(){
   const ultraButton=document.querySelector('[data-wiki-action="ultra"]');
   if(ultraButton){ultraButton.disabled=quota?.ultraAllowed!==true;ultraButton.title=ultraButton.disabled?'Попроси администратора выдать индивидуальный Ultra-лимит.':'';}
   const generateButton=document.querySelector('[data-wiki-action="generate"]');
-  if(generateButton){const available=quota?.tiers?.find((x)=>x.tier===(draft?.tier||'flash'))?.providerReady===true;generateButton.disabled=busy||!available;generateButton.title=available?'':'AI-провайдер пока не подключён к Wiki.';generateButton.textContent=available?'✦ Сгенерировать предложение':'AI пока не подключён';}
+  if(generateButton){const available=draft?.task==='agent'?(quota?.agentReady===true):draft?.imageDataUrl?quota?.visionReady===true:quota?.tiers?.find((x)=>x.tier===(draft?.tier||'flash'))?.providerReady===true;generateButton.disabled=busy||!available;generateButton.title=available?'':draft?.task==='agent'?'Для инструментального редактора нужен NVIDIA Pro (NVIDIA_API_KEY).':'AI-провайдер пока не подключён к Wiki.';generateButton.textContent=available?'✦ Выполнить задачу':draft?.task==='agent'?'NVIDIA Pro не подключён':'AI пока не подключён';}
 }
 function renderEditor(){
   activate();
@@ -126,7 +126,11 @@ function renderEditor(){
     '<option value="proofread" '+(draft.task==='proofread'?'selected':'')+'>Исправить и вычитать</option>'+
     '<option value="expand" '+(draft.task==='expand'?'selected':'')+'>Расширить раздел</option>'+
     '<option value="review" '+(draft.task==='review'?'selected':'')+'>Проверить статью</option></select></label>';
-  html+='<label class="wiki-field"><span>Инструкция для Slovo AI</span><textarea id="wiki-ai-instruction" rows="4" placeholder="Например: найди повторяющиеся примеры, исправь их и добавь недостающий раздел…">'+esc(draft.instruction)+'</textarea></label><div class="wiki-ai-tools-note"><b>Инструменты редактора</b><span>Обзор структуры · поиск · чтение раздела · замена или добавление раздела · точечная правка · название и описание</span><small>Работает с отдельной копией статьи и не сохраняет её без твоего действия.</small></div><div class="wiki-ai-selection">Для инструментального режима передаётся вся статья. Для обычных задач можно выделить конкретный фрагмент.</div><button class="wiki-button ai-run" data-wiki-action="generate" disabled>✦ Выполнить задачу</button>';
+  html+='<label class="wiki-field"><span>Инструкция для Slovo AI</span><textarea id="wiki-ai-instruction" rows="4" placeholder="Например: найди повторяющиеся примеры, исправь их и добавь недостающий раздел…">'+esc(draft.instruction)+'</textarea></label>';
+  html+='<div class="wiki-ai-tools-note"><b>Инструменты редактора · NVIDIA Nemotron Pro</b><span>Обзор структуры · поиск · чтение разделов · замена и добавление разделов · правка текста и метаданных</span><small>Для полноценного вызова инструментов используется Pro-модель. Изменения остаются в предпросмотре до твоего подтверждения.</small></div>';
+  html+='<label class="wiki-field wiki-image-upload"><span>Изображение для OCR и анализа (Pro)</span><input id="wiki-ai-image" type="file" accept="image/*"><small>Изображение автоматически уменьшается до 1024 px и отправляется в NVIDIA Nemotron Super-VL.</small></label>';
+  html+='<div id="wiki-ai-image-preview" class="wiki-ai-image-preview" '+(draft.imageDataUrl?'':'hidden')+'>'+(draft.imageDataUrl?'<img src="'+esc(draft.imageDataUrl)+'" alt="Прикреплённое изображение"><div><b>'+esc(draft.imageName||'Изображение')+'</b><button type="button" class="wiki-button" data-wiki-action="remove-image">Убрать</button></div>':'')+'</div>';
+  html+='<div class="wiki-ai-selection">В инструментальном режиме передаётся вся статья. Для обычной задачи можно выделить конкретный фрагмент. Прикреплённое изображение анализируется Pro-моделью.</div><button class="wiki-button ai-run" data-wiki-action="generate" disabled>✦ Выполнить задачу</button>';
   html+='<div id="wiki-ai-preview" class="wiki-ai-preview" '+(draft.result?'':'hidden')+'><div class="wiki-preview-heading"><b>Предложение Slovo AI</b><span>Не опубликовано</span></div><div class="wiki-preview-text">'+markdown(draft.result)+'</div><div class="wiki-preview-actions"><button class="wiki-button primary" data-wiki-action="insert">Вставить в редактор</button><button class="wiki-button" data-wiki-action="replace">Заменить выделенное</button></div></div>';
   if(draft.proposal)html+=renderAgentProposal();
   if(!signedIn())html+='<div class="wiki-guest-challenge"><b>Гостевой режим</b><p>Для защиты от автоматических запросов нужна короткая проверка.</p><div id="wiki-turnstile"></div><small>Сохранение и отправка на проверку доступны после входа в аккаунт.</small></div>';
@@ -162,6 +166,26 @@ async function submitDraft(){
   try{await cloud().wikiApi({action:'submit',revisionId:draft.revisionId});toast('Материал отправлен на проверку.');resetCaptcha();await loadHome();}
   catch(e){toast(e.message);}
 }
+async function compressWikiImage(file){
+  if(!file||!String(file.type||'').startsWith('image/'))throw new Error('Выбери файл изображения.');
+  if(file.size>20*1024*1024)throw new Error('Исходное изображение больше 20 MB.');
+  if(typeof createImageBitmap!=='function')throw new Error('Этот браузер не поддерживает обработку изображений.');
+  const bitmap=await createImageBitmap(file);
+  try{
+    const scale=Math.min(1,1024/Math.max(bitmap.width,bitmap.height));
+    const canvas=document.createElement('canvas');
+    canvas.width=Math.max(1,Math.round(bitmap.width*scale));
+    canvas.height=Math.max(1,Math.round(bitmap.height*scale));
+    const context=canvas.getContext('2d',{alpha:false});
+    if(!context)throw new Error('Не удалось подготовить изображение.');
+    context.fillStyle='#ffffff';context.fillRect(0,0,canvas.width,canvas.height);
+    context.drawImage(bitmap,0,0,canvas.width,canvas.height);
+    let output=canvas.toDataURL('image/jpeg',0.82);
+    if(output.length>5200000)output=canvas.toDataURL('image/jpeg',0.68);
+    if(output.length>5200000)throw new Error('Изображение слишком большое даже после сжатия.');
+    return output;
+  }finally{bitmap.close?.();}
+}
 async function generate(){
   syncDraft();
   const selectedTier=quota?.tiers?.find((x)=>x.tier===draft.tier);
@@ -174,7 +198,7 @@ async function generate(){
   const id=crypto.randomUUID(),tier=draft.tier,task=draft.task||'compose';
   const category=categories.find((c)=>c.id===draft.categoryId)?.title||'';
   const base={title:draft.title,summary:draft.summary,content:draft.content,sources:draft.sources,changeSummary:draft.changeSummary};
-  const payload=buildWikiAiPayload({tier,task,title:draft.title,summary:draft.summary,content:draft.content,sources:draft.sources,selection,instruction:draft.instruction,category,requestId:id,idempotencyKey:id,turnstileToken:token});
+  const payload=buildWikiAiPayload({tier,task,title:draft.title,summary:draft.summary,content:draft.content,sources:draft.sources,selection,instruction:draft.instruction,category,image:draft.imageDataUrl,requestId:id,idempotencyKey:id,turnstileToken:token});
   busy=true;const button=document.querySelector('[data-wiki-action="generate"]');if(button){button.disabled=true;button.textContent=task==='agent'?'Slovo изучает и редактирует…':'Slovo работает…';}
   try{
     const result=await cloud().wikiAiGenerate(payload);
@@ -317,6 +341,7 @@ async function onClick(event){
   if(action==='replace')return applySuggestion(true);
   if(action==='apply-agent')return applyAgentProposal();
   if(action==='discard-agent')return discardAgentProposal();
+  if(action==='remove-image'){if(draft){draft.imageDataUrl='';draft.imageName='';renderEditor();}return;}
   if(action==='ultra'&&draft){draft.tier=draft.tier==='ultra'?'pro':'ultra';renderEditor();return;}
   if(action==='restore'){
     const pageId=node.dataset.pageId,revisionId=node.dataset.revisionId;
@@ -354,10 +379,22 @@ document.addEventListener('input',(event)=>{
     draft.sources=value('wiki-sources')??draft.sources;draft.changeSummary=value('wiki-change')||'';draft.instruction=value('wiki-ai-instruction')||'';
   }
 });
-document.addEventListener('change',(event)=>{
+document.addEventListener('change',async(event)=>{
   if(event.target.id==='wiki-category-filter')void search($('wiki-search')?.value||'',event.target.value);
-  if(draft&&event.target.id==='wiki-ai-task')draft.task=event.target.value;
   if(draft&&event.target.id==='wiki-cat')draft.categoryId=event.target.value;
+  if(draft&&event.target.id==='wiki-ai-task'){
+    syncDraft();draft.task=event.target.value;
+    if(draft.task==='agent'&&draft.tier!=='pro'){draft.tier='pro';renderEditor();toast('Инструментальный режим использует NVIDIA Nemotron Pro.');}
+    else renderEditor();
+  }
+  if(draft&&event.target.id==='wiki-ai-image'){
+    const file=event.target.files?.[0];if(!file)return;
+    try{
+      syncDraft();draft.imageDataUrl=await compressWikiImage(file);draft.imageName=file.name||'Изображение';
+      draft.tier='pro';renderEditor();
+      toast('Изображение уменьшено до 1024 px и готово к анализу.');
+    }catch(error){toast(error.message||'Не удалось обработать изображение.');}
+  }
 });
 function addNav(container,mobile){
   if(!container||container.querySelector('[data-view="wiki"]'))return;
