@@ -7,7 +7,7 @@
 - Improve visual system across the whole Academy.
 - Add regression tests for editor, references, no-op detection and Ultra tool calling.
 
-Status: **implemented on a feature branch; CI and production deployment pending**. Supabase reference articles/migration have already been applied and verified; AI invocation with the user's NVIDIA key still requires a signed-in smoke test.
+Status: **deployed to production on 2026-12-06**. Supabase reference corpus is live (14 approved articles, 12 distinct linked sources); Edge Function `medzu-wiki-ai` is active at version 15. CI passed 50/50 tests, TypeScript check, production build and GitHub Pages deploy. A signed-in NVIDIA inference smoke test remains necessary to verify the user's provider key and current API allowance.
 
 # Roadmap Medžuslovjansky Academy
 
