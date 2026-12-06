@@ -408,7 +408,7 @@ function toast(msg){const t=document.getElementById('toast');t.textContent=msg;t
 function setView(v){currentView=v;lessonSession=null;render()}
 const viewNames={home:'ГЛАВНАЯ',learn:'ИЗУЧЕНИЕ',dictionary:'СЛОВАРЬ',translator:'ПЕРЕВОДЧИК',speak:'ПРОИЗНОШЕНИЕ',tutor:'НАСТАВНИК',progress:'ПРОГРЕСС',account:'АККАУНТ'};
 function render(){document.getElementById('crumb').textContent='АКАДЕМИЯ / '+(viewNames[currentView]||'ОБЗОР');updateTop();document.querySelectorAll('[data-view]').forEach(b=>b.classList.toggle('active',b.dataset.view===currentView));const page=document.getElementById('page');page.innerHTML=({home:homePage,learn:learnPage,dictionary:dictionaryPage,translator:translatorPage,speak:speakPage,tutor:tutorPage,progress:progressPage,account:accountPage}[currentView]||homePage)();window.scrollTo({top:0,behavior:'instant'});if(currentView==='tutor'){void refreshAdminDictionaryPanel();void refreshSlovoAiStatus();}}
-function footer(){return '<div class="footer-note">Medžuslovjansky Academy · Локально по умолчанию · Облако по твоему выбору · Версия V4.9.0</div>'}
+function footer(){return '<div class="footer-note">Medžuslovjansky Academy · Локально по умолчанию · Облако по твоему выбору · Версия V5.0.0</div>'}
 function homePage(){return `
 <section class="public-hero">
  <div class="public-hero-copy">
