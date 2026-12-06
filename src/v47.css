@@ -235,3 +235,31 @@
   .wiki-reader-toc nav{grid-template-columns:1fr}
   .wiki-home-footer{flex-direction:column}
 }
+
+
+
+/* V4.8 Wiki content and media tools */
+.wiki-image-generator{display:grid;gap:8px;margin:12px 0;padding:13px;border:1px solid #dfe8d6;border-radius:12px;background:#fff}
+.wiki-image-generator>b{font-size:10px;color:#405844}
+.wiki-image-generator textarea{width:100%;min-height:68px;padding:10px 11px;border:1px solid #e0e8dd;border-radius:9px;font:10px/1.6 inherit;resize:vertical;color:#405149}
+.wiki-image-generator textarea:focus{outline:0;border-color:#a9c77f;box-shadow:0 0 0 3px rgba(166,194,132,.13)}
+.wiki-image-generator small{font-size:8px;line-height:1.55;color:#8a9689}
+.wiki-generated-image{display:grid;grid-template-columns:104px minmax(0,1fr);gap:10px;align-items:center;margin:12px 0;padding:9px;border:1px solid #dce8cf;border-radius:11px;background:#fff}
+.wiki-generated-image img{width:104px;height:94px;object-fit:cover;border-radius:8px;background:#f1f3ed}
+.wiki-generated-image>div{display:grid;justify-items:start;gap:5px;min-width:0}
+.wiki-generated-image b{font-size:9px;color:#49613d}
+.wiki-generated-image small{font-size:8px;color:#98a295}
+.wiki-generated-image .wiki-button{min-height:29px;font-size:8px;padding:0 9px}
+.wiki-inline-figure{display:grid;gap:6px;max-width:100%;margin:18px auto 22px;justify-items:center}
+.wiki-inline-figure img{display:block;max-width:min(100%,760px);max-height:620px;object-fit:contain;border:1px solid #e4e9e1;border-radius:12px;background:#f5f7f2}
+.wiki-inline-figure figcaption{font-size:9px;line-height:1.5;color:#8a968b;text-align:center}
+.wiki-internal-link{color:#5d7d3e;text-decoration:none;border-bottom:1px dotted #9bb47d;font-weight:750}
+.wiki-internal-link:hover{color:#385b28;border-bottom-style:solid}
+.wiki-prose-v2 code,.wiki-preview-text code{padding:2px 5px;border:1px solid #e7ece3;border-radius:5px;background:#f4f6f1;color:#4b6147;font-size:.88em}
+.wiki-code-block{overflow:auto;padding:14px 16px;margin:15px 0;border:1px solid #e4e9e1;border-radius:11px;background:#f5f7f3;color:#526357;font:10px/1.7 ui-monospace,SFMono-Regular,Consolas,monospace;white-space:pre}
+.wiki-divider{height:1px;border:0;background:#e8ede6;margin:22px 0}
+.wiki-agent-operation-list .wiki-agent-diff pre{white-space:pre-wrap;overflow-wrap:anywhere}
+@media(max-width:620px){
+  .wiki-generated-image{grid-template-columns:88px minmax(0,1fr)}
+  .wiki-generated-image img{width:88px;height:84px}
+}
