@@ -195,7 +195,7 @@ function refreshQuota(){
   const generateButton=document.querySelector('[data-wiki-action="generate"]');
   if(generateButton){
     const selected=quota?.tiers?.find((x)=>x.tier===(draft?.tier||'flash'));
-    const available=selected?.providerReady===true&&(!draft?.imageDataUrl||draft?.tier==='pro')&&(!draft?.task==='agent'||draft?.tier!=='flash');
+    const available=selected?.providerReady===true&&(!draft?.imageDataUrl||draft?.tier==='pro')&&(draft?.task!=='agent'||draft?.tier!=='flash');
     generateButton.disabled=busy||!available;
     generateButton.title=available?'':'Проверь доступ к выбранной модели. Для OCR прикреплённого изображения требуется Pro.';
     generateButton.textContent=busy?'Модель работает…':available?'✦ Выполнить задачу':'Выбранная модель недоступна';
