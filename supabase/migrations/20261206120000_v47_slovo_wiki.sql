@@ -265,7 +265,7 @@ begin
  end if;
  select * into v_page from public.wiki_pages where id=p_page_id for update;
  if not found then raise exception 'wiki_page_not_found' using errcode='P0002'; end if;
- if v_page.created_by<>p_user_id and v_page.status<>'published' and not exists(select 1 from public.v5_dictionary_admins a where a.user_id=p_user_id) then
+ if v_page.created_by<>p_user_id and not exists(select 1 from public.v5_dictionary_admins a where a.user_id=p_user_id) then
   raise exception 'wiki_page_owner_only' using errcode='42501';
  end if;
  if v_page.status='archived' then raise exception 'wiki_page_archived' using errcode='55000'; end if;
@@ -273,10 +273,8 @@ begin
  insert into public.wiki_revisions(page_id,revision_no,title,summary,content,change_summary,created_by,status,ai_assisted,ai_model)
   values(p_page_id,v_no,btrim(p_title),coalesce(p_summary,''),p_content,coalesce(p_change_summary,''),p_user_id,'draft',coalesce(p_ai_assisted,false),left(coalesce(p_ai_model,''),120))
   returning * into v_revision;
- update public.wiki_pages set
-  title=case when current_revision_id is null then v_revision.title else title end,
-  summary=case when current_revision_id is null then v_revision.summary else summary end,
-  updated_by=p_user_id,updated_at=now(),ai_assisted=wiki_pages.ai_assisted or v_revision.ai_assisted where id=p_page_id;
+ update public.wiki_pages set title=v_revision.title,summary=v_revision.summary,updated_by=p_user_id,updated_at=now(),
+  ai_assisted=wiki_pages.ai_assisted or v_revision.ai_assisted where id=p_page_id;
  return jsonb_build_object('id',v_revision.id,'page_id',p_page_id,'revision_no',v_revision.revision_no,'status',v_revision.status);
 end;
 $$;
@@ -289,7 +287,7 @@ begin
  select * into v_revision from public.wiki_revisions where id=p_revision_id for update;
  if not found then raise exception 'wiki_revision_not_found' using errcode='P0002'; end if;
  select * into v_page from public.wiki_pages where id=v_revision.page_id for update;
- if v_page.created_by<>p_user_id and v_page.status<>'published' and not exists(select 1 from public.v5_dictionary_admins a where a.user_id=p_user_id) then
+ if v_page.created_by<>p_user_id and not exists(select 1 from public.v5_dictionary_admins a where a.user_id=p_user_id) then
   raise exception 'wiki_page_owner_only' using errcode='42501';
  end if;
  if v_revision.status<>'draft' then raise exception 'wiki_revision_not_draft' using errcode='55000'; end if;
