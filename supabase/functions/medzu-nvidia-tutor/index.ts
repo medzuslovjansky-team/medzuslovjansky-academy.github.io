@@ -136,8 +136,10 @@ Deno.serve(async(req)=>{
     }
     if(action!=='ask')return jsonResponse(400,{error:'unknown_action'},corsHeaders);
     if(!aiAccess)return jsonResponse(403,{error:'ai_access_not_enabled',message:'AI-доступ не разрешён для этого аккаунта. Проверь серверный режим и allowlist.'},corsHeaders);
-    const tier=body?.tier==='pro'?'pro':body?.tier==='flash'?'flash':'';
-    if(!tier)return jsonResponse(400,{error:'invalid_tier',message:'Выбери Slovo V1 Flash или Slovo V1 Pro.'},corsHeaders);
+    const tier=body?.tier==='pro'?'pro':body?.tier==='flash'?'flash':'pro';
+    // Backward compatibility: V5.1 clients sent the same message/history payload without `tier`.
+    // Treat that legacy request as Slovo V1 Pro until the new frontend is published.
+    if(!['flash','pro'].includes(tier))return jsonResponse(400,{error:'invalid_tier',message:'Выбери Slovo V1 Flash или Slovo V1 Pro.'},corsHeaders);
     const apiKey=tier==='flash'?Deno.env.get('SLOVO_FLASH_API_KEY')||'':Deno.env.get('NVIDIA_API_KEY')||'';
     const model=tier==='flash'?Deno.env.get('SLOVO_FLASH_MODEL_ID')||MODELS.flash:Deno.env.get('NVIDIA_MODEL_ID')||MODELS.pro;
     if(!apiKey)return jsonResponse(503,{error:'model_key_missing',message:tier==='flash'?'Slovo V1 Flash пока ждёт серверный ключ SLOVO_FLASH_API_KEY.':'Slovo V1 Pro пока ждёт серверный ключ NVIDIA_API_KEY.'},corsHeaders);

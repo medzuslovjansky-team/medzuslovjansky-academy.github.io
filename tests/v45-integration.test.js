@@ -52,6 +52,8 @@ test('Tutor Edge Function parses and restricts Flash/Pro server credentials', ()
   assert.match(edge, /v5_consume_ai_request/);
   assert.match(edge, /v45_search_slovo_training_examples/);
   assert.match(edge, /MAX_HISTORY = 10/);
+  assert.match(edge, /Backward compatibility: V5.1 clients/);
+  assert.match(edge, /body\?\.tier==='flash'\?'flash':'pro'/);
   assert.match(edge, /trainingExamplesUsed/);
 });
 test('Dictionary admin Edge Function exposes editor and corpus actions only via admin guard', () => {
