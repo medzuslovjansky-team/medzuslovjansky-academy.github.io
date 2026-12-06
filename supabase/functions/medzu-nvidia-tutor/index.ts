@@ -328,7 +328,7 @@ async function syncReviewedDictionaryEntries(supabaseUrl,secretKey) {
 }
 
 async function retrieveSemanticKnowledge(supabaseUrl,secretKey,message,mode) {
-  const base=(Deno.env.get('SLOVO_WIKI_AI_BASE_URL')||'').replace(/\\/+$/,'');
+  const base=(Deno.env.get('SLOVO_WIKI_AI_BASE_URL')||'').replace(/\/+$/,'');
   const key=Deno.env.get('SLOVO_WIKI_AI_API_KEY')||'';
   let vector=null;
   if(base&&key){
