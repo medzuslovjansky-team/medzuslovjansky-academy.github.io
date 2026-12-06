@@ -35,6 +35,18 @@ test('AI payload rejects invalid tiers and requires idempotency identifiers', ()
   assert.equal(payload.content, 'abc');
 });
 
+
+test('tool-agent payload carries full article and source context', () => {
+  const payload = buildWikiAiPayload({
+    tier:'flash', task:'agent', requestId:'id', idempotencyKey:'key',
+    title:'Pronunciation', content:'# Vowels\\nText', sources:'https://example.org/source',
+    instruction:'Fix duplicate examples'
+  });
+  assert.equal(payload.task, 'agent');
+  assert.equal(payload.sources, 'https://example.org/source');
+  assert.equal(payload.content, '# Vowels\\nText');
+});
+
 test('quota labels are robust against invalid values', () => {
   assert.equal(formatWikiQuota(3, 10), '3 / 10');
   assert.equal(formatWikiQuota(3, 0), 'Недоступно');
