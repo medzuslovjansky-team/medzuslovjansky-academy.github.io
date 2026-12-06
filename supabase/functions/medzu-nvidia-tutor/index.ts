@@ -236,6 +236,10 @@ async function retrieveSemanticKnowledge(supabaseUrl,secretKey,message,mode) {
   }
 }
 
+async function isAcademyAdmin(supabaseUrl,secretKey,userId) {
+  const rows=await restGet(supabaseUrl,secretKey,'v5_dictionary_admins?select=user_id&user_id=eq.'+encodeURIComponent(userId)+'&limit=1');
+  return Array.isArray(rows)&&rows.some(row=>row.user_id===userId);
+}
 async function consumeQuota(supabaseUrl,secretKey,userId) {
   const data=await restRpc(supabaseUrl,secretKey,'v5_consume_ai_request',{p_user_id:userId,p_daily_limit:DAILY_LIMIT});
   return Array.isArray(data)?data[0]:data;
@@ -281,10 +285,20 @@ Deno.serve(async(req)=>{
         accessAllowed:aiAccess,
         flashConfigured:aiAccess&&Boolean(Deno.env.get('SLOVO_FLASH_API_KEY')||Deno.env.get('NVIDIA_API_KEY')),
         knowledgeConfigured:Boolean(Deno.env.get('SLOVO_WIKI_AI_BASE_URL')&&Deno.env.get('SLOVO_WIKI_AI_API_KEY')),
+        knowledgeSyncAllowed:await isAcademyAdmin(supabaseUrl,secretKey,user.id),
         proConfigured:aiAccess&&Boolean(Deno.env.get('NVIDIA_API_KEY')),
         ultraConfigured:ultraAccessAllowed(user.id)&&Boolean(Deno.env.get('NVIDIA_API_KEY')),
         dailyLimit:DAILY_LIMIT
       },corsHeaders);
+    }
+    if(action==='knowledge-sync'){
+      if(!await isAcademyAdmin(supabaseUrl,secretKey,user.id))
+        return jsonResponse(403,{error:'admin_only',message:'Индексация общей базы доступна только администратору Академии.'},corsHeaders);
+      if(!Deno.env.get('SLOVO_WIKI_AI_BASE_URL')||!Deno.env.get('SLOVO_WIKI_AI_API_KEY'))
+        return jsonResponse(503,{error:'embedding_provider_not_configured',message:'Cloudflare Workers AI embeddings ещё не настроены.'},corsHeaders);
+      const sync=await syncPublishedWikiKnowledge(supabaseUrl,secretKey);
+      const rows=await restGet(supabaseUrl,secretKey,'slovo_knowledge_chunks?select=id&limit=3000');
+      return jsonResponse(200,{indexed:Array.isArray(rows)?rows.length:0,synced:Number(sync.synced)||0,provider:'Cloudflare Workers AI · BGE-M3'},corsHeaders);
     }
     if(action!=='ask')return jsonResponse(400,{error:'unknown_action'},corsHeaders);
     if(!aiAccess)return jsonResponse(403,{error:'ai_access_not_enabled',message:'AI-доступ не разрешён для этого аккаунта. Проверь серверный режим и allowlist.'},corsHeaders);
