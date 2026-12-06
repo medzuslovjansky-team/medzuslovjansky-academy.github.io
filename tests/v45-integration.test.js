@@ -88,5 +88,5 @@ test('The app presents itself as V4.5 rather than advertising V5', () => {
   assert.match(index, /Medžuslovjansky Academy · V4\.5/);
 });
 
-test('Auth sessions persist across tabs and migrate old tab-scoped sessions',()=>{const c=read('src/lib/supabase.ts'),h=read('src/lib/auth-session.js');assert.match(c,/persistentStorage: localStorage/);assert.match(c,/tabStorage: sessionStorage/);assert.match(h,/safeSet\(persistentStorage, storageKey, tabValue\)/);assert.match(h,/safeRemove\(persistentStorage, storageKey\)/)});
+test('Auth sessions persist across tabs and migrate old tab-scoped sessions',()=>{const c=read('src/lib/supabase.ts'),h=read('src/lib/auth-session.js');assert.match(c,/persistentStorage:\s*localStorage/);assert.match(c,/tabStorage:\s*sessionStorage/);assert.match(h,/safeSet\(persistentStorage,\s*storageKey,\s*tabValue\)/);assert.match(h,/safeRemove\(persistentStorage,\s*storageKey\)/)});
 test('Ultra is protected by a second server-only trusted-account allowlist',()=>{const e=read('supabase/functions/medzu-nvidia-tutor/index.ts');assert.match(e,/SLOVO_ULTRA_ALLOWED_USER_IDS/);assert.match(e,/function ultraAccessAllowed/);assert.match(e,/ultraAccessAllowed\(user\.id\)/);assert.match(e,/nvidia\/nemotron-3-ultra-550b-a55b/);assert.match(e,/ultra_not_allowed/);assert.match(e,/ultraConfigured/)});
