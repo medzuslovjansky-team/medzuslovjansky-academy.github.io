@@ -173,40 +173,52 @@ async function loadReferenceContext(url,secret,body){
   };
 }
 async function loadSemanticKnowledge(url,secret,body,taskText){
-  const base=(Deno.env.get('SLOVO_WIKI_AI_BASE_URL')||'').replace(/\/+$/,'');
+  const base=(Deno.env.get('SLOVO_WIKI_AI_BASE_URL')||'').replace(/\\/+$/,'');
   const key=Deno.env.get('SLOVO_WIKI_AI_API_KEY')||'';
-  if(!base||!key)return {text:'',count:0};
+  const query=[body?.title,body?.summary,body?.category,body?.instruction,taskText]
+    .map(x=>String(x||'')).join('\\n\\n').slice(0,2400);
+  if(query.trim().length<3)return {text:'',count:0};
+  let vector=null;
+  if(base&&key){
+    try{
+      const embedded=await fetch(base+'/embeddings',{
+        method:'POST',headers:{Authorization:'Bearer '+key,'Content-Type':'application/json'},
+        body:JSON.stringify({model:'@cf/baai/bge-m3',input:[query]}),
+        signal:AbortSignal.timeout(25000)
+      });
+      if(embedded.ok){
+        const payload=await embedded.json();
+        const value=payload?.data?.[0]?.embedding;
+        if(Array.isArray(value)&&value.length===1024&&value.every(x=>Number.isFinite(Number(x))))
+          vector=value.map(Number);
+      }
+    }catch(error){
+      console.warn('wiki_embedding_query_unavailable',String(error?.message||error).slice(0,150));
+    }
+  }
   try{
-    const query=[body?.title,body?.summary,body?.category,body?.instruction,taskText]
-      .map(x=>String(x||'')).join('\n\n').slice(0,2400);
-    if(query.trim().length<3)return {text:'',count:0};
-    const embedded=await fetch(base+'/embeddings',{
-      method:'POST',headers:{Authorization:'Bearer '+key,'Content-Type':'application/json'},
-      body:JSON.stringify({model:'@cf/baai/bge-m3',input:[query]}),
-      signal:AbortSignal.timeout(25000)
-    });
-    if(!embedded.ok)return {text:'',count:0};
-    const payload=await embedded.json();
-    const vector=payload?.data?.[0]?.embedding;
-    if(!Array.isArray(vector)||vector.length!==1024)return {text:'',count:0};
-    const response=await fetch(url+'/rest/v1/rpc/slovo_search_knowledge',{
+    const response=await fetch(url+'/rest/v1/rpc/slovo_search_knowledge_hybrid',{
       method:'POST',headers:{apikey:secret,Authorization:'Bearer '+secret,'Content-Type':'application/json'},
-      body:JSON.stringify({p_embedding:'['+vector.join(',')+']',p_domain:'interslavic',p_limit:5}),
+      body:JSON.stringify({
+        p_embedding:vector?'['+vector.join(',')+']':null,
+        p_query:query,p_domain:'interslavic',p_limit:5
+      }),
       signal:AbortSignal.timeout(12000)
     });
     if(!response.ok)return {text:'',count:0};
     const rows=await response.json();
-    const relevant=(Array.isArray(rows)?rows:[]).filter(x=>Number(x.similarity)>=0.23).slice(0,5);
+    const relevant=(Array.isArray(rows)?rows:[]).filter(x=>Number(x.similarity)>=0.10).slice(0,5);
     const blocks=relevant.map(row=>
-      '### '+String(row.title||'Материал Академии')+'\n'+
-      'Источник: '+String(row.source_label||'Slovo Knowledge Base')+'\n'+
-      'Статус проверки: '+String(row.trust_status||'unverified')+'\n'+
-      'Область: '+String(row.domain||'interslavic')+'\n'+
-      'Релевантность: '+Number(row.similarity).toFixed(3)+'\n'+String(row.content||'')
+      '### '+String(row.title||'Материал Академии')+'\\n'+
+      'Источник: '+String(row.source_label||'Slovo Knowledge Base')+'\\n'+
+      (row.source_url?'URL: '+String(row.source_url)+'\\n':'')+
+      'Статус проверки: '+String(row.trust_status||'unverified')+'\\n'+
+      'Область: '+String(row.domain||'interslavic')+' · релевантность: '+Number(row.similarity).toFixed(3)+'\\n'+
+      String(row.content||'')
     );
-    return {text:blocks.length?'\n\n=== ОБЩАЯ БАЗА ЗНАНИЙ SLOVO AI ===\n'+blocks.join('\n\n'):'',count:blocks.length};
+    return {text:blocks.length?'\\n\\n=== ОБЩАЯ БАЗА ЗНАНИЙ SLOVO AI ===\\n'+blocks.join('\\n\\n'):'',count:blocks.length};
   }catch(error){
-    console.warn('wiki_semantic_knowledge_unavailable',String(error?.message||error).slice(0,160));
+    console.warn('wiki_hybrid_knowledge_unavailable',String(error?.message||error).slice(0,160));
     return {text:'',count:0};
   }
 }
