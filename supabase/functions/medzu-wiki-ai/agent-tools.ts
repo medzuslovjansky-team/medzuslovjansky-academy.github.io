@@ -127,17 +127,32 @@ export async function runWikiAgent(args) {
   let callsUsed=0;
   let lastFinishReason='';
   let lastMessageKeys=[];
-  for(let turn=0;turn<9;turn++){
-    const allow=callsUsed<6;
+  for(let turn=0;turn<5;turn++){
+    const allow=callsUsed<4;
     const options={
       tools:allow?WIKI_AGENT_TOOLS:undefined,
       toolChoice:turn===0
         ?{type:'function',function:{name:'inspect_article'}}
         :allow?'auto':'none',
       parallelToolCalls:false,
-      timeoutMs:allow?18000:22000
+      timeoutMs:allow?(tier==='ultra'?14000:10000):12000
     };
-    const response=await callModel(history,allow?Math.min(maxTokens,tier==='ultra'?5600:4200):Math.min(maxTokens,1400),options);
+    let response;
+    try {
+      response=await callModel(history,allow?Math.min(maxTokens,tier==='ultra'?2800:2200):Math.min(maxTokens,900),options);
+    } catch(error) {
+      const timedOut=error instanceof Error&&(error.name==='AbortError'||error.name==='TimeoutError');
+      if(operations.length&&timedOut) {
+        console.warn('wiki_agent_partial_result_after_timeout',JSON.stringify({toolCalls:callsUsed,changedOperations:operations.length}));
+        return {
+          document,operations,stats:{toolCalls:callsUsed,changedOperations:operations.length},
+          summary:'Время ответа Ultra закончилось после подготовки части правок. Изменения сохранены только в предварительном плане — проверь их перед применением.',
+          changeSummary:'Частичная инструментальная редактура Slovo AI',
+          reviewNotes:['Модель не успела завершить итоговую проверку. Проверь каждую подготовленную правку вручную.']
+        };
+      }
+      throw error;
+    }
     if(!response.ok)throw new Error('NVIDIA не приняла запрос редактора (HTTP '+response.status+').');
     const result=await response.json();
     const message=result?.choices?.[0]?.message;
