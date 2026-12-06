@@ -504,6 +504,10 @@ Deno.serve(async(req)=>{
         sources:String(body?.sources||'').split(/\r?\n/).map((x)=>clean(x,2048)).filter(Boolean).slice(0,15)};
       const proposal=await runWikiAgent({messages,document,tier,maxTokens:maxOutputTokens,
         callModel:(history,limit,options)=>providerCall(config,history,tier,limit,{...options,agentMode:true})});
+      proposal.model=config.model;
+      proposal.tier=effectiveTier;
+      proposal.referenceCount=references.count;
+      proposal.referenceSlugs=references.slugs;
       const stored=JSON.stringify(proposal);
       await finish(url,secret,requestId,true,config.model,stored,'');reservationId='';
       return json(200,{...proposal,agent:true,tier:effectiveTier,requestedTier,model:config.model,used:reserve.used,limit:reserve.limit,resetAt:reserve.reset_at,promptVersion:prompt.prompt_version,imageIncluded:Boolean(imageInput),referenceCount:references.count,referenceSlugs:references.slugs},cors);
