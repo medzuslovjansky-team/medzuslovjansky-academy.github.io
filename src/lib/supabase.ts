@@ -95,6 +95,35 @@ async function dataRequest<T>(path: string, init: RequestInit = {}): Promise<T> 
   return parseResponse<T>(response);
 }
 
+
+async function dictionaryAdminRequest<T>(payload: Record<string, unknown>): Promise<T> {
+  const session = await validSession();
+  const response = await fetch(`${SUPABASE_URL}/functions/v1/medzu-dictionary-admin`, {
+    method: 'POST',
+    headers: {
+      apikey: SUPABASE_PUBLISHABLE_KEY,
+      Authorization: `Bearer ${session.access_token}`,
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify(payload),
+    signal: AbortSignal.timeout(45000),
+  });
+  return parseResponse<T>(response);
+}
+async function loadApprovedDictionary(): Promise<{ entries: any[]; overrides: any[] }> {
+  if (!configured) return { entries: [], overrides: [] };
+  const headers = { apikey: SUPABASE_PUBLISHABLE_KEY };
+  const [entriesResponse, overridesResponse] = await Promise.all([
+    fetch(`${SUPABASE_URL}/rest/v1/dictionary_entries?select=id,latin,cyrillic,russian,part_of_speech,example_isv,example_ru,source_status&source_status=in.(reviewed,verified)&order=latin.asc`, { headers }),
+    fetch(`${SUPABASE_URL}/rest/v1/v5_dictionary_overrides?select=target_latin,latin,cyrillic,russian,part_of_speech,example_isv,example_ru&order=target_latin.asc`, { headers }),
+  ]);
+  const [entries, overrides] = await Promise.all([
+    parseResponse<any[]>(entriesResponse),
+    parseResponse<any[]>(overridesResponse),
+  ]);
+  return { entries, overrides };
+}
+
 export const cloudSync = {
   isConfigured: () => configured,
   getSession: () => readSession(),
@@ -140,6 +169,24 @@ export const cloudSync = {
       signal: AbortSignal.timeout(35000),
     });
     return parseResponse<{ answer: string; used: number; limit: number; resetAt?: string | null; model: string }>(response);
+  },
+  async loadApprovedDictionary(): Promise<{ entries: any[]; overrides: any[] }> {
+    return loadApprovedDictionary();
+  },
+  async getDictionaryAdminStatus(): Promise<{ isAdmin: boolean }> {
+    return dictionaryAdminRequest<{ isAdmin: boolean }>({ action: 'status' });
+  },
+  async listDictionaryAdminChanges(): Promise<{ proposals: any[]; audit: any[] }> {
+    return dictionaryAdminRequest<{ proposals: any[]; audit: any[] }>({ action: 'list' });
+  },
+  async createDictionaryProposal(payload: Record<string, unknown>): Promise<{ proposal: any }> {
+    return dictionaryAdminRequest<{ proposal: any }>({ ...payload, action: 'propose' });
+  },
+  async reviewDictionaryProposal(proposalId: string, decision: 'approve' | 'reject'): Promise<any> {
+    return dictionaryAdminRequest<any>({ action: 'review', proposalId, decision });
+  },
+  async rollbackDictionaryChange(auditId: string): Promise<any> {
+    return dictionaryAdminRequest<any>({ action: 'rollback', auditId });
   },
   async loadProgress(): Promise<ProgressRow | null> {
     const session = await validSession();
