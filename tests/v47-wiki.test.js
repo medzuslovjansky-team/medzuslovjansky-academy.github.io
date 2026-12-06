@@ -29,6 +29,8 @@ test('source parsing keeps unique HTTP(S) URLs only', () => {
 test('AI payload rejects invalid tiers and requires idempotency identifiers', () => {
   assert.throws(() => buildWikiAiPayload({ tier:'unknown', requestId:'1', idempotencyKey:'2' }));
   assert.throws(() => buildWikiAiPayload({ tier:'flash' }));
+  const basic = buildWikiAiPayload({ tier:'flash', task:'basic', requestId:'basic-id', idempotencyKey:'basic-key', content:'# Article', instruction:'Explain this section' });
+  assert.equal(basic.task, 'basic');
   const payload = buildWikiAiPayload({ tier:'ultra', task:'review', requestId:'id', idempotencyKey:'key', content:'abc' });
   assert.equal(payload.tier, 'ultra');
   assert.equal(payload.task, 'review');
