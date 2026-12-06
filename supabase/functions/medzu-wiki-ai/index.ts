@@ -383,8 +383,12 @@ Deno.serve(async(req)=>{
     }
     if(action!=='generate')return json(400,{error:'unknown_action'},cors);
     if(!TASKS.has(body?.task))return json(400,{error:'invalid_task'},cors);
+    if(body.task==='agent'&&!user)
+      return json(401,{error:'agent_auth_required',message:'Для инструментального редактора войди в аккаунт Академии.'},cors);
     if(body.task==='agent'&&config.provider!=='nvidia')
       return json(503,{error:'nvidia_tool_api_required',message:'Инструментальный редактор использует NVIDIA Nemotron Pro. Добавь NVIDIA_API_KEY в Supabase Edge Function Secrets.'},cors);
+    if(imageInput&&!user)
+      return json(401,{error:'vision_auth_required',message:'Для анализа изображения войди в аккаунт Академии.'},cors);
     if(imageInput&&config.provider!=='nvidia')
       return json(503,{error:'nvidia_vision_api_required',message:'Распознавание изображений использует NVIDIA Nemotron Pro-VL.'},cors);
     if(!['flash','pro','ultra'].includes(body?.tier))return json(400,{error:'invalid_tier'},cors);
@@ -393,7 +397,7 @@ Deno.serve(async(req)=>{
     if(!config.model||config.model.length>160)return json(503,{error:'model_not_configured'},cors);
     const prompt=await getPrompt(url,secret,tier);
     const userPrompt=taskPrompt(body.task,body);
-    const maxInput=role==='guest'?6000:role==='student'?16000:30000;
+    const maxInput=body.task==='agent'||imageInput?30000:role==='guest'?6000:role==='student'?16000:30000;
     if(userPrompt.length>maxInput)return json(413,{error:'input_too_large',message:'Сократи контекст или выделенный фрагмент.'},cors);
     const requestId=clean(body?.requestId,64),idempotencyKey=clean(body?.idempotencyKey,64);
     if(!/^[0-9a-f-]{36}$/i.test(requestId)||!/^[0-9a-f-]{36}$/i.test(idempotencyKey))return json(400,{error:'idempotency_required'},cors);
