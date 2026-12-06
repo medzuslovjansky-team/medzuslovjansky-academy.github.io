@@ -407,3 +407,28 @@
 .wiki-admin-unlimited{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 14px;border:1px solid #dfe8d4;border-radius:12px;background:#f2f7eb;color:#40563d;font-size:12px}
 .wiki-admin-unlimited b{font-size:13px;font-weight:800}
 .wiki-limit-card input[type=number]{font-variant-numeric:tabular-nums}
+
+/* V5.2 Researcher source collector */
+.wiki-researcher-shell{max-width:1180px}
+.wiki-research-form{display:grid;gap:15px;margin:22px 0 34px;padding:22px;border:1px solid var(--wiki-line,#dfe5df);border-radius:18px;background:var(--wiki-card,#fff);box-shadow:0 12px 34px rgba(20,35,28,.045)}
+.wiki-research-form label{display:grid;gap:7px;font-size:12px;font-weight:700;color:var(--wiki-ink,#23352d)}
+.wiki-research-form input,.wiki-research-form textarea,.wiki-research-form select{width:100%;min-width:0;border:1px solid var(--wiki-line,#dfe5df);border-radius:10px;padding:11px 12px;background:#fff;color:var(--wiki-ink,#23352d);font:inherit;font-size:13px;font-weight:400}
+.wiki-research-form textarea{resize:vertical;line-height:1.55}
+.wiki-research-form input:focus,.wiki-research-form textarea:focus,.wiki-research-form select:focus{outline:2px solid rgba(63,111,85,.22);border-color:#648b73}
+.wiki-research-allowlist{display:grid;gap:5px;padding:13px 15px;border:1px solid #e4e9e3;border-radius:12px;background:#f7f9f6;font-size:12px}
+.wiki-research-allowlist span{font-weight:700;color:#41594a}
+.wiki-research-allowlist small,.wiki-research-status-note{color:#66736c;line-height:1.5}
+.wiki-research-status-note{margin:0;font-size:12px}
+.wiki-research-jobs{display:grid;gap:12px}
+.wiki-research-job{display:grid;gap:10px;padding:18px;border:1px solid var(--wiki-line,#dfe5df);border-radius:15px;background:#fff}
+.wiki-research-job-head,.wiki-research-job-meta{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.wiki-research-status{font-size:11px;font-weight:800;color:#45614f}
+.wiki-research-job-date,.wiki-research-job-meta,.wiki-research-job small{font-size:11px;color:#77827c}
+.wiki-research-job h3{margin:0;font-size:16px}
+.wiki-research-job p{margin:0;font-size:13px;line-height:1.55;color:#5e6a63}
+.wiki-research-sources{display:grid;gap:8px;margin:0;padding-left:18px}
+.wiki-research-sources li{padding-left:2px;font-size:12px}
+.wiki-research-sources a{color:#365f48;overflow-wrap:anywhere}
+.wiki-research-sources small{display:block;margin-top:3px}
+.wiki-research-error{color:#9a4f3f}
+@media(max-width:700px){.wiki-research-form{padding:15px}.wiki-research-job{padding:14px}}
