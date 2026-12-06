@@ -36,7 +36,8 @@ async function rpc(url,secret,name,args){
   const response=await fetch(url+'/rest/v1/rpc/'+name,{method:'POST',headers:{apikey:secret,'Content-Type':'application/json'},body:JSON.stringify(args)});
   const raw=await response.text();let data={};try{data=raw?JSON.parse(raw):{};}catch{data={message:raw};}
   if(!response.ok)throw new Error(data.message||data.details||data.hint||data.code||'Wiki database operation failed.');
-  return Array.isArray(data)?data[0]:data;
+  // PostgREST table-returning RPCs return arrays; never collapse a list to its first row.
+  return data;
 }
 async function isAdmin(url,secret,userId){
   const rows=await restJson(url,secret,'v5_dictionary_admins?select=user_id&user_id=eq.'+encodeURIComponent(userId)+'&limit=1');
