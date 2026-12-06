@@ -1,3 +1,5 @@
+import { V45_UNITS } from './v45-learning.js';
+
 const ALLOWED_VOICES = ['ru-RU', 'pl-PL', 'cs-CZ', 'sr-RS', 'hr-HR', 'sk-SK'];
 const isRecord = (value) => value !== null && typeof value === 'object' && !Array.isArray(value);
 const isDateKey = (value) => {
@@ -33,7 +35,8 @@ export function normalizeProgressState(input, { wordCount, startDate = '2026-12-
     .filter((message) => isRecord(message) && ['user', 'bot'].includes(message.role) && typeof message.text === 'string')
     .map((message) => ({ role: message.role, text: message.text.slice(0, 4000) }));
   const v45Input = isRecord(input.v45) ? input.v45 : {};
-  const validV45Id = (id) => typeof id === 'string' && /^v45-[a-z0-9-]{1,56}$/.test(id);
+  const validV45Ids = new Set(V45_UNITS.map((unit) => unit.id));
+  const validV45Id = (id) => typeof id === 'string' && validV45Ids.has(id);
   const v45Completed = [...new Set((Array.isArray(v45Input.completed) ? v45Input.completed : [])
     .filter(validV45Id))].slice(-54);
   const v45Scores = Object.create(null);

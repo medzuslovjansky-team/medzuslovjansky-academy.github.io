@@ -244,7 +244,7 @@ export const V45_UNITS = [
       { isv: 'Ja uču, zato razuměju više.', cy: 'Ја учу, зато разумěју више.', ru: 'Я учусь, поэтому понимаю больше.' }
     ],
     exercises: [
-      { prompt: 'Какое слово означает «но»?', options: ['no', 'i', 'zato'], answer: 'no', explain: 'No — но.', wordLat: 'no' },
+      { prompt: 'Какое слово означает «но»?', options: ['no', 'i', 'zato'], answer: 'no', explain: 'No означает «но» и противопоставляет две части высказывания.', wordLat: 'no' },
       { prompt: 'Как перевести «i» в роли союза?', options: ['И', 'Но', 'Потому что'], answer: 'И', explain: 'I — союз «и».', wordLat: 'i' }
     ]
   },

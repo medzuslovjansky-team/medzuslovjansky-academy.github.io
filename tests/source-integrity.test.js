@@ -80,3 +80,10 @@ test('package declares V4.5 and workflow generates a lockfile for review', () =>
   assert.match(workflow, /npm install --no-audit --no-fund/);
   assert.match(workflow, /Upload generated lockfile for review/);
 });
+
+
+test('PWA shell cache is versioned for the V4.5 update', () => {
+  const worker = fs.readFileSync(path.join(root, 'public/sw.js'), 'utf8');
+  assert.match(worker, /medzu-academy-v45-shell/);
+  assert.match(worker, /await cache\.put\(req, response\.clone\(\)\)/);
+});
