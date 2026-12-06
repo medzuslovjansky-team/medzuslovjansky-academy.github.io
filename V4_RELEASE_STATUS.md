@@ -1,48 +1,63 @@
 # Medžuslovjansky Academy — V4.5 release status
 
-**Версия приложения:** 4.5.0  
-**Рабочая ветка:** `v4/release-hardening`  
-**Дата изменений:** 6 декабря 2026 г.
+**Версия:** 4.5.0  
+**Production commit:** `e708d9fe26f8516745ff578dd0c72ca8a8820c08`  
+**Pages URL:** https://medzuslovjansky-team.github.io/medzuslovjansky-academy.github.io/  
+**Релиз:** 6 декабря 2026 г.
 
-## Реализовано в коде
+## Реализовано
 
 ### Основа V4
-- Сохранены 30-дневная учебная программа и все прежние разделы Academy.
-- Существующий словарь, переводчик, озвучивание, локальный Slovo, прогресс и Supabase-интеграция сохранены.
-- Импорт, локальное состояние и облачное восстановление используют единый нормализатор.
-- Сессия Supabase хранится в sessionStorage вкладки; production source maps выключены.
-- GitHub Actions собирает Vite; Pull Request не запускает production-деплой.
+- Сохранены 30-дневная учебная программа и прежние разделы Academy.
+- Сохранены встроенный словарь, переводчик, озвучивание, локальный Slovo, прогресс и Supabase-интеграция.
+- Импорт и облачное восстановление используют единый валидатор прогресса.
+- Сессия Supabase хранится в sessionStorage текущей вкладки.
+- Production source maps выключены.
+- Service worker использует V4.5 cache namespace и очищает предыдущий кэш.
 
-### Новая программа V4.5
-- 6 маршрутов и 18 полноценных учебных занятий.
-- В каждом занятии: цель, объяснение, практическое правило, примеры на латинице/кириллице, тесты и разбор ошибок.
-- Результат занятия сохраняется в общем профиле; XP начисляется за первое завершение, а повторение не позволяет бесконечно фармить опыт.
+### V4.5
+- 6 новых тематических маршрутов и 18 интерактивных занятий.
+- В каждом занятии: цель, объяснение, практическое правило, примеры в двух письменностях, проверочные задания и обратная связь.
+- Результаты и лучший процент сохраняются в общем профиле.
+- За первое завершение начисляется XP; повторное прохождение не позволяет бесконечно фармить опыт.
 - Словарная лаборатория ищет по латинице, кириллице, русскому значению, примерам и части речи.
-- Интервальное повторение использует существующие wordStats и планировщик слов.
-- Новый прогресс проходит allowlist-нормализацию и включён в JSON backup / Supabase snapshot.
-- Новая V4.5 не отправляет фоновых запросов и не обращается к внешним AI API.
+- Интервальное повторение переиспользует существующий планировщик слов.
+- Новый прогресс проходит allowlist по 18 реальным lesson ID и ограничение оценок 0–100; данные входят в JSON backup и Supabase snapshot.
+- Новые V4.5 занятия не вызывают внешние AI API и не расходуют AI-токены.
 
-## Автоматические проверки
+## CI и production deployment — PASS
 
-После создания нового коммита CI должен запустить:
-- `npm install --no-audit --no-fund` (lockfile генерируется и сохраняется как PR artifact; пока не закоммичен).
-- `npm audit --audit-level=high`
-- `npm run check` (syntax + unit tests).
-- `npx tsc --noEmit`.
-- `npm run build` (Vite production build).
+### Pull Request CI
+Run [47619941620](https://github.com/medzuslovjansky-team/medzuslovjansky-academy.github.io/actions/runs/47619941620):
+- `npm audit --audit-level=high`: 0 vulnerabilities.
+- `npm run check`: 21/21 tests.
+- `npx tsc --noEmit`: pass.
+- `npm run build`: pass.
 
-Успешный CI V4 на старом HEAD `cd5c15742dd3ccad3ad82b51eb847633f7e470f7` не является проверкой V4.5. Статус V4.5 будет подтверждён только новым run.
+### Production
+Run [47620198835](https://github.com/medzuslovjansky-team/medzuslovjansky-academy.github.io/actions/runs/47620198835):
+- Build: success.
+- Configure Pages: success.
+- Upload Pages artifact: success.
+- Deploy to GitHub Pages: success.
 
-## Что требует подтверждения вне исходников
-- Новый CI на commit V4.5.
-- GitHub Pages Settings → Source = GitHub Actions и успешный production deployment.
-- Supabase Auth Site URL / Redirect URL совпадают с фактическим Pages URL.
-- Два независимых тестовых аккаунта для негативных RLS проверок.
-- Gitleaks по полной истории Git и проверка HTTP security headers опубликованного сайта.
+PR #1 merged в `main`. Репозиторий — project site организации, поэтому URL и Vite base содержат `/medzuslovjansky-academy.github.io/`.
 
-До этих проверок не называть production релиз завершённым. Не менять production Supabase schema в рамках V4.5.
+## Проверено в Supabase
 
+Проект `kfepmajcmodnzlskrnym` (EU Central):
+- RLS включён на `dictionary_entries` и `user_progress`.
+- Политики `user_progress` ограничивают SELECT/INSERT/UPDATE владельцем `auth.uid()`; UPDATE содержит USING и WITH CHECK.
+- Security advisor: замечаний нет.
+- Схема БД в рамках V4.5 не менялась.
 
-## Pages path correction
+## Ограничения и оставшиеся ручные проверки
 
-Поскольку репозиторий `medzuslovjansky-academy.github.io` принадлежит организации `medzuslovjansky-team`, это project site, а не организация-сайт. Default Pages URL включает имя репозитория: `https://medzuslovjansky-team.github.io/medzuslovjansky-academy.github.io/`. Vite base установлен в `/medzuslovjansky-academy.github.io/`; после merge проверить опубликованный URL и обновить Supabase Auth Site/Redirect URLs.
+- `package-lock.json` пока не закоммичен; CI использует pinned direct dependencies и `npm install`. Следующий инфраструктурный шаг — добавить проверенный lockfile и перейти на `npm ci`.
+- Supabase Auth Site URL и Redirect URL следует подтвердить в Dashboard на адресе выше; доступных настроек для изменения этих URL через текущую интеграцию нет.
+- Негативный RLS smoke test с двумя независимыми аккаунтами не выполнялся.
+- Gitleaks по полной истории Git и проверка HTTP security headers отдельно не выполнялись.
+- Опубликованный URL не удалось прочитать встроенным web preview; факт production deployment подтверждён GitHub Actions, но визуальную ручную проверку в браузере нужно выполнить отдельно.
+- 334 словарные записи и новые учебные формулировки остаются учебным набором и требуют редакторской вычитки специалистом по межславянскому.
+- Web Speech API — браузерная подсказка/распознавание, а не научно точная оценка акцента.
+
