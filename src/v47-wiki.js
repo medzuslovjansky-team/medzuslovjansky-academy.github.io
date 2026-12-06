@@ -88,6 +88,30 @@ async function loadHome(){
     categories=r[0].categories||[];pages=r[1].pages||[];admin=r[2].isAdmin===true;renderHome();
   }catch(e){$('page').innerHTML='<section class="wiki-empty"><h2>Не удалось открыть Wiki</h2><p>'+esc(e.message)+'</p><button class="wiki-button" data-wiki-action="reload">Повторить</button></section>';}
 }
+
+const REFERENCE_ARTICLES=[
+ ['redakcionnyj-standart-slovo-wiki','Редакционный стандарт Slovo Wiki'],
+ ['chto-takoe-mezhslavyanskij-yazyk','Что такое межславянский язык'],
+ ['alfavit-i-dve-pismennosti','Алфавит и две письменности'],
+ ['zvuki-i-proiznoshenie','Звуки и произношение'],
+ ['sushchestvitelnye-rod-chislo-i-padezh','Существительные: род, число и падеж'],
+ ['prilagatelnye-i-soglasovanie','Прилагательные и согласование'],
+ ['mestoimeniya-i-obrashchenie','Местоимения и обращение'],
+ ['glagoly-vid-i-vremya','Глаголы: вид и время'],
+ ['predlogi-i-upravlenie-padezhom','Предлоги и управление падежом'],
+ ['poryadok-slov-i-voprosy','Порядок слов и вопросы'],
+ ['slovoobrazovanie-i-rodstvennye-formy','Словообразование и родственные формы'],
+ ['kak-rabotat-so-slovaryom-i-variantami','Как работать со словарём и вариантами'],
+ ['uchebnyj-marshrut-nachinayushchego','Учебный маршрут начинающего'],
+ ['leksika-i-vybor-slova','Лексика и выбор слова']
+];
+function renderReferenceLibrary(){
+ const cards=REFERENCE_ARTICLES.map(([slug,title],i)=>{
+  const page=pages.find(item=>item.slug===slug);
+  return '<button class="wiki-reference-card" data-wiki-action="open" data-slug="'+esc(slug)+'"><span class="wiki-reference-number">'+String(i+1).padStart(2,'0')+'</span><span class="wiki-reference-copy"><b>'+esc(page?.title||title)+'</b><small>'+esc(page?.summary||'Эталонный учебный материал Slovo Wiki')+'</small></span><span class="wiki-reference-arrow">↗</span></button>';
+ }).join('');
+ return '<section class="wiki-reference-library"><div class="wiki-reference-heading"><div><div class="wiki-eyebrow">БАЗА ЗНАНИЙ · EDITORIAL REFERENCE</div><h2>14 эталонных статей</h2><p>Открытая учебная библиотека и образцы качества для Slovo AI</p></div><span class="wiki-reference-count">14 опубликованных материалов</span></div><div class="wiki-reference-grid">'+cards+'</div></section>';
+}
 function renderHome(){
   activate();
   const total=pages.length;
@@ -100,6 +124,7 @@ function renderHome(){
   html+='<header class="wiki-home-heading"><div><div class="wiki-eyebrow">OPEN KNOWLEDGE · MEDŽUSLOVJANSKY</div><h1>Slovo Wiki</h1><p>Живая энциклопедия межславянского языка: грамматика, произношение, словарь, история и культура. Статьи связаны между собой и проходят редакционную проверку.</p></div>';
   html+='<div class="wiki-home-actions"><button class="wiki-button primary" data-wiki-action="new">＋ Создать статью</button><button class="wiki-button" data-wiki-action="mine">Мои материалы</button>'+(admin?'<button class="wiki-button" data-wiki-action="queue">Очередь проверки</button><button class="wiki-button" data-wiki-action="ai-settings">Настройки AI</button>':'')+'</div></header>';
   html+='<section class="wiki-search-panel wiki-search-v2"><div class="wiki-search-box"><span>⌕</span><input id="wiki-search" placeholder="Поиск по названию, термину и содержимому статей…" autocomplete="off"></div><select id="wiki-category-filter"><option value="">Все категории</option>'+categories.map((c)=>'<option value="'+esc(c.id)+'" '+(categoryFilter===c.id?'selected':'')+'>'+esc(c.title)+'</option>').join('')+'</select><span class="wiki-search-hint">Поиск по Wiki</span></section>';
+  html+=renderReferenceLibrary();
   html+='<div class="wiki-home-layout"><aside class="wiki-home-rail"><div class="wiki-rail-heading"><b>Разделы знаний</b><span>'+categories.length+'</span></div><button class="wiki-rail-category '+(!categoryFilter?'active':'')+'" data-wiki-category=""><span class="wiki-rail-category-mark">⌂</span><span class="wiki-rail-category-copy"><b>Все статьи</b><small>'+total+' материалов</small></span><span class="wiki-rail-arrow">›</span></button>'+categoryButtons+
     '<div class="wiki-rail-note"><b>Редакционный стандарт</b><p>Существенные изменения сохраняются как новые редакции. Источники и спорные места остаются видимыми проверяющим.</p></div></aside>';
   html+='<section class="wiki-home-results"><div class="wiki-section-heading wiki-results-heading"><div><div class="wiki-eyebrow">БИБЛИОТЕКА</div><h2>'+(categoryFilter?esc(categories.find((c)=>c.id===categoryFilter)?.title||'Выбранный раздел'):'Последние статьи')+'</h2><p>Материалы, доступные в текущем разделе</p></div><span class="wiki-results-count">'+total+' '+(total===1?'статья':'статей')+'</span></div>';
@@ -162,7 +187,7 @@ function renderArticle(){
   html+='</div></div>';
   $('page').innerHTML=html;
 }
-function emptyDraft(){return {pageId:'',revisionId:'',title:'',summary:'',categoryId:categories[0]?.id||'',content:'',sources:'',changeSummary:'Первоначальная статья',aiAssisted:false,aiModel:'',tier:'flash',task:'compose',instruction:'',result:'',imageDataUrl:'',imageName:'',generatedImage:null,imagePrompt:'',editorMode:'source',proposal:null,proposalBase:null};}
+function emptyDraft(){return {pageId:'',revisionId:'',title:'',summary:'',categoryId:categories[0]?.id||'',content:'',sources:'',changeSummary:'Первоначальная статья',aiAssisted:false,aiModel:'',tier:'flash',task:'basic',instruction:'',result:'',imageDataUrl:'',imageName:'',generatedImage:null,imagePrompt:'',editorMode:'preview',proposal:null,proposalBase:null};}
 async function openEditor(pageId){
   draft=emptyDraft();activate();
   if(pageId){
@@ -207,7 +232,7 @@ function renderEditor(){
   const opts=categories.map((c)=>'<option value="'+esc(c.id)+'" '+(c.id===draft.categoryId?'selected':'')+'>'+esc(c.title)+'</option>').join('');
   const words=draft.content.trim()?draft.content.trim().split(/\s+/).length:0;
   const chars=draft.content.length;
-  const sourceMode=draft.editorMode!=='preview';
+  const sourceMode=draft.editorMode==='source';
   let html='<div class="wiki-shell wiki-editor-shell wiki-editor-v49">';
   html+='<div class="wiki-editor-top"><button class="wiki-back" data-wiki-action="home">← Назад к энциклопедии</button><div class="wiki-editor-top-meta"><span class="wiki-draft-state">● Черновик</span><span class="wiki-save-hint">Ничего не публикуется без твоего подтверждения</span></div></div>';
   html+='<header class="wiki-editor-head-v49"><div><div class="wiki-eyebrow">SLOVO WIKI · РЕДАКЦИОННОЕ ПРОСТРАНСТВО</div><h1>'+(draft.pageId?'Редактирование статьи':'Новая статья')+'</h1><p>Пиши в Markdown, проверяй отображение и используй Slovo AI для содержательных правок. Каждое изменение можно проверить до сохранения.</p></div><div class="wiki-editor-head-actions"><button class="wiki-button" data-wiki-action="save">Сохранить черновик</button><button class="wiki-button primary" data-wiki-action="submit">Отправить на проверку</button></div></header>';
@@ -220,7 +245,7 @@ function renderEditor(){
   html+='<button type="button" data-wiki-action="format" data-format="h2">H2</button><button type="button" data-wiki-action="format" data-format="h3">H3</button><span></span><button type="button" data-wiki-action="format" data-format="bold"><b>B</b></button><button type="button" data-wiki-action="format" data-format="italic"><i>I</i></button><button type="button" data-wiki-action="format" data-format="quote">❝</button><button type="button" data-wiki-action="format" data-format="list">• Список</button><button type="button" data-wiki-action="format" data-format="number">1. Список</button><button type="button" data-wiki-action="format" data-format="link">↗ Ссылка</button><button type="button" data-wiki-action="format" data-format="image">▧ Рисунок</button></div>';
   html+='<div class="wiki-content-stats" id="wiki-content-stats">'+words.toLocaleString('ru-RU')+' слов · '+chars.toLocaleString('ru-RU')+' знаков</div></div>';
   html+='<div class="wiki-content-source-wrap" '+(sourceMode?'':'hidden')+'><textarea id="wiki-content" rows="26" spellcheck="true" placeholder="# Название раздела&#10;&#10;Объясни понятие, затем приведи проверенный пример и перевод…">'+esc(draft.content)+'</textarea></div>';
-  html+='<article id="wiki-content-preview" class="wiki-content-preview wiki-prose-v2" '+(sourceMode?'hidden':'')+'>'+(draft.content.trim()?markdown(draft.content):'<div class="wiki-empty-inline">Предпросмотр появится здесь после ввода текста.</div>')+'</article></section>';
+  html+='<article id="wiki-content-preview" class="wiki-content-preview wiki-prose-v2" contenteditable="'+(sourceMode?'false':'true')+'" role="textbox" aria-label="Визуальный редактор текста статьи" aria-multiline="true" spellcheck="true" '+(sourceMode?'hidden':'')+'>'+(draft.content.trim()?markdown(draft.content):'<div class="wiki-empty-inline">Предпросмотр появится здесь после ввода текста.</div>')+'</article></section>';
   html+='<div class="wiki-editor-lower-grid"><label class="wiki-field"><span>Источники и литература</span><textarea id="wiki-sources" rows="4" placeholder="https://...">'+esc(draft.sources)+'</textarea><small>Один URL на строку. Источник должен подтверждать конкретный тезис.</small></label>';
   html+='<label class="wiki-field"><span>Комментарий к редакции</span><textarea id="wiki-change" rows="4" maxlength="600" placeholder="Что изменено и почему">'+esc(draft.changeSummary)+'</textarea><small>Этот комментарий будет показан в истории версий.</small></label></div>';
   html+='<div class="wiki-editor-actions wiki-editor-actions-v49"><button class="wiki-button" data-wiki-action="save">Сохранить черновик</button><button class="wiki-button primary" data-wiki-action="submit">Отправить на проверку</button></div>';
@@ -448,7 +473,7 @@ function applyAgentProposal(){
   $('wiki-change').value=draft.changeSummary;
   draft.proposal=null;draft.proposalBase=null;
   $('wiki-agent-preview-root').innerHTML='';
-  draft.editorMode='source';
+  draft.editorMode='preview';
   renderEditor();
   toast('Содержательные изменения применены к форме. Теперь отдельно сохрани черновик.');
 }
@@ -548,7 +573,7 @@ async function onClick(event){
   if(action==='replace')return applySuggestion(true);
   if(action==='apply-agent')return applyAgentProposal();
   if(action==='discard-agent')return discardAgentProposal();
-  if(action==='editor-mode'){syncDraft();draft.editorMode=node.dataset.mode==='preview'?'preview':'source';renderEditor();return;}
+  if(action==='editor-mode'){syncDraft();draft.editorMode=node.dataset.mode==='source'?'source':'preview';renderEditor();return;}
   if(action==='format'){formatWikiContent(node.dataset.format||'');return;}
   if(action==='remove-image'){if(draft){draft.imageDataUrl='';draft.imageName='';renderEditor();}return;}
   if(action==='ultra'&&draft){if(draft.imageDataUrl){toast('Для анализа изображения используется Pro.');return;}if(quota?.ultraAllowed!==true){toast('Ultra не разрешён этому аккаунту.');return;}draft.tier=draft.tier==='ultra'?'pro':'ultra';renderEditor();return;}
