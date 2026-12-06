@@ -596,7 +596,7 @@ Deno.serve(async(req)=>{
     const contentText=typeof rawContent==='string'?rawContent:
       Array.isArray(rawContent)?rawContent.map((part)=>typeof part==='string'?part:typeof part?.text==='string'?part.text:'').join('\n'):
       typeof rawContent?.text==='string'?rawContent.text:'';
-    const answer=clean(contentText.replace(/<think>[\s\S]*?<\/think>/gi,'').trim(),50000);
+    const answer=clean(contentText.replace(/<think>[\s\S]*?<\/think>/gi,'').trim(),500000);
     if(!answer){
       console.error('wiki_ai_empty_response',JSON.stringify({
         model:config.model,
