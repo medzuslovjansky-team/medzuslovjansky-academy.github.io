@@ -93,10 +93,10 @@ async function refreshApprovedDictionary(){
   REMOTE_WORDS=approved
    .filter(row=>row&&Number.isSafeInteger(Number(row.id))&&row.source_status!=='deprecated')
    .filter(row=>!staticKeys.has(exactDictionaryKey(row.latin)))
-   .map(row=>{
+   .map((row,index)=>{
     const override=overrideMap.get(exactDictionaryKey(row.latin));
     const illustration=illustrationMap.get(exactDictionaryKey(row.latin));
-    return {id:-Math.abs(Number(row.id)),dbId:Number(row.id),targetLatin:row.latin,
+    return {id:WORDS.length+index,dbId:Number(row.id),targetLatin:row.latin,
      lat:String(override?.latin||row.latin||''),cy:String(override?.cyrillic||row.cyrillic||''),
      ru:String(override?.russian||row.russian||''),pos:String(override?.part_of_speech||row.part_of_speech||''),
      example:String(override?.example_isv||row.example_isv||''),exampleRu:String(override?.example_ru||row.example_ru||''),
@@ -167,7 +167,7 @@ const LESSONS=[
 ];
 const START_DATE='2026-12-05';
 const defaultState=()=>({startDate:START_DATE,xp:0,completed:[],wordStats:{},mistakes:[],activeDay:1,studyDays:[],lastStudy:null,settings:{script:'both',pace:'balanced',goal:'all',voice:'ru-RU'},chat:[],chatOwnerId:null,translatorMode:'ru-isv',tutorMode:'all',v45:{completed:[],scores:{}},aiEnabled:false});
-function normalizeState(input){return normalizeProgressState(input,{wordCount:WORDS.length,startDate:START_DATE})}
+function normalizeState(input){return normalizeProgressState(input,{wordCount:getDictionaryWords().length,startDate:START_DATE})}
 let state=loadState();let currentView='home',activeDictFilter='all',dictLetter='',dictQuery='',activeLesson=1,lessonSession=null,speakIndex=0,lastRecognition='',tutorInput='';
 let dictionaryAdminState={userId:'',checked:false,isAdmin:false,proposals:[],audit:[],trainingExamples:[]};
 let slovoAiStatusCache=null;
@@ -399,7 +399,7 @@ function cyrSearch(s){return toCyr(s.toLowerCase())}
 function getDay(){const done=new Set(state.completed||[]);for(let n=1;n<=30;n++)if(!done.has(n))return n;return 30;}
 function localDateKey(d=new Date()){return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-')}
 function learnedCount(){return Object.values(state.wordStats).filter(x=>x.level>0).length}
-function dueWords(){const now=Date.now();return WORDS.filter(w=>state.wordStats[w.id]&&(state.wordStats[w.id].due||0)<=now)}
+function dueWords(){const now=Date.now();return getDictionaryWords().filter(w=>state.wordStats[w.id]&&(state.wordStats[w.id].due||0)<=now)}
 function streakCount(){let dates=[...new Set(state.studyDays||[])].sort().reverse();if(!dates.length)return 0;let count=0;let d=new Date();let today=localDateKey(d);let yesterday=new Date(d);yesterday.setDate(yesterday.getDate()-1);let y=localDateKey(yesterday);if(dates[0]!==today&&dates[0]!==y)return 0;let prev=new Date(dates[0]+'T12:00:00');for(let i=0;i<dates.length;i++){let x=new Date(dates[i]+'T12:00:00');let gap=Math.round((prev-x)/86400000);if(i===0){count=1;prev=x;continue}if(gap===1){count++;prev=x}else break}return count}
 function markStudy(){const d=localDateKey();if(!state.studyDays.includes(d))state.studyDays.push(d);state.lastStudy=d;save()}
 function addXp(n){state.xp+=n;markStudy();save();updateTop()}
@@ -408,7 +408,7 @@ function toast(msg){const t=document.getElementById('toast');t.textContent=msg;t
 function setView(v){currentView=v;lessonSession=null;render()}
 const viewNames={home:'ГЛАВНАЯ',learn:'ИЗУЧЕНИЕ',dictionary:'СЛОВАРЬ',translator:'ПЕРЕВОДЧИК',speak:'ПРОИЗНОШЕНИЕ',tutor:'НАСТАВНИК',progress:'ПРОГРЕСС',account:'АККАУНТ'};
 function render(){document.getElementById('crumb').textContent='АКАДЕМИЯ / '+(viewNames[currentView]||'ОБЗОР');updateTop();document.querySelectorAll('[data-view]').forEach(b=>b.classList.toggle('active',b.dataset.view===currentView));const page=document.getElementById('page');page.innerHTML=({home:homePage,learn:learnPage,dictionary:dictionaryPage,translator:translatorPage,speak:speakPage,tutor:tutorPage,progress:progressPage,account:accountPage}[currentView]||homePage)();window.scrollTo({top:0,behavior:'instant'});if(currentView==='tutor'){void refreshAdminDictionaryPanel();void refreshSlovoAiStatus();}}
-function footer(){return '<div class="footer-note">Medžuslovjansky Academy · Локально по умолчанию · Облако по твоему выбору · Версия V5.0.0</div>'}
+function footer(){return '<div class="footer-note">Medžuslovjansky Academy · Открытая образовательная платформа · Учись в собственном темпе · Версия V5.0.0</div>'}
 function homePage(){return `
 <section class="public-hero">
  <div class="public-hero-copy">
@@ -449,7 +449,7 @@ function answerWord(w,quality){const old=state.wordStats[w.id]||{level:0,seen:0,
 function checkLessonAnswer(value){const s=lessonSession,q=s.questions[s.index],w=q.word;let ans=fold(value),lat=fold(w.lat),cy=fold(w.cy),trans=fold(toLat(value));let ok=ans===lat||ans===cy||trans===lat;s.answered=true;s.lastCorrect=ok;if(ok){s.correct++;s.xp+=10;addXp(10)}else{s.xp+=2;answerWord(w,false);addXp(2)}if(ok)answerWord(w,true);save();render()}
 function nextQuestion(){if(lessonSession.index<lessonSession.questions.length-1){lessonSession.index++;lessonSession.answered=false;lessonSession.lastCorrect=false;render()}else{lessonSession.finished=true;if(!lessonSession.isReview&&!state.completed.includes(lessonSession.day))state.completed.push(lessonSession.day);save();render()}}
 function startLesson(){const questions=buildQuestions(activeLesson);questions.forEach(q=>{if(q.type!=='type')q.options=makeOptions(q.word)});lessonSession={day:activeLesson,questions,index:0,correct:0,xp:0,answered:false,lastCorrect:false,finished:false,isReview:false};render()}
-function startReview(){currentView='learn';let words=dueWords();if(!words.length)words=WORDS.filter(w=>state.wordStats[w.id]?.level>0).slice(0,8);if(!words.length)words=lessonWords(getDay());if(!words.length)words=WORDS.slice(0,8);const chosen=words.slice(0,5);const types=['choice','type','listen','choice','type'];const questions=chosen.map((word,i)=>({type:types[i],word,options:null}));questions.forEach(q=>{if(q.type!=='type')q.options=makeOptions(q.word)});lessonSession={day:getDay(),questions,index:0,correct:0,xp:0,answered:false,lastCorrect:false,finished:false,isReview:true};render()}
+function startReview(){currentView='learn';let words=dueWords();if(!words.length)words=getDictionaryWords().filter(w=>state.wordStats[w.id]?.level>0).slice(0,8);if(!words.length)words=lessonWords(getDay());if(!words.length)words=WORDS.slice(0,8);const chosen=words.slice(0,5);const types=['choice','type','listen','choice','type'];const questions=chosen.map((word,i)=>({type:types[i],word,options:null}));questions.forEach(q=>{if(q.type!=='type')q.options=makeOptions(q.word)});lessonSession={day:getDay(),questions,index:0,correct:0,xp:0,answered:false,lastCorrect:false,finished:false,isReview:true};render()}
 function dictionaryPage(){const filtered=filterWords();const letters=['A','B','C','Č','D','DŽ','E','Ě','F','G','H','I','J','K','L','LJ','M','N','NJ','O','P','R','S','Š','T','U','V','Y','Z','Ž'];return `<div class="eyebrow">ОТКРЫТЫЙ СЛОВАРЬ · ${getDictionaryWords().length.toLocaleString('ru-RU')} СЛОВ</div><h1 class="page-title">Словарь межславянского</h1><p class="page-sub">Поиск по латинице, кириллице, русскому и английскому значениям. У импортированных записей кириллическая форма автоматически транслитерирована и помечена как требующая отдельной проверки.</p><div class="dictionary-layout"><section><div class="searchbox">${icon('search')}<input id="dictSearch" placeholder="Например: prijatelj, друг, приј..." value="${esc(dictQuery)}" autocomplete="off"><span class="tiny muted">${filtered.length} слов</span></div><div class="dict-toolbar"><button class="filter-chip ${activeDictFilter==='all'?'active':''}" data-action="dict-filter" data-filter="all">Все части речи</button><button class="filter-chip ${activeDictFilter==='noun'?'active':''}" data-action="dict-filter" data-filter="noun">Существительные</button><button class="filter-chip ${activeDictFilter==='verb'?'active':''}" data-action="dict-filter" data-filter="verb">Глаголы</button><button class="filter-chip ${activeDictFilter==='other'?'active':''}" data-action="dict-filter" data-filter="other">Остальное</button><button class="filter-chip" data-action="clear-dict">Сбросить</button><button class="btn btn-light btn-sm" data-action="export-dictionary">Скачать CSV</button></div><div class="dict-results" id="dictResults">${renderDictResults(filtered)}</div></section><aside class="card dict-aside"><h3>Быстрый переход по буквам</h3><p class="tiny muted">Нажми букву, чтобы отфильтровать латинские заголовки.</p><div class="alphabet">${letters.map(l=>`<button class="alpha-key ${dictLetter===l?'active':''}" data-action="dict-letter" data-letter="${l}">${l}</button>`).join('')}</div><div class="tipbox"><b>Как устроен поиск</b><br>Сопоставляются латиница, кириллица и русский перевод. Можно вводить начало слова — например, <span class="mono">prij</span> или <span class="mono">дру</span>.</div><div class="tipbox"><b>О диакритике</b><br>В поиске можно опускать значки: <span class="mono">c/č</span>, <span class="mono">s/š</span>, <span class="mono">z/ž</span> различаются в правильном написании, но поиск старается помочь.</div><button class="btn btn-dark" style="width:100%;margin-top:13px" data-view="translator">Перейти к переводчику ${icon('arrow')}</button></aside></div>${footer()}`}
 function filterWords(){let q=fold(dictQuery);return getDictionaryWords().filter(w=>{const pos=String(w.pos||'').toLocaleLowerCase('ru'),noun=pos.startsWith('существительное'),verb=pos.startsWith('глагол');let cat=activeDictFilter==='all'||(activeDictFilter==='noun'&&noun)||(activeDictFilter==='verb'&&verb)||(activeDictFilter==='other'&&!noun&&!verb);let letter=!dictLetter||fold(w.lat).startsWith(fold(dictLetter))||(dictLetter==='D'&&w.lat.toLowerCase().startsWith('dž'));let forms=(EXTRA_FORMS[w.lat]||[]).join(' ');let hay=fold([w.lat,w.cy,w.ru,w.english,w.example,w.exampleRu,forms].join(' '));return cat&&letter&&(!q||hay.includes(q))})}
 async function generateDictionaryWordImage(wordLatin,wordCyrillic,wordRussian,button){
@@ -544,7 +544,7 @@ function updateTutorBubble(node,message){if(node)node.innerHTML=tutorBubbleMarku
 function scrollTutorChatToBottom(){const container=document.getElementById('chatMessages');if(container)container.scrollTop=container.scrollHeight}
 function buildSlovoStudentContext(){
  const due=dueWords().slice(0,8).map(w=>w.lat+' — '+w.ru);
- const mistakes=state.mistakes.slice(-8).reverse().map(item=>WORDS.find(w=>w.id===item.id)).filter(Boolean).map(w=>w.lat+' — '+w.ru);
+ const mistakes=state.mistakes.slice(-8).reverse().map(item=>getDictionaryWords().find(w=>w.id===item.id)).filter(Boolean).map(w=>w.lat+' — '+w.ru);
  const v45Done=Array.isArray(state.v45?.completed)?state.v45.completed.length:0;
  return ['Самостоятельный маршрут: тема '+getDay()+' из 30; завершено тем: '+state.completed.length+'.','Завершено дополнительных занятий: '+v45Done+'.','XP: '+state.xp+'. Письменность: '+state.settings.script+'.','Слова на повторение: '+(due.join(', ')||'пока нет')+'.','Недавние ошибки в словах: '+(mistakes.join(', ')||'пока не зафиксированы')+'.','Помогай на следующем посильном шаге, не перегружай новыми темами.'].join('\n').slice(0,2200);
 }
