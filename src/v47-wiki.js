@@ -5,18 +5,38 @@ const $ = (id) => document.getElementById(id);
 const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const signedIn = () => Boolean(cloud()?.getSession?.()?.user?.id);
 const toast = (message) => { const node=$('toast'); if(!node){console.info(message);return;} node.textContent=String(message??''); node.classList.add('show'); clearTimeout(toast.timer); toast.timer=setTimeout(()=>node.classList.remove('show'),2800); };
-let categories=[], pages=[], article=null, draft=null, quota=null, admin=false, busy=false, searchDelay=null, captchaId=null, captchaToken='';
+let categories=[], pages=[], article=null, draft=null, quota=null, admin=false, busy=false, searchDelay=null, captchaId=null, captchaToken='', categoryFilter='';
 
+function headingSlug(value){
+  const base=String(value||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLocaleLowerCase()
+    .replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'')||'section';
+  return base;
+}
+function extractWikiHeadings(value){
+  const counts=new Map();
+  return String(value||'').replace(/\r/g,'').split('\n').map((line)=>{
+    const m=/^(#{1,3})\s+(.+?)\s*$/.exec(line);if(!m)return null;
+    const level=m[1].length,title=m[2].trim(),base=headingSlug(title),count=(counts.get(base)||0)+1;
+    counts.set(base,count);
+    return {level,title,id:'wiki-'+base+(count>1?'-'+count:'')};
+  }).filter(Boolean);
+}
 function markdown(value){
-  const out=[];let list=false;
+  const out=[];let list=false,headingIndex=0;
+  const headings=extractWikiHeadings(value);
   const close=()=>{if(list){out.push('</ul>');list=false;}};
   for(const raw of String(value||'').replace(/\r/g,'').split('\n')){
     const line=raw.trimEnd();if(!line.trim()){close();continue;}
     const h=/^(#{1,3})\s+(.+)$/.exec(line);
-    if(h){close();const n=h[1].length+1;out.push('<h'+n+'>'+esc(h[2])+'</h'+n+'>');}
-    else if(/^\s*[-*]\s+/.test(line)){if(!list){out.push('<ul>');list=true;}out.push('<li>'+esc(line.replace(/^\s*[-*]\s+/,''))+'</li>');}
-    else if(/^>\s?/.test(line)){close();out.push('<blockquote>'+esc(line.replace(/^>\s?/,''))+'</blockquote>');}
-    else{close();out.push('<p>'+esc(line)+'</p>');}
+    if(h){
+      close();const n=h[1].length+1,info=headings[headingIndex++];
+      out.push('<h'+n+' id="'+esc(info?.id||'wiki-section')+'">'+esc(h[2])+'</h'+n+'>');
+    }else if(/^\s*[-*]\s+/.test(line)){
+      if(!list){out.push('<ul>');list=true;}
+      out.push('<li>'+esc(line.replace(/^\s*[-*]\s+/,''))+'</li>');
+    }else if(/^>\s?/.test(line)){
+      close();out.push('<blockquote>'+esc(line.replace(/^>\s?/,''))+'</blockquote>');
+    }else{close();out.push('<p>'+esc(line)+'</p>');}
   }
   close();return out.join('');
 }
@@ -50,19 +70,39 @@ async function loadHome(){
   }catch(e){$('page').innerHTML='<section class="wiki-empty"><h2>Не удалось открыть Wiki</h2><p>'+esc(e.message)+'</p><button class="wiki-button" data-wiki-action="reload">Повторить</button></section>';}
 }
 function renderHome(){
-  activate();let html='<div class="wiki-shell"><section class="wiki-hero"><div class="wiki-hero-copy"><div class="wiki-eyebrow">MEDŽUSLOVJANSKY ACADEMY · KNOWLEDGE</div><h1>Slovo Wiki</h1><p>Общая энциклопедия межславянского языка, его грамматики, истории и культуры. Создавай знания вместе с Академией.</p><div class="wiki-hero-actions"><button class="wiki-button primary" data-wiki-action="new">＋ Создать статью</button><button class="wiki-button ghost" data-wiki-action="mine">Мои материалы</button>'+(admin?'<button class="wiki-button ghost" data-wiki-action="queue">Проверка</button><button class="wiki-button ghost" data-wiki-action="ai-settings">Настройки ИИ</button>':'')+'</div></div><div class="wiki-hero-art"><div class="wiki-orbit orbit-one"></div><div class="wiki-orbit orbit-two"></div><div class="wiki-book-mark">S</div><span class="wiki-art-caption">Знания · Язык · Слово</span></div></section>';
-  html+='<section class="wiki-search-panel"><div class="wiki-search-box"><span>⌕</span><input id="wiki-search" placeholder="Найти статью, термин или понятие…" autocomplete="off"></div><select id="wiki-category-filter"><option value="">Все разделы</option>'+categories.map((c)=>'<option value="'+esc(c.id)+'">'+esc(c.title)+'</option>').join('')+'</select></section>';
-  html+='<section class="wiki-section"><div class="wiki-section-heading"><div><div class="wiki-eyebrow">НАВИГАЦИЯ</div><h2>Разделы энциклопедии</h2></div><span>'+categories.length+' направлений</span></div><div class="wiki-category-grid">'+categories.map((c)=>'<button class="wiki-category-chip" data-wiki-category="'+esc(c.id)+'"><span>'+esc(c.title)+'</span><small>'+esc(c.description)+'</small></button>').join('')+'</div></section>';
-  html+='<section class="wiki-section"><div class="wiki-section-heading"><div><div class="wiki-eyebrow">ОТКРЫТЫЕ ЗНАНИЯ</div><h2>Последние статьи</h2></div><span>'+pages.length+' материалов</span></div><div class="wiki-article-grid" id="wiki-article-grid">'+articleCards(pages)+'</div></section>';
-  html+='<section class="wiki-note"><span class="wiki-note-icon">✓</span><div><strong>Проверенные публикации</strong><p>Каждая статья и каждое существенное изменение проходят проверку редактора. Черновики и AI-предложения не публикуются автоматически.</p></div></section></div>';
+  activate();
+  const total=pages.length;
+  const categoryButtons=categories.map((c)=>{
+    const count=pages.filter((p)=>String(p.category_id||p.category?.id||'')===String(c.id)).length;
+    return '<button class="wiki-rail-category '+(categoryFilter===c.id?'active':'')+'" data-wiki-category="'+esc(c.id)+'">'+
+      '<span class="wiki-rail-category-mark">◈</span><span class="wiki-rail-category-copy"><b>'+esc(c.title)+'</b><small>'+count+' материалов в текущей выборке</small></span><span class="wiki-rail-arrow">›</span></button>';
+  }).join('');
+  let html='<div class="wiki-shell wiki-home-v2">';
+  html+='<header class="wiki-home-heading"><div><div class="wiki-eyebrow">OPEN KNOWLEDGE · MEDŽUSLOVJANSKY</div><h1>Slovo Wiki</h1><p>Живая энциклопедия межславянского языка: грамматика, произношение, словарь, история и культура. Статьи связаны между собой и проходят редакционную проверку.</p></div>';
+  html+='<div class="wiki-home-actions"><button class="wiki-button primary" data-wiki-action="new">＋ Создать статью</button><button class="wiki-button" data-wiki-action="mine">Мои материалы</button>'+(admin?'<button class="wiki-button" data-wiki-action="queue">Очередь проверки</button><button class="wiki-button" data-wiki-action="ai-settings">Настройки AI</button>':'')+'</div></header>';
+  html+='<section class="wiki-search-panel wiki-search-v2"><div class="wiki-search-box"><span>⌕</span><input id="wiki-search" placeholder="Поиск по названию, термину и содержимому статей…" autocomplete="off"></div><select id="wiki-category-filter"><option value="">Все категории</option>'+categories.map((c)=>'<option value="'+esc(c.id)+'" '+(categoryFilter===c.id?'selected':'')+'>'+esc(c.title)+'</option>').join('')+'</select><span class="wiki-search-hint">Поиск по Wiki</span></section>';
+  html+='<div class="wiki-home-layout"><aside class="wiki-home-rail"><div class="wiki-rail-heading"><b>Разделы знаний</b><span>'+categories.length+'</span></div><button class="wiki-rail-category '+(!categoryFilter?'active':'')+'" data-wiki-category=""><span class="wiki-rail-category-mark">⌂</span><span class="wiki-rail-category-copy"><b>Все статьи</b><small>'+total+' материалов</small></span><span class="wiki-rail-arrow">›</span></button>'+categoryButtons+
+    '<div class="wiki-rail-note"><b>Редакционный стандарт</b><p>Существенные изменения сохраняются как новые редакции. Источники и спорные места остаются видимыми проверяющим.</p></div></aside>';
+  html+='<section class="wiki-home-results"><div class="wiki-section-heading wiki-results-heading"><div><div class="wiki-eyebrow">БИБЛИОТЕКА</div><h2>'+(categoryFilter?esc(categories.find((c)=>c.id===categoryFilter)?.title||'Выбранный раздел'):'Последние статьи')+'</h2><p>Материалы, доступные в текущем разделе</p></div><span class="wiki-results-count">'+total+' '+(total===1?'статья':'статей')+'</span></div>';
+  html+='<div class="wiki-article-grid wiki-article-grid-v2" id="wiki-article-grid">'+articleCards(pages)+'</div></section></div>';
+  html+='<footer class="wiki-home-footer"><span>Slovo Wiki · Академическая энциклопедия</span><span>Черновики не публикуются автоматически</span></footer></div>';
   $('page').innerHTML=html;
 }
 function articleCards(items){
-  if(!items.length)return '<div class="wiki-empty-inline">Пока нет опубликованных статей. Начни с первой статьи энциклопедии.</div>';
-  return items.map((p)=>'<button class="wiki-article-card" data-wiki-action="open" data-slug="'+esc(p.slug)+'"><span class="wiki-card-meta">'+esc(p.category?.title||'Slovo Wiki')+' · '+esc(new Date(p.updated_at).toLocaleDateString('ru-RU'))+'</span><strong>'+esc(p.title)+'</strong><span>'+esc(p.summary||p.excerpt||'Открыть энциклопедическую статью')+'</span><span class="wiki-card-link">Читать статью →</span></button>').join('');
+  if(!items.length)return '<div class="wiki-empty-inline wiki-empty-v2"><span>⌕</span><b>Ничего не найдено</b><small>Измени запрос или выбери другую категорию.</small></div>';
+  return items.map((p)=>{
+    const category=p.category?.title||categories.find((c)=>String(c.id)===String(p.category_id))?.title||'Slovo Wiki';
+    const date=p.updated_at?new Date(p.updated_at).toLocaleDateString('ru-RU'):'';
+    const excerpt=p.summary||p.excerpt||'Открыть энциклопедическую статью';
+    return '<button class="wiki-article-card wiki-article-card-v2" data-wiki-action="open" data-slug="'+esc(p.slug)+'">'+
+      '<span class="wiki-card-meta"><span>'+esc(category)+'</span><span>'+esc(date)+'</span></span>'+
+      '<strong>'+esc(p.title)+'</strong><span class="wiki-card-excerpt">'+esc(excerpt)+'</span>'+
+      '<span class="wiki-card-link">Открыть статью <b>↗</b></span></button>';
+  }).join('');
 }
 async function search(query,categoryId){
-  try{const r=await cloud().wikiApi({action:'list',query,categoryId});pages=r.pages||[];if($('wiki-article-grid'))$('wiki-article-grid').innerHTML=articleCards(pages);}
+  categoryFilter=categoryId||'';
+  try{const r=await cloud().wikiApi({action:'list',query,categoryId:categoryFilter});pages=r.pages||[];if($('wiki-article-grid'))$('wiki-article-grid').innerHTML=articleCards(pages);
   catch(e){toast(e.message);}
 }
 async function openArticle(slug){
@@ -72,8 +112,28 @@ async function openArticle(slug){
 }
 function renderArticle(){
   activate();const p=article?.page,r=article?.revision;if(!p||!r)return loadHome();
-  const sources=(article.sources||[]).map((s)=>{const a=s.wiki_sources||{};return '<li><a href="'+esc(a.url||'#')+'" target="_blank" rel="noopener noreferrer">'+esc(a.title||a.url||'Источник')+'</a>'+(a.publisher?'<small>'+esc(a.publisher)+'</small>':'')+'</li>';}).join('');
-  let html='<div class="wiki-shell wiki-reader"><button class="wiki-back" data-wiki-action="home">← К энциклопедии</button><div class="wiki-reader-layout"><article class="wiki-article"><div class="wiki-eyebrow">'+esc(categories.find((c)=>c.id===p.category_id)?.title||'SLOVO WIKI')+' · РЕДАКЦИЯ '+esc(r.revision_no)+'</div><h1>'+esc(r.title)+'</h1><p class="wiki-lead">'+esc(r.summary||'')+'</p><div class="wiki-article-meta"><span>'+esc(r.status==='approved'?statusName(p.status):statusName(r.status)+' · предпросмотр')+'</span><span>Обновлено '+esc(new Date(p.updated_at).toLocaleDateString('ru-RU'))+'</span>'+(r.ai_assisted?'<span>AI-assisted draft</span>':'')+'</div><div class="wiki-prose">'+markdown(r.content)+'</div><section class="wiki-sources"><h3>Источники</h3>'+(sources?'<ol>'+sources+'</ol>':'<p>Источники пока не добавлены. Проверяющий может запросить подтверждения.</p>')+'</section><div class="wiki-article-footer"><button class="wiki-button primary" data-wiki-action="edit" data-page-id="'+esc(p.id)+'">Предложить правку</button><button class="wiki-button" data-wiki-action="history" data-page-id="'+esc(p.id)+'">История версий</button></div></article><aside class="wiki-toc"><strong>О статье</strong><p>Каждая редакция сохраняется отдельно. Предлагаемые изменения проходят проверку перед публикацией.</p><div class="wiki-toc-status"><span>Текущий статус</span><b>'+esc(r.status==='approved'?statusName(p.status):statusName(r.status)+' · предпросмотр')+'</b></div></aside></div></div>';
+  const category=categories.find((c)=>String(c.id)===String(p.category_id))?.title||'Slovo Wiki';
+  const sources=(article.sources||[]).map((s)=>{
+    const a=s.wiki_sources||{};
+    return '<li><a href="'+esc(a.url||'#')+'" target="_blank" rel="noopener noreferrer">'+esc(a.title||a.url||'Источник')+'</a>'+(a.publisher?'<small>'+esc(a.publisher)+'</small>':'')+'</li>';
+  }).join('');
+  const headings=extractWikiHeadings(r.content||'');
+  const text=String(r.content||'').replace(/[#>*_\-\[\]()!]/g,' ').trim();
+  const wordCount=text?text.split(/\s+/).length:0;
+  const readMinutes=Math.max(1,Math.ceil(wordCount/220));
+  const toc=headings.length?headings.map((h)=>'<a class="wiki-toc-link level-'+h.level+'" href="#'+esc(h.id)+'">'+esc(h.title)+'</a>').join(''):'<span class="wiki-toc-empty">В статье пока нет заголовков</span>';
+  const updated=p.updated_at?new Date(p.updated_at).toLocaleDateString('ru-RU'):'';
+  const state=r.status==='approved'?statusName(p.status):statusName(r.status)+' · предпросмотр';
+  let html='<div class="wiki-shell wiki-reader-v2">';
+  html+='<nav class="wiki-breadcrumbs"><button data-wiki-action="home">Slovo Wiki</button><span>›</span><span>'+esc(category)+'</span><span>›</span><b>'+esc(r.title)+'</b></nav>';
+  html+='<div class="wiki-reader-layout-v2"><aside class="wiki-reader-toc"><div class="wiki-reader-toc-sticky"><div class="wiki-toc-kicker">НАВИГАЦИЯ ПО СТАТЬЕ</div><b class="wiki-toc-title">Содержание</b><nav>'+toc+'</nav><div class="wiki-toc-rule"></div><div class="wiki-toc-facts"><span><b>'+wordCount.toLocaleString('ru-RU')+'</b><small>слов</small></span><span><b>'+readMinutes+' мин</b><small>чтение</small></span><span><b>'+(article.sources||[]).length+'</b><small>источников</small></span></div></div></aside>';
+  html+='<main class="wiki-reader-main"><article class="wiki-article wiki-article-v2"><header class="wiki-article-header"><div class="wiki-article-kicker"><span class="wiki-category-label">'+esc(category)+'</span><span>·</span><span>РЕДАКЦИЯ '+esc(r.revision_no)+'</span></div>';
+  html+='<h1>'+esc(r.title)+'</h1><p class="wiki-lead">'+esc(r.summary||'')+'</p><div class="wiki-article-meta"><span class="wiki-meta-status">'+esc(state)+'</span><span>Обновлено '+esc(updated)+'</span>'+(r.ai_assisted?'<span>Подготовлено с AI</span>':'')+'<span>'+readMinutes+' мин чтения</span></div></header>';
+  html+='<div class="wiki-prose wiki-prose-v2">'+markdown(r.content)+'</div>';
+  html+='<section class="wiki-sources wiki-sources-v2"><div class="wiki-sources-heading"><div><div class="wiki-eyebrow">ПРОВЕРЯЕМОСТЬ</div><h3>Источники и литература</h3></div><span>'+((article.sources||[]).length)+' ссылок</span></div>'+(sources?'<ol>'+sources+'</ol>':'<p>Источники пока не добавлены. Проверяющий может запросить подтверждения для отдельных утверждений.</p>')+'</section>';
+  html+='<div class="wiki-article-footer wiki-article-footer-v2"><div><b>Нашёл неточность или хочешь дополнить материал?</b><small>Предложенная правка создаст новую редакцию и не изменит опубликованный текст до проверки.</small></div><div class="wiki-footer-actions"><button class="wiki-button" data-wiki-action="history" data-page-id="'+esc(p.id)+'">История версий</button><button class="wiki-button primary" data-wiki-action="edit" data-page-id="'+esc(p.id)+'">Предложить правку</button></div></div></article></main>';
+  html+='<aside class="wiki-reader-tools"><div class="wiki-reader-tools-card"><div class="wiki-eyebrow">О СТАТЬЕ</div><b>'+esc(r.title)+'</b><p>Каждая редакция хранится отдельно. Изменения проходят редакционную проверку.</p><div class="wiki-tool-fact"><span>Статус</span><b>'+esc(state)+'</b></div><div class="wiki-tool-fact"><span>Редакция</span><b>№ '+esc(r.revision_no)+'</b></div><div class="wiki-tool-fact"><span>Последнее изменение</span><b>'+esc(updated)+'</b></div><button class="wiki-button primary" data-wiki-action="edit" data-page-id="'+esc(p.id)+'">Редактировать статью</button><button class="wiki-button" data-wiki-action="history" data-page-id="'+esc(p.id)+'">Смотреть историю</button></div></aside>';
+  html+='</div></div>';
   $('page').innerHTML=html;
 }
 function emptyDraft(){return {pageId:'',revisionId:'',title:'',summary:'',categoryId:categories[0]?.id||'',content:'',sources:'',changeSummary:'Первоначальная статья',aiAssisted:false,aiModel:'',tier:'flash',task:'compose',instruction:'',result:'',imageDataUrl:'',imageName:'',proposal:null,proposalBase:null};}
