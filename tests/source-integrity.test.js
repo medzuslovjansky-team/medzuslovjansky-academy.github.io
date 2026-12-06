@@ -166,7 +166,7 @@ test('V5.1 tutor output is rendered by a safe Markdown formatter', () => {
 });
 test('V5.1 dictionary editor is server-admin-only and stages proposals before approval', () => {
   const edge = fs.readFileSync(path.join(root, 'supabase/functions/medzu-dictionary-admin/index.ts'), 'utf8');
-  const sql = fs.readFileSync(path.join(root, 'supabase/migrations/20261206100000_v51_dictionary_admin.sql'), 'utf8');
+  const sql = fs.readFileSync(path.join(root, 'supabase/migrations/20261206080603_v51_dictionary_admin.sql'), 'utf8');
   const client = fs.readFileSync(path.join(root, 'src/lib/supabase.ts'), 'utf8');
   assert.doesNotThrow(() => new vm.Script(edge, { filename: 'medzu-dictionary-admin/index.ts' }));
   assert.match(edge, /isAdmin/);
