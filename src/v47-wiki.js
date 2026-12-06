@@ -485,20 +485,29 @@ async function showMine(){
 }
 
 const ROLE_LABELS={guest:'Гость',student:'Ученик',contributor:'Проверенный участник',admin:'Администратор'};
-const TIER_LABELS={flash:'Flash',pro:'Pro',ultra:'Ultra'};
+const TIER_LABELS={flash:'V1.5 Flash',pro:'V1.5 Pro',ultra:'V1 Ultra'};
 async function showAiSettings(){
   activate();$('page').innerHTML='<div class="wiki-loading"><span class="wiki-spinner"></span><p>Загружаем настройки Slovo AI…</p></div>';
   try{
     const data=await cloud().wikiApi({action:'admin-ai-settings'});
     const limits=data.limits||[],prompts=data.prompts||[],usage=data.usage||[];
-    let html='<div class="wiki-shell"><button class="wiki-back" data-wiki-action="home">← Slovo Wiki</button><div class="wiki-eyebrow">ADMINISTRATION</div><h1>Настройки Slovo Wiki AI</h1><p class="wiki-lead">Wiki AI имеет собственную систему квот. Лимиты учебного помощника здесь не затрагиваются.</p><h2 class="wiki-admin-heading">Квоты по ролям и моделям</h2><div class="wiki-limit-grid">';
-    html+=limits.map((x)=>'<section class="wiki-limit-card"><div class="wiki-limit-title"><b>'+esc(ROLE_LABELS[x.role]||x.role)+'</b><span>'+esc(TIER_LABELS[x.tier]||x.tier)+'</span></div>'+
-      '<label>В день<input type="number" min="0" max="10000" id="lim-day-'+esc(x.role)+'-'+esc(x.tier)+'" value="'+esc(x.daily_limit)+'"></label>'+
-      '<label>В месяц<input type="number" min="0" max="100000" id="lim-month-'+esc(x.role)+'-'+esc(x.tier)+'" value="'+esc(x.monthly_limit)+'"></label>'+
-      '<label>Вход (символов)<input type="number" min="500" max="50000" id="lim-input-'+esc(x.role)+'-'+esc(x.tier)+'" value="'+esc(x.max_input_chars)+'"></label>'+
-      '<label>Ответ (токенов)<input type="number" min="100" max="8000" id="lim-output-'+esc(x.role)+'-'+esc(x.tier)+'" value="'+esc(x.max_output_tokens)+'"></label>'+
-      '<label class="wiki-limit-enabled"><input type="checkbox" id="lim-enabled-'+esc(x.role)+'-'+esc(x.tier)+'" '+(x.enabled?'checked':'')+'> Режим активен</label>'+
-      '<button class="wiki-button primary" data-wiki-action="save-limit" data-role="'+esc(x.role)+'" data-tier="'+esc(x.tier)+'">Сохранить</button></section>').join('');
+    let html='<div class="wiki-shell"><button class="wiki-back" data-wiki-action="home">← Slovo Wiki</button><div class="wiki-eyebrow">ADMINISTRATION</div><h1>Настройки Slovo Wiki AI</h1><p class="wiki-lead">Счётчики Wiki AI независимы от учебного наставника. Для администратора дневные и месячные квоты отключены: запросы не ограничиваются счётчиком Академии. На один ответ действует максимальный размер, разрешённый выбранной моделью NVIDIA.</p><h2 class="wiki-admin-heading">Квоты по ролям и моделям</h2><div class="wiki-limit-grid">';
+    html+=limits.map((x)=>{
+      const key=x.role+'-'+x.tier;
+      const modelCap=x.tier==='pro'?131072:32768;
+      const requestFields=x.role==='admin'
+        ? '<div class="wiki-admin-unlimited">Количество запросов: <b>не ограничено</b></div><input type="hidden" id="lim-day-'+esc(x.role)+'-'+esc(x.tier)+'" value="'+esc(x.daily_limit)+'"><input type="hidden" id="lim-month-'+esc(x.role)+'-'+esc(x.tier)+'" value="'+esc(x.monthly_limit)+'">'
+        : '<label>В день<input type="number" min="0" max="10000" id="lim-day-'+esc(x.role)+'-'+esc(x.tier)+'" value="'+esc(x.daily_limit)+'"></label><label>В месяц<input type="number" min="0" max="100000" id="lim-month-'+esc(x.role)+'-'+esc(x.tier)+'" value="'+esc(x.monthly_limit)+'"></label>';
+      const enabledField=x.role==='admin'
+        ? '<label class="wiki-limit-enabled"><input type="checkbox" id="lim-enabled-'+esc(x.role)+'-'+esc(x.tier)+'" checked disabled> Всегда активно для администратора</label>'
+        : '<label class="wiki-limit-enabled"><input type="checkbox" id="lim-enabled-'+esc(x.role)+'-'+esc(x.tier)+'" '+(x.enabled?'checked':'')+'> Режим активен</label>';
+      return '<section class="wiki-limit-card"><div class="wiki-limit-title"><b>'+esc(ROLE_LABELS[x.role]||x.role)+'</b><span>'+esc(TIER_LABELS[x.tier]||x.tier)+'</span></div>'+
+        requestFields+
+        '<label>Вход (символов)<input type="number" min="500" max="50000" id="lim-input-'+esc(x.role)+'-'+esc(x.tier)+'" value="'+esc(x.max_input_chars)+'"></label>'+
+        '<label>Ответ (токенов; максимум модели '+modelCap.toLocaleString('ru-RU')+')<input type="number" min="100" max="'+modelCap+'" id="lim-output-'+esc(x.role)+'-'+esc(x.tier)+'" value="'+esc(x.max_output_tokens)+'"></label>'+
+        enabledField+
+        '<button class="wiki-button primary" data-wiki-action="save-limit" data-role="'+esc(x.role)+'" data-tier="'+esc(x.tier)+'">Сохранить</button></section>';
+    }).join('');
     html+='</div><h2 class="wiki-admin-heading">Системные промпты моделей</h2><div class="wiki-prompt-grid">';
     html+=prompts.map((x)=>'<section class="wiki-prompt-card"><div class="wiki-limit-title"><b>'+esc(TIER_LABELS[x.tier]||x.tier)+'</b><span>Версия '+esc(x.prompt_version)+'</span></div><textarea id="prompt-'+esc(x.tier)+'" rows="9">'+esc(x.system_prompt)+'</textarea><label class="wiki-limit-enabled"><input type="checkbox" id="prompt-enabled-'+esc(x.tier)+'" '+(x.enabled?'checked':'')+'> Промпт активен</label><button class="wiki-button primary" data-wiki-action="save-prompt" data-tier="'+esc(x.tier)+'">Сохранить промпт</button></section>').join('');
     html+='</div><h2 class="wiki-admin-heading">Индивидуальное исключение</h2><section class="wiki-override-card"><p>Укажи UUID пользователя, выбери модель и назначь отдельные дневной и месячный лимиты.</p><div class="wiki-override-fields"><input id="override-user" placeholder="UUID аккаунта"><select id="override-tier"><option value="flash">Flash</option><option value="pro">Pro</option><option value="ultra">Ultra</option></select><input id="override-day" type="number" min="0" max="10000" placeholder="В день"><input id="override-month" type="number" min="0" max="100000" placeholder="В месяц"></div><button class="wiki-button" data-wiki-action="save-override">Сохранить исключение</button></section>';
