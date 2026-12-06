@@ -11,6 +11,7 @@ import {
 test('Slovo V1 maps Flash and Pro to the expected NVIDIA models', () => {
   assert.equal(SLOVO_AI_MODELS.flash, 'nvidia/nemotron-3.5-bolt-e4b');
   assert.equal(SLOVO_AI_MODELS.pro, 'nvidia/nemotron-3.5-super-vl-120b-a12b');
+  assert.equal(SLOVO_AI_MODELS.ultra, 'nvidia/nemotron-3-ultra-550b-a55b');
   assert.equal(SLOVO_AI_DAILY_LIMIT, 10);
 });
 
@@ -65,3 +66,5 @@ test('AI status distinguishes account, missing key and selected model', () => {
   assert.equal(getSlovoAiStatus({ signedIn: true, tier: 'pro', proConfigured: true, enabled: true }).state, 'enabled');
   assert.equal(getSlovoAiStatus({ signedIn: true, tier: 'flash', flashConfigured: true, enabled: false }).state, 'offline');
 });
+
+test('Ultra payload requires a server trust flag',()=>{const p=buildSlovoAiPayload({tier:'ultra',message:'Сравни спорные формы.'});assert.equal(p.tier,'ultra');assert.equal(getSlovoAiStatus({signedIn:true,tier:'ultra',ultraConfigured:true,enabled:true}).state,'enabled');assert.equal(getSlovoAiStatus({signedIn:true,tier:'ultra',ultraConfigured:false,enabled:true}).state,'waiting-for-key')});

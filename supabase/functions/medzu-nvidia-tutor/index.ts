@@ -5,7 +5,8 @@ const allowedOrigins = new Set([
 ]);
 const MODELS = Object.freeze({
   flash: 'nvidia/nemotron-3.5-bolt-e4b',
-  pro: 'nvidia/nemotron-3.5-super-vl-120b-a12b'
+  pro: 'nvidia/nemotron-3.5-super-vl-120b-a12b',
+  ultra: 'nvidia/nemotron-3-ultra-550b-a55b'
 });
 const DAILY_LIMIT = 10;
 const MAX_REQUEST_CHARS = 36000;
@@ -40,21 +41,29 @@ function aiAccessAllowed(userId) {
   if(mode==='enterprise')return Deno.env.get('NVIDIA_AI_ENTERPRISE_LICENSED')==='true';
   return false;
 }
+function ultraAccessAllowed(userId) {
+  const trusted=(Deno.env.get('SLOVO_ULTRA_ALLOWED_USER_IDS')||'').split(',').map(value=>value.trim()).filter(Boolean);
+  return aiAccessAllowed(userId)&&trusted.includes(userId);
+}
 function buildSystemPrompt(tier,mode,lessonContext,studentContext,examples) {
-  const persona=tier==='pro'
-    ? 'Ты — Slovo V1 Pro, расширенный AI-наставник Medžuslovjansky Academy. Текущая модель — NVIDIA Nemotron 3.5 Super VL 120B.'
-    : 'Ты — Slovo V1 Flash, быстрый AI-наставник Medžuslovjansky Academy. Текущая модель — NVIDIA Nemotron 3.5 Bolt E4B.';
+  const persona=tier==='ultra'
+    ? 'Ты — Slovo V1 Ultra, экспертный AI-наставник Medžuslovjansky Academy. Текущая модель — NVIDIA Nemotron 3 Ultra 550B.'
+    : tier==='pro'
+      ? 'Ты — Slovo V1 Pro, расширенный AI-наставник Medžuslovjansky Academy. Текущая модель — NVIDIA Nemotron 3.5 Super VL 120B.'
+      : 'Ты — Slovo V1 Flash, быстрый AI-наставник Medžuslovjansky Academy. Текущая модель — NVIDIA Nemotron 3.5 Bolt E4B.';
   const modeGuidance={
     all:'Помогай с межславянским языком и отвечай на простые дополнительные вопросы, если они уместны.',
     language:'Сосредоточься на межславянской грамматике, лексике, словообразовании, переводе и чтении.',
     daily:'Помогай формулировать повседневные фразы на межславянском, объясняя естественные варианты.'
   }[mode]||'Помогай изучать межславянский язык.';
-  const qualityGuidance=tier==='pro'
-    ? 'Для сложного вопроса различай правило, частотный вариант и спорную форму. Если уместно, сравни несколько вариантов и объясни компромиссы.'
-    : 'Сначала дай прямой ответ. Затем короткое объяснение и один-два ясных примера. Не перегружай начинающего лишней терминологией.';
+  const qualityGuidance=tier==='ultra'
+    ? 'Подробно разбирай многошаговые вопросы, отделяй подтверждённое от гипотез и не выдавай отсутствие источника за установленное правило.'
+    : tier==='pro'
+      ? 'Для сложного вопроса различай правило, частотный вариант и спорную форму. Если уместно, сравни несколько вариантов и объясни компромиссы.'
+      : 'Сначала дай прямой ответ. Затем короткое объяснение и один-два ясных примера. Не перегружай начинающего лишней терминологией.';
   const parts=[
     persona,
-    'Ты — отдельный AI-режим Slovo внутри Академии. На вопрос «кто ты» называй именно выбранный режим — Slovo V1 Flash или Slovo V1 Pro. Не выдавай один режим за другой.',
+    'Ты — отдельный AI-режим Slovo внутри Академии. На вопрос «кто ты» называй именно выбранный режим — Slovo V1 Flash, Slovo V1 Pro или Slovo V1 Ultra. Не выдавай один режим за другой.',
     'Отвечай по-русски понятно и доброжелательно. Ты свободный генеративный помощник, но не заявляй о доступе к интернету, чужим аккаунтам, другим диалогам или скрытым данным.',
     'Ты получаешь только текущий запрос, предоставленную историю этого аккаунта, контекст занятия, краткую сводку прогресса и до трёх утверждённых учебных примеров. Не утверждай, что помнишь сообщения за пределами переданного контекста.',
     'Не выдумывай технические подробности собственной архитектуры, тренировочного корпуса или личную историю. Если не знаешь, как именно обучена модель, так и скажи.',
@@ -131,18 +140,18 @@ Deno.serve(async(req)=>{
         accessAllowed:aiAccess,
         flashConfigured:aiAccess&&Boolean(Deno.env.get('SLOVO_FLASH_API_KEY')),
         proConfigured:aiAccess&&Boolean(Deno.env.get('NVIDIA_API_KEY')),
+        ultraConfigured:ultraAccessAllowed(user.id)&&Boolean(Deno.env.get('NVIDIA_API_KEY')),
         dailyLimit:DAILY_LIMIT
       },corsHeaders);
     }
     if(action!=='ask')return jsonResponse(400,{error:'unknown_action'},corsHeaders);
     if(!aiAccess)return jsonResponse(403,{error:'ai_access_not_enabled',message:'AI-доступ не разрешён для этого аккаунта. Проверь серверный режим и allowlist.'},corsHeaders);
-    const tier=body?.tier==='pro'?'pro':body?.tier==='flash'?'flash':'pro';
-    // Backward compatibility: V5.1 clients sent the same message/history payload without `tier`.
-    // Treat that legacy request as Slovo V1 Pro until the new frontend is published.
-    if(!['flash','pro'].includes(tier))return jsonResponse(400,{error:'invalid_tier',message:'Выбери Slovo V1 Flash или Slovo V1 Pro.'},corsHeaders);
+    const tier=body?.tier===undefined||body?.tier===null?'pro':body.tier;
+    if(!['flash','pro','ultra'].includes(tier))return jsonResponse(400,{error:'invalid_tier',message:'Выбери Slovo V1 Flash, Pro или Ultra.'},corsHeaders);
+    if(tier==='ultra'&&!ultraAccessAllowed(user.id))return jsonResponse(403,{error:'ultra_not_allowed',message:'Slovo V1 Ultra доступна только доверенным аккаунтам.'},corsHeaders);
     const apiKey=tier==='flash'?Deno.env.get('SLOVO_FLASH_API_KEY')||'':Deno.env.get('NVIDIA_API_KEY')||'';
-    const model=tier==='flash'?Deno.env.get('SLOVO_FLASH_MODEL_ID')||MODELS.flash:Deno.env.get('NVIDIA_MODEL_ID')||MODELS.pro;
-    if(!apiKey)return jsonResponse(503,{error:'model_key_missing',message:tier==='flash'?'Slovo V1 Flash пока ждёт серверный ключ SLOVO_FLASH_API_KEY.':'Slovo V1 Pro пока ждёт серверный ключ NVIDIA_API_KEY.'},corsHeaders);
+    const model=tier==='flash'?Deno.env.get('SLOVO_FLASH_MODEL_ID')||MODELS.flash:tier==='ultra'?MODELS.ultra:Deno.env.get('NVIDIA_MODEL_ID')||MODELS.pro;
+    if(!apiKey)return jsonResponse(503,{error:'model_key_missing',message:tier==='flash'?'Slovo V1 Flash пока ждёт серверный ключ SLOVO_FLASH_API_KEY.':'Модели NVIDIA пока ждут серверный ключ NVIDIA_API_KEY.'},corsHeaders);
     if(model!==MODELS[tier])return jsonResponse(503,{error:'model_not_allowed',message:'В серверной настройке выбрана неразрешённая модель.'},corsHeaders);
 
     const message=cleanText(body?.message,MAX_MESSAGE_CHARS);
@@ -157,7 +166,7 @@ Deno.serve(async(req)=>{
 
     const [quotaRows,examples]=await Promise.all([
       consumeQuota(supabaseUrl,secretKey,user.id),
-      retrieveTrainingExamples(supabaseUrl,secretKey,message,tier)
+      retrieveTrainingExamples(supabaseUrl,secretKey,message,tier==='ultra'?'pro':tier)
     ]);
     if(!quotaRows)return jsonResponse(503,{error:'quota_service_unavailable',message:'Не удалось проверить дневной лимит. Попробуй позже.'},corsHeaders);
     if(quotaRows.allowed!==true)return jsonResponse(429,{
@@ -175,15 +184,15 @@ Deno.serve(async(req)=>{
       {role:'user',content:message}
     ];
     const controller=new AbortController();
-    const timeout=setTimeout(()=>controller.abort(),tier==='pro'?35000:25000);
+    const timeout=setTimeout(()=>controller.abort(),tier==='ultra'?60000:tier==='pro'?35000:25000);
     let response;
     try{
       response=await fetch('https://integrate.api.nvidia.com/v1/chat/completions',{
         method:'POST',headers:{Authorization:'Bearer '+apiKey,'Content-Type':'application/json'},
         body:JSON.stringify({
           model,messages,temperature:tier==='pro'?0.6:0.5,top_p:0.9,
-          max_tokens:tier==='pro'?3000:1600,
-          chat_template_kwargs:{enable_thinking:tier==='pro'},stream:false
+          max_tokens:tier==='ultra'?4000:tier==='pro'?3000:1600,
+          chat_template_kwargs:{enable_thinking:tier!=='flash'},stream:false
         }),
         signal:controller.signal
       });

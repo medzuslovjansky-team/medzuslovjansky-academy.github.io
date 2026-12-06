@@ -146,9 +146,24 @@ let dictionaryAdminState={userId:'',checked:false,isAdmin:false,proposals:[],aud
 let slovoAiStatusCache=null;
 function currentChatScope(){const session=window.medzuCloud?.getSession?.();return session?.user?.id||'local'}
 function ensureChatOwner(){const scope=currentChatScope();if(state.chatOwnerId!==scope){state.chat=[];state.chatOwnerId=scope;save()}return scope}
-function selectedSlovoTier(){const session=window.medzuCloud?.getSession?.();const owner=session?.user?.id||'';const savedTier=localStorage.getItem('medzu_slovo_ai_tier');const savedOwner=localStorage.getItem('medzu_slovo_ai_tier_user');if(localStorage.getItem('medzu_ai_provider')==='nvidia'&&localStorage.getItem('medzu_ai_provider_user')===owner&&owner){localStorage.setItem('medzu_slovo_ai_tier','pro');localStorage.setItem('medzu_slovo_ai_tier_user',owner);localStorage.setItem('medzu_slovo_ai_enabled_user',owner);localStorage.removeItem('medzu_ai_provider');localStorage.removeItem('medzu_ai_provider_user');return 'pro'}return savedOwner===owner&&['flash','pro'].includes(savedTier)?savedTier:'flash'}
-function slovoAiEnabled(){const session=window.medzuCloud?.getSession?.();return Boolean(session?.user?.id)&&localStorage.getItem('medzu_slovo_ai_enabled_user')===session.user.id}
-async function refreshSlovoAiStatus(){const statusEl=document.getElementById('slovoAiServerStatus');if(!statusEl)return;const session=window.medzuCloud?.getSession?.();if(!session?.access_token){statusEl.textContent='Войди в аккаунт, чтобы проверить серверное подключение.';return}try{slovoAiStatusCache=await window.medzuCloud.getSlovoAiStatus();const tier=selectedSlovoTier();const configured=tier==='pro'?slovoAiStatusCache.proConfigured:slovoAiStatusCache.flashConfigured;statusEl.textContent=configured?(slovoAiEnabled()?'Модель готова. Учитывается твой учебный контекст и текущая история диалога.':'Модель настроена. Нажми «Включить Slovo AI», чтобы согласиться на передачу данных.'):(tier==='flash'?'Slovo V1 Flash ждёт SLOVO_FLASH_API_KEY в серверных Secrets.':'Slovo V1 Pro пока не настроен на сервере.');const badge=document.getElementById('slovoAiStatus');if(badge)badge.textContent=configured?(slovoAiEnabled()?'AI включён':'Готов к включению'):'Ожидает настройки';}catch(error){statusEl.textContent='Не удалось проверить подключение: '+String(error.message||error)}}
+function selectedSlovoTier(){const session=window.medzuCloud?.getSession?.();const owner=session?.user?.id||'';const savedTier=localStorage.getItem('medzu_slovo_ai_tier');const savedOwner=localStorage.getItem('medzu_slovo_ai_tier_user');if(localStorage.getItem('medzu_ai_provider')==='nvidia'&&localStorage.getItem('medzu_ai_provider_user')===owner&&owner){localStorage.setItem('medzu_slovo_ai_tier','pro');localStorage.setItem('medzu_slovo_ai_tier_user',owner);localStorage.setItem('medzu_slovo_ai_enabled_user',owner);localStorage.setItem('medzu_slovo_ai_enabled_tier','pro');localStorage.removeItem('medzu_ai_provider');localStorage.removeItem('medzu_ai_provider_user');return 'pro'}return savedOwner===owner&&['flash','pro','ultra'].includes(savedTier)?savedTier:'flash'}
+function slovoAiEnabled(){const session=window.medzuCloud?.getSession?.();const owner=session?.user?.id||'';const acceptedTier=localStorage.getItem('medzu_slovo_ai_enabled_tier');return Boolean(owner)&&localStorage.getItem('medzu_slovo_ai_enabled_user')===owner&&(!acceptedTier||acceptedTier===selectedSlovoTier())}
+async function refreshSlovoAiStatus(){
+ const statusEl=document.getElementById('slovoAiServerStatus');if(!statusEl)return;
+ const session=window.medzuCloud?.getSession?.();if(!session?.access_token){statusEl.textContent='Войди в аккаунт, чтобы проверить серверное подключение.';return}
+ try{
+  slovoAiStatusCache=await window.medzuCloud.getSlovoAiStatus();
+  let tier=selectedSlovoTier();
+  if(tier==='ultra'&&!slovoAiStatusCache.ultraConfigured){tier='pro';localStorage.setItem('medzu_slovo_ai_tier','pro');localStorage.setItem('medzu_slovo_ai_tier_user',session.user.id);}
+  const configured=tier==='ultra'?slovoAiStatusCache.ultraConfigured:tier==='pro'?slovoAiStatusCache.proConfigured:slovoAiStatusCache.flashConfigured;
+  const name=tier==='ultra'?'Ultra':tier==='pro'?'Pro':'Flash';
+  statusEl.textContent=configured?(slovoAiEnabled()?'Slovo V1 '+name+' готов.':'Модель настроена. Нажми «Включить Slovo AI».'):(tier==='flash'?'Slovo V1 Flash пока не настроен.':'Slovo V1 Pro пока не настроен.');
+  const badge=document.getElementById('slovoAiStatus');if(badge)badge.textContent=configured?(slovoAiEnabled()?'AI включён':'Готов к включению'):'Ожидает настройки';
+  const grid=document.querySelector('.slovo-model-grid');
+  if(grid){const existing=grid.querySelector('[data-tier="ultra"]');if(slovoAiStatusCache.ultraConfigured&&!existing)grid.insertAdjacentHTML('beforeend','<button type="button" class="slovo-model-card" data-action="slovo-tier" data-tier="ultra"><span class="slovo-model-name">Slovo V1 Ultra</span><strong>Экспертный режим</strong><small>Nemotron 3 Ultra 550B · только доверенные аккаунты</small></button>');else if(!slovoAiStatusCache.ultraConfigured&&existing)existing.remove();}
+  document.querySelectorAll('.slovo-model-card').forEach(card=>card.classList.toggle('active',card.dataset.tier===selectedSlovoTier()));
+ }catch(error){statusEl.textContent='Не удалось проверить подключение: '+String(error.message||error)}
+}
 function loadState(){try{const raw=localStorage.getItem('medzu_academy_v1');if(!raw)return defaultState();return normalizeState(JSON.parse(raw))}catch(e){return defaultState()}}
 function save(){try{localStorage.setItem('medzu_academy_v1',JSON.stringify(state))}catch(e){toast('Не удалось сохранить данные: проверь настройки браузера.')}}
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
@@ -418,22 +433,23 @@ function similarity(a,b){if(!a.length||!b.length)return 0;let prev=Array.from({l
 function nvidiaTutorCard(){
  const session=window.medzuCloud?.getSession?.();const signedIn=Boolean(session?.access_token);
  const tier=selectedSlovoTier(),enabled=slovoAiEnabled();
- const tierReady=tier==='pro'?slovoAiStatusCache?.proConfigured:slovoAiStatusCache?.flashConfigured;
+ const ready=tier==='ultra'?slovoAiStatusCache?.ultraConfigured:tier==='pro'?slovoAiStatusCache?.proConfigured:slovoAiStatusCache?.flashConfigured;
+ const ultra=slovoAiStatusCache?.ultraConfigured?'<button type="button" class="slovo-model-card '+(tier==='ultra'?'active':'')+'" data-action="slovo-tier" data-tier="ultra"><span class="slovo-model-name">Slovo V1 Ultra</span><strong>Экспертный режим</strong><small>Nemotron 3 Ultra 550B · только доверенные аккаунты</small></button>':'';
  return '<section class="card pad ai-connect-card" style="margin-top:14px">'+
-  '<div class="slovo-ai-heading"><div><b style="font-size:14px">Slovo V1 · AI-наставник</b><p class="tiny muted">Два режима одной Академии: быстрый помощник и углублённый разбор</p></div><span class="tag" id="slovoAiStatus">'+(tierReady?(enabled?'AI включён':'Готов к включению'):'Ожидает настройки')+'</span></div>'+
+  '<div class="slovo-ai-heading"><div><b style="font-size:14px">Slovo V1 · AI-наставник</b><p class="tiny muted">Flash для быстрых вопросов, Pro для сложных разборов; Ultra — только для доверенных аккаунтов</p></div><span class="tag" id="slovoAiStatus">'+(ready?(enabled?'AI включён':'Готов к включению'):'Ожидает настройки')+'</span></div>'+
   '<div class="slovo-model-grid">'+
-   '<button type="button" class="slovo-model-card '+(tier==='flash'?'active':'')+'" data-action="slovo-tier" data-tier="flash"><span class="slovo-model-name">Slovo V1 Flash</span><strong>Быстрый режим</strong><small>Nemotron 3.5 Bolt E4B · короткие объяснения, практика и ежедневные вопросы</small></button>'+
-   '<button type="button" class="slovo-model-card '+(tier==='pro'?'active':'')+'" data-action="slovo-tier" data-tier="pro"><span class="slovo-model-name">Slovo V1 Pro</span><strong>Углублённый режим</strong><small>Nemotron 3.5 Super VL 120B · сложная грамматика, длинные разборы и обратная связь</small></button>'+
+   '<button type="button" class="slovo-model-card '+(tier==='flash'?'active':'')+'" data-action="slovo-tier" data-tier="flash"><span class="slovo-model-name">Slovo V1 Flash</span><strong>Быстрый режим</strong><small>Nemotron 3.5 Bolt E4B · короткие объяснения и ежедневные вопросы</small></button>'+
+   '<button type="button" class="slovo-model-card '+(tier==='pro'?'active':'')+'" data-action="slovo-tier" data-tier="pro"><span class="slovo-model-name">Slovo V1 Pro</span><strong>Углублённый режим</strong><small>Nemotron 3.5 Super VL 120B · сложная грамматика и длинные разборы</small></button>'+ultra+
   '</div>'+
-  '<div class="tipbox" style="margin-top:12px"><b>Перед включением AI</b><p class="tiny muted">В NVIDIA отправятся твой вопрос, до 10 последних реплик этого аккаунта, подходящие учебные примеры и краткая сводка прогресса. Не отправляй пароли, документы и личные секреты. В trial-режиме NVIDIA запросы и ответы могут логироваться и использоваться провайдером для улучшения сервиса согласно его условиям. Запросы учитываются в общем лимите до 10 в день.</p></div>'+
+  '<div class="tipbox" style="margin-top:12px"><b>Перед включением AI</b><p class="tiny muted">В NVIDIA отправятся вопрос, до 10 последних реплик текущего аккаунта, учебные примеры и краткая сводка прогресса. Не отправляй пароли и секреты. В trial-режиме NVIDIA может записывать запросы и ответы. Общий лимит — до 10 запросов в день.</p></div>'+
   '<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:12px"><button class="btn '+(enabled?'btn-outline':'btn-primary')+'" data-action="toggle-slovo-ai" '+(!signedIn?'disabled':'')+'>'+(enabled?'Выключить Slovo AI':'Включить Slovo AI')+'</button><button class="btn btn-light btn-sm" data-action="refresh-slovo-ai-status">Проверить подключение</button></div>'+
-  '<p id="slovoAiServerStatus" class="tiny muted" aria-live="polite" style="margin:10px 0 0">'+(!signedIn?'Сначала войди в аккаунт.':(tierReady?(enabled?'AI включён для этого аккаунта.':'Модель доступна после явного согласия.'):'Проверяю серверную настройку…'))+'</p>'+
-  '<p class="tiny muted">Flash и Pro используют отдельные серверные ключи. Ключи никогда не сохраняются в браузере или резервной копии. Модель не получает доступ к чужим диалогам.</p>'+
+  '<p id="slovoAiServerStatus" class="tiny muted" aria-live="polite" style="margin:10px 0 0">'+(!signedIn?'Сначала войди в аккаунт.':(ready?(enabled?'AI включён для этого аккаунта.':'Модель доступна после явного согласия.'):'Проверяю серверную настройку…'))+'</p>'+
+  '<p class="tiny muted">Ключи Flash и Pro хранятся только в Supabase Secrets. Ultra дополнительно закрыта отдельным списком UUID, проверяемым на сервере.</p>'+
  '</section>';
 }
 function tutorBubbleMarkup(message){
  const role=message.role==='user'?'user':'bot';
- const provider=message.provider==='flash'?'SLOVO V1 FLASH':message.provider==='pro'||message.provider==='nvidia'?'SLOVO V1 PRO':message.provider==='local'?'SLOVO OFFLINE':'SLOVO';
+ const provider=message.provider==='flash'?'SLOVO V1 FLASH':message.provider==='ultra'?'SLOVO V1 ULTRA':message.provider==='pro'||message.provider==='nvidia'?'SLOVO V1 PRO':message.provider==='local'?'SLOVO OFFLINE':'SLOVO';
  const body=role==='user'?esc(message.text).replace(/\n/g,'<br>'):renderTutorMarkdown(message.text);
  return '<div class="bubble '+role+'"><small>'+(role==='user'?'ТЫ':provider)+'</small>'+body+'</div>';
 }
@@ -481,46 +497,49 @@ function tutorPage(){
  '</aside></div>';
 }
 async function toggleSlovoAI(){
- const session=window.medzuCloud?.getSession?.();
- if(!session?.access_token){toast('Сначала войди в аккаунт.');setView('account');return}
+ const session=window.medzuCloud?.getSession?.();if(!session?.access_token){toast('Сначала войди в аккаунт.');setView('account');return}
+ const tier=selectedSlovoTier(),name=tier==='ultra'?'Ultra':tier==='pro'?'Pro':'Flash';
  if(slovoAiEnabled()){
-  localStorage.removeItem('medzu_slovo_ai_enabled_user');toast('Slovo AI выключен. Доступен локальный режим.');
+  localStorage.removeItem('medzu_slovo_ai_enabled_user');localStorage.removeItem('medzu_slovo_ai_enabled_tier');toast('Slovo AI выключен. Доступен локальный режим.');
   const status=document.getElementById('slovoAiServerStatus');if(status)status.textContent='AI выключен для этого аккаунта.';
   const badge=document.getElementById('slovoAiStatus');if(badge)badge.textContent='Offline';
   const button=document.querySelector('[data-action="toggle-slovo-ai"]');if(button)button.textContent='Включить Slovo AI';return;
  }
  let status=slovoAiStatusCache;
  if(!status){try{status=await window.medzuCloud.getSlovoAiStatus();slovoAiStatusCache=status}catch(e){toast('Не удалось проверить сервер: '+e.message);return}}
- const tier=selectedSlovoTier();const configured=tier==='pro'?status.proConfigured:status.flashConfigured;
- if(!configured){toast(tier==='flash'?'Flash ещё ждёт серверный ключ SLOVO_FLASH_API_KEY.':'Pro ещё не настроен на сервере.');return}
- const accepted=confirm('Включить Slovo V1 '+(tier==='pro'?'Pro':'Flash')+'? В NVIDIA будут отправлены твой вопрос, до 10 последних реплик текущего аккаунта, подходящие учебные примеры и краткая сводка прогресса (повторы и недавние ошибки). Не отправляй пароли, документы и секреты. Дневной лимит общий — 10 запросов.');
+ const configured=tier==='ultra'?status.ultraConfigured:tier==='pro'?status.proConfigured:status.flashConfigured;
+ if(!configured){toast(tier==='ultra'?'Ultra доступна только доверенным аккаунтам.':'Выбранная модель ещё не настроена на сервере.');return}
+ const accepted=confirm('Включить Slovo V1 '+name+'? В NVIDIA отправятся вопрос, до 10 последних реплик текущего аккаунта, учебные примеры и сводка прогресса. Не отправляй пароли и секреты. В trial-режиме провайдер может записывать запросы и ответы. Общий лимит — 10 запросов в день.');
  if(!accepted)return;
- localStorage.setItem('medzu_slovo_ai_enabled_user',session.user.id);toast('Slovo V1 '+(tier==='pro'?'Pro':'Flash')+' включён.');
+ localStorage.setItem('medzu_slovo_ai_enabled_user',session.user.id);localStorage.setItem('medzu_slovo_ai_enabled_tier',tier);
+ toast('Slovo V1 '+name+' включён.');
  const statusEl=document.getElementById('slovoAiServerStatus');if(statusEl)statusEl.textContent='AI включён для этого аккаунта.';
  const badge=document.getElementById('slovoAiStatus');if(badge)badge.textContent='AI включён';
  const button=document.querySelector('[data-action="toggle-slovo-ai"]');if(button)button.textContent='Выключить Slovo AI';
 }
 function selectSlovoTier(tier){
- if(!['flash','pro'].includes(tier))return;
+ if(!['flash','pro','ultra'].includes(tier))return;
  const session=window.medzuCloud?.getSession?.();if(!session?.user?.id){toast('Войди в аккаунт, чтобы выбрать модель.');return}
+ if(tier==='ultra'&&slovoAiStatusCache?.ultraConfigured!==true){toast('Ultra доступна только доверенным аккаунтам.');return}
+ if(selectedSlovoTier()!==tier&&localStorage.getItem('medzu_slovo_ai_enabled_user')===session.user.id){localStorage.removeItem('medzu_slovo_ai_enabled_user');localStorage.removeItem('medzu_slovo_ai_enabled_tier');toast('Для новой модели подтверди передачу данных ещё раз.')}
  localStorage.setItem('medzu_slovo_ai_tier',tier);localStorage.setItem('medzu_slovo_ai_tier_user',session.user.id);
  document.querySelectorAll('.slovo-model-card').forEach(card=>card.classList.toggle('active',card.dataset.tier===tier));
  void refreshSlovoAiStatus();
 }
 async function sendChat(q){
  q=String(q||'').trim();if(!q)return;ensureChatOwner();
- const session=window.medzuCloud?.getSession?.();const tier=selectedSlovoTier();
+ const session=window.medzuCloud?.getSession?.();const tier=selectedSlovoTier();const modelName=tier==='ultra'?'Ultra':tier==='pro'?'Pro':'Flash';
  const useAI=slovoAiEnabled()&&Boolean(session?.user?.id);
  const history=state.chat.slice(-10).filter(m=>m&&['user','bot'].includes(m.role)&&typeof m.text==='string'&&m.text!=='Думаю…').map(m=>({role:m.role==='bot'?'assistant':'user',content:m.text.slice(0,900)}));
  const userMessage={role:'user',text:q};state.chat.push(userMessage);if(state.chat.length>40)state.chat=state.chat.slice(-40);
  appendTutorBubble(userMessage);
  if(!useAI){const reply={role:'bot',provider:'local',text:tutorReply(q)};state.chat.push(reply);save();appendTutorBubble(reply);scrollTutorChatToBottom();return}
- const pending={role:'bot',provider:tier,text:'Slovo V1 '+(tier==='pro'?'Pro':'Flash')+' обрабатывает вопрос…'};state.chat.push(pending);save();
+ const pending={role:'bot',provider:tier,text:'Slovo V1 '+modelName+' обрабатывает вопрос…'};state.chat.push(pending);save();
  const pendingNode=appendTutorBubble(pending);
  try{
   const payload=buildSlovoAiPayload({tier,message:q,history,mode:state.tutorMode||'all',lessonContext:buildSlovoLessonContext(q),studentContext:buildSlovoStudentContext()});
   const result=await window.medzuCloud.askSlovoAi(payload);
-  pending.text=String(result.answer||'Модель не вернула текст.')+'\n\n'+(tier==='pro'?'Slovo V1 Pro':'Slovo V1 Flash')+' · '+String(result.used||'?')+'/'+String(result.limit||10)+' запросов сегодня.';
+  pending.text=String(result.answer||'Модель не вернула текст.')+'\n\n'+('Slovo V1 '+modelName)+' · '+String(result.used||'?')+'/'+String(result.limit||10)+' запросов сегодня.';
   pending.provider=tier;
  }catch(error){pending.provider='local';pending.text='Slovo AI временно недоступен: '+String(error?.message||error)+'\n\nПерехожу в локальный режим.\n\n'+tutorReply(q)}
  if(state.chat.length>40)state.chat=state.chat.slice(-40);save();updateTutorBubble(pendingNode,pending);scrollTutorChatToBottom();
@@ -678,7 +697,7 @@ function accountPage(){
  return `<div class="eyebrow">АККАУНТ · ОБЛАЧНАЯ СИНХРОНИЗАЦИЯ</div><h1 class="page-title">Аккаунт</h1><p class="page-sub">Вход нужен для сохранения прогресса между устройствами и защищённого доступа к Slovo V1 AI. Учиться можно и локально.</p>
  <section class="card pad" style="margin-top:20px;max-width:760px">
  <div style="display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap"><div><b style="font-size:13px">Подключение аккаунта</b><p class="tiny muted" style="margin:4px 0 0">${configured?'Supabase настроен для Medžuslovjansky Academy.':'Сервис аккаунтов ещё не настроен.'}</p></div><span class="tag">${configured?'Подключено':'Локально'}</span></div>
- ${user?`<div class="tipbox" style="margin-top:14px"><b>Вход выполнен: ${esc(user.email||'пользователь')}.</b><br>Твой прогресс сохраняется только по твоей команде. AI-память и история диалога изолированы по аккаунту.</div><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:14px"><button class="btn btn-primary" data-action="cloud-save">${icon('download')} Сохранить прогресс</button><button class="btn btn-light" data-action="cloud-restore">${icon('book')} Восстановить прогресс</button><button class="btn btn-outline" data-action="cloud-logout">Выйти</button></div>`:
+ ${user?`<div class="tipbox" style="margin-top:14px"><b>Вход выполнен: ${esc(user.email||'пользователь')}.</b><br>Твой прогресс сохраняется только по твоей команде. Сессия остаётся активной на этом устройстве после закрытия вкладки; на общем устройстве нажми «Выйти». AI-память и история диалога изолированы по аккаунту.</div><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:14px"><button class="btn btn-primary" data-action="cloud-save">${icon('download')} Сохранить прогресс</button><button class="btn btn-light" data-action="cloud-restore">${icon('book')} Восстановить прогресс</button><button class="btn btn-outline" data-action="cloud-logout">Выйти</button></div>`:
  `<div class="tipbox" style="margin-top:14px">Создай аккаунт или войди. Если требуется подтверждение email, сначала открой письмо.</div><div style="display:grid;gap:10px;margin-top:14px;max-width:420px"><label class="tiny muted" for="cloudEmail">Электронная почта</label><input class="exercise-input" id="cloudEmail" type="email" autocomplete="email" placeholder="you@example.com"><label class="tiny muted" for="cloudPassword">Пароль</label><input class="exercise-input" id="cloudPassword" type="password" autocomplete="current-password" placeholder="Не менее 8 символов"><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn btn-primary" data-action="cloud-login">Войти</button><button class="btn btn-light" data-action="cloud-signup">Создать аккаунт</button></div></div>`}
  <p id="cloudMessage" class="tiny muted" aria-live="polite" style="margin:14px 0 0">${configured?'Синхронизация выполняется только по твоей команде.':'Сервис аккаунтов недоступен.'}</p></section>
  <section class="card pad" style="margin-top:14px;max-width:760px"><b style="font-size:12px">Резервная копия обучения</b><p class="tiny muted">Экспорт и импорт переносят XP, занятия, настройки, карточки повторения, ошибки и учебную историю. API-ключи не входят в копию. История чата привязана к аккаунту; при импорте в другой профиль она не переносится.</p><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button class="btn btn-light" data-action="export-data">${icon('download')} Экспорт JSON</button><button class="btn btn-outline" data-action="import-data">Импорт JSON</button><input id="importFile" type="file" accept="application/json" hidden></div></section>
@@ -687,7 +706,7 @@ function accountPage(){
 async function cloudMessage(text){const el=document.getElementById('cloudMessage');if(el)el.textContent=text;}
 async function cloudLogin(){try{const email=document.getElementById('cloudEmail')?.value?.trim(),password=document.getElementById('cloudPassword')?.value||'';await window.medzuCloud.signIn(email,password);toast('Вход выполнен.');render()}catch(e){cloudMessage('Не удалось войти: '+e.message)}}
 async function cloudSignup(){try{const email=document.getElementById('cloudEmail')?.value?.trim(),password=document.getElementById('cloudPassword')?.value||'';const result=await window.medzuCloud.signUp(email,password);cloudMessage(result.access_token?'Аккаунт создан, вход выполнен.':'Аккаунт создан. Проверь почту и подтверди адрес, затем войди.');render()}catch(e){cloudMessage('Не удалось создать аккаунт: '+e.message)}}
-async function cloudLogout(){try{await window.medzuCloud.signOut();localStorage.removeItem('medzu_ai_provider');localStorage.removeItem('medzu_ai_provider_user');localStorage.removeItem('medzu_slovo_ai_enabled_user');localStorage.removeItem('medzu_slovo_ai_tier');localStorage.removeItem('medzu_slovo_ai_tier_user');toast('Выход выполнен.');render()}catch(e){toast('Ошибка выхода: '+e.message)}}
+async function cloudLogout(){try{await window.medzuCloud.signOut();localStorage.removeItem('medzu_ai_provider');localStorage.removeItem('medzu_ai_provider_user');localStorage.removeItem('medzu_slovo_ai_enabled_user');localStorage.removeItem('medzu_slovo_ai_enabled_tier');localStorage.removeItem('medzu_slovo_ai_tier');localStorage.removeItem('medzu_slovo_ai_tier_user');toast('Выход выполнен.');render()}catch(e){toast('Ошибка выхода: '+e.message)}}
 async function cloudSave(){try{await window.medzuCloud.saveProgress(state);cloudMessage('Прогресс сохранён в Supabase.');toast('Облачная копия обновлена.')}catch(e){cloudMessage('Не удалось сохранить: '+e.message)}}
 async function cloudRestore(){try{if(!confirm('Заменить текущий локальный прогресс облачной копией? Перед этим рекомендуется сделать экспорт JSON.'))return;const remote=await window.medzuCloud.loadProgress();if(!remote){cloudMessage('Облачной копии пока нет. Сначала сохрани прогресс с другого устройства.');return}state=normalizeState(remote.state);state.chatOwnerId=window.medzuCloud.getSession()?.user?.id||'local';save();cloudMessage('Прогресс восстановлен. Неподдерживаемые или некорректные поля были отброшены.');toast('Синхронизация завершена.');render()}catch(e){cloudMessage('Не удалось восстановить: '+e.message)}}
 

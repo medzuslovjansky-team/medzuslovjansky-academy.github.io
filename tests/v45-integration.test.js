@@ -53,7 +53,7 @@ test('Tutor Edge Function parses and restricts Flash/Pro server credentials', ()
   assert.match(edge, /v45_search_slovo_training_examples/);
   assert.match(edge, /MAX_HISTORY = 10/);
   assert.match(edge, /Backward compatibility: V5.1 clients/);
-  assert.match(edge, /body\?\.tier==='flash'\?'flash':'pro'/);
+  assert.match(edge, /body\?\.tier===undefined/);
   assert.match(edge, /trainingExamplesUsed/);
 });
 test('Dictionary admin Edge Function exposes editor and corpus actions only via admin guard', () => {
@@ -87,3 +87,6 @@ test('The app presents itself as V4.5 rather than advertising V5', () => {
   assert.match(manifest, /V4\.5/);
   assert.match(index, /Medžuslovjansky Academy · V4\.5/);
 });
+
+test('Auth sessions persist across tabs and migrate old tab-scoped sessions',()=>{const c=read('src/lib/supabase.ts'),h=read('src/lib/auth-session.js');assert.match(c,/persistentStorage: localStorage/);assert.match(c,/tabStorage: sessionStorage/);assert.match(h,/safeSet\(persistentStorage, storageKey, tabValue\)/);assert.match(h,/safeRemove\(persistentStorage, storageKey\)/)});
+test('Ultra is protected by a second server-only trusted-account allowlist',()=>{const e=read('supabase/functions/medzu-nvidia-tutor/index.ts');assert.match(e,/SLOVO_ULTRA_ALLOWED_USER_IDS/);assert.match(e,/function ultraAccessAllowed/);assert.match(e,/ultraAccessAllowed\(user\.id\)/);assert.match(e,/nvidia\/nemotron-3-ultra-550b-a55b/);assert.match(e,/ultra_not_allowed/);assert.match(e,/ultraConfigured/)});
