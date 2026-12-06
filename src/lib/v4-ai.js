@@ -56,7 +56,7 @@ export function buildSlovoAiPayload({
 export function getSlovoAiStatus({ enabled, signedIn, tier = 'flash', flashConfigured, proConfigured, ultraConfigured } = {}) {
   if (!signedIn) return { state: 'sign-in-required', label: 'Войди в аккаунт, чтобы подключить Slovo AI.' };
   const configured = tier === 'ultra' ? ultraConfigured === true : tier === 'pro' ? proConfigured === true : flashConfigured === true;
-  const modelName = tier === 'ultra' ? 'V1 Ultra' : 'V1.5 ' + (tier === 'pro' ? 'Pro' : 'Flash');
-  if (!configured) return { state: 'waiting-for-key', label: tier === 'ultra' ? 'Slovo V1 Ultra доступна только доверенным аккаунтам.' : tier === 'pro' ? 'Slovo V1 Pro ещё не настроен.' : 'Slovo V1 Flash ждёт серверный API-ключ.' };
-  return enabled ? { state: 'enabled', label: 'Slovo AI ' + (tier === 'ultra' ? 'V1 Ultra' : 'V1.5 ' + modelName) + ' включён.' } : { state: 'offline', label: 'Slovo Offline · внешняя модель выключена.' };
+  const modelName = tier === 'ultra' ? 'V1 Ultra' : (tier === 'pro' ? 'V1.5 Pro' : 'V1.5 Flash');
+  if (!configured) return { state: 'waiting-for-key', label: tier === 'ultra' ? 'Slovo AI V1 Ultra доступна только доверенным аккаунтам.' : tier === 'pro' ? 'Slovo AI V1.5 Pro ещё не настроен.' : 'Slovo AI V1.5 Flash ждёт серверный API-ключ.' };
+  return enabled ? { state: 'enabled', label: 'Slovo AI ' + modelName + ' включён.' } : { state: 'offline', label: 'Slovo Offline · внешняя модель выключена.' };
 }
