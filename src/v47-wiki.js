@@ -1,0 +1,234 @@
+import { buildWikiAiPayload, formatWikiQuota, parseWikiSourceLines, WIKI_AI_MODES } from './lib/v47-wiki.js';
+
+const cloud = () => window.medzuCloud;
+const $ = (id) => document.getElementById(id);
+const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const signedIn = () => Boolean(cloud()?.getSession?.()?.user?.id);
+const toast = (m) => cloud()?.toast?.(m);
+let categories=[], pages=[], article=null, draft=null, quota=null, admin=false, busy=false, searchDelay=null, captchaId=null, captchaToken='';
+
+function markdown(value){
+  const out=[];let list=false;
+  const close=()=>{if(list){out.push('</ul>');list=false;}};
+  for(const raw of String(value||'').replace(/\r/g,'').split('\n')){
+    const line=raw.trimEnd();if(!line.trim()){close();continue;}
+    const h=/^(#{1,3})\s+(.+)$/.exec(line);
+    if(h){close();const n=h[1].length+1;out.push('<h'+n+'>'+esc(h[2])+'</h'+n+'>');}
+    else if(/^\s*[-*]\s+/.test(line)){if(!list){out.push('<ul>');list=true;}out.push('<li>'+esc(line.replace(/^\s*[-*]\s+/,''))+'</li>');}
+    else if(/^>\s?/.test(line)){close();out.push('<blockquote>'+esc(line.replace(/^>\s?/,''))+'</blockquote>');}
+    else{close();out.push('<p>'+esc(line)+'</p>');}
+  }
+  close();return out.join('');
+}
+function statusName(v){return ({draft:'Черновик',pending_review:'На проверке',published:'Опубликована',archived:'В архиве',approved:'Одобрена',rejected:'Отклонена'})[v]||v||'Черновик';}
+function activate(){
+  const p=$('page');if(p)p.innerHTML='';
+  document.querySelectorAll('[data-view="wiki"]').forEach((n)=>n.classList.add('active'));
+  document.querySelectorAll('[data-view]:not([data-view="wiki"])').forEach((n)=>n.classList.remove('active'));
+  if($('crumb'))$('crumb').textContent='АКАДЕМИЯ / SLOVO WIKI';
+}
+function getSiteKey(){return document.querySelector('meta[name="turnstile-site-key"]')?.content?.trim()||'';}
+function mountCaptcha(){
+  if(signedIn())return;
+  const key=getSiteKey(),holder=$('wiki-turnstile');
+  if(!holder||!key||key.startsWith('%'))return;
+  const mount=()=>{if(window.turnstile&&holder.isConnected&&captchaId===null){
+    captchaId=window.turnstile.render(holder,{sitekey:key,theme:'light',callback:(t)=>captchaToken=t,'expired-callback':()=>captchaToken='','error-callback':()=>captchaToken=''});
+  }};
+  if(window.turnstile){mount();return;}
+  let script=document.querySelector('script[data-wiki-turnstile]');
+  if(!script){script=document.createElement('script');script.src='https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';script.async=true;script.defer=true;script.dataset.wikiTurnstile='1';script.onload=mount;document.head.append(script);}
+  else script.addEventListener('load',mount,{once:true});
+}
+function resetCaptcha(){if(window.turnstile&&captchaId!==null){try{window.turnstile.reset(captchaId);}catch{}}captchaToken='';}
+
+async function loadHome(){
+  activate();$('page').innerHTML='<div class="wiki-loading"><span class="wiki-spinner"></span><p>Загружаем энциклопедию…</p></div>';
+  try{
+    const r=await Promise.all([cloud().wikiApi({action:'categories'}),cloud().wikiApi({action:'list',query:'',categoryId:''}),cloud().wikiApi({action:'status'})]);
+    categories=r[0].categories||[];pages=r[1].pages||[];admin=r[2].isAdmin===true;renderHome();
+  }catch(e){$('page').innerHTML='<section class="wiki-empty"><h2>Не удалось открыть Wiki</h2><p>'+esc(e.message)+'</p><button class="wiki-button" data-wiki-action="reload">Повторить</button></section>';}
+}
+function renderHome(){
+  activate();let html='<div class="wiki-shell"><section class="wiki-hero"><div class="wiki-hero-copy"><div class="wiki-eyebrow">MEDŽUSLOVJANSKY ACADEMY · KNOWLEDGE</div><h1>Slovo Wiki</h1><p>Общая энциклопедия межславянского языка, его грамматики, истории и культуры. Создавай знания вместе с Академией.</p><div class="wiki-hero-actions"><button class="wiki-button primary" data-wiki-action="new">＋ Создать статью</button><button class="wiki-button ghost" data-wiki-action="mine">Мои материалы</button>'+(admin?'<button class="wiki-button ghost" data-wiki-action="queue">Проверка</button>':'')+'</div></div><div class="wiki-hero-art"><div class="wiki-orbit orbit-one"></div><div class="wiki-orbit orbit-two"></div><div class="wiki-book-mark">S</div><span class="wiki-art-caption">Знания · Язык · Слово</span></div></section>';
+  html+='<section class="wiki-search-panel"><div class="wiki-search-box"><span>⌕</span><input id="wiki-search" placeholder="Найти статью, термин или понятие…" autocomplete="off"></div><select id="wiki-category-filter"><option value="">Все разделы</option>'+categories.map((c)=>'<option value="'+esc(c.id)+'">'+esc(c.title)+'</option>').join('')+'</select></section>';
+  html+='<section class="wiki-section"><div class="wiki-section-heading"><div><div class="wiki-eyebrow">НАВИГАЦИЯ</div><h2>Разделы энциклопедии</h2></div><span>'+categories.length+' направлений</span></div><div class="wiki-category-grid">'+categories.map((c)=>'<button class="wiki-category-chip" data-wiki-category="'+esc(c.id)+'"><span>'+esc(c.title)+'</span><small>'+esc(c.description)+'</small></button>').join('')+'</div></section>';
+  html+='<section class="wiki-section"><div class="wiki-section-heading"><div><div class="wiki-eyebrow">ОТКРЫТЫЕ ЗНАНИЯ</div><h2>Последние статьи</h2></div><span>'+pages.length+' материалов</span></div><div class="wiki-article-grid" id="wiki-article-grid">'+articleCards(pages)+'</div></section>';
+  html+='<section class="wiki-note"><span class="wiki-note-icon">✓</span><div><strong>Проверенные публикации</strong><p>Каждая статья и каждое существенное изменение проходят проверку редактора. Черновики и AI-предложения не публикуются автоматически.</p></div></section></div>';
+  $('page').innerHTML=html;
+}
+function articleCards(items){
+  if(!items.length)return '<div class="wiki-empty-inline">Пока нет опубликованных статей. Начни с первой статьи энциклопедии.</div>';
+  return items.map((p)=>'<button class="wiki-article-card" data-wiki-action="open" data-slug="'+esc(p.slug)+'"><span class="wiki-card-meta">'+esc(p.category?.title||'Slovo Wiki')+' · '+esc(new Date(p.updated_at).toLocaleDateString('ru-RU'))+'</span><strong>'+esc(p.title)+'</strong><span>'+esc(p.summary||p.excerpt||'Открыть энциклопедическую статью')+'</span><span class="wiki-card-link">Читать статью →</span></button>').join('');
+}
+async function search(query,categoryId){
+  try{const r=await cloud().wikiApi({action:'list',query,categoryId});pages=r.pages||[];if($('wiki-article-grid'))$('wiki-article-grid').innerHTML=articleCards(pages);}
+  catch(e){toast(e.message);}
+}
+async function openArticle(slug){
+  activate();$('page').innerHTML='<div class="wiki-loading"><span class="wiki-spinner"></span><p>Открываем статью…</p></div>';
+  try{article=await cloud().wikiApi({action:'get',slug});renderArticle();}
+  catch(e){$('page').innerHTML='<section class="wiki-empty"><h2>Статья недоступна</h2><p>'+esc(e.message)+'</p><button class="wiki-button" data-wiki-action="home">К энциклопедии</button></section>';}
+}
+function renderArticle(){
+  activate();const p=article?.page,r=article?.revision;if(!p||!r)return loadHome();
+  const sources=(article.sources||[]).map((s)=>{const a=s.wiki_sources||{};return '<li><a href="'+esc(a.url||'#')+'" target="_blank" rel="noopener noreferrer">'+esc(a.title||a.url||'Источник')+'</a>'+(a.publisher?'<small>'+esc(a.publisher)+'</small>':'')+'</li>';}).join('');
+  let html='<div class="wiki-shell wiki-reader"><button class="wiki-back" data-wiki-action="home">← К энциклопедии</button><div class="wiki-reader-layout"><article class="wiki-article"><div class="wiki-eyebrow">'+esc(categories.find((c)=>c.id===p.category_id)?.title||'SLOVO WIKI')+' · РЕДАКЦИЯ '+esc(r.revision_no)+'</div><h1>'+esc(r.title)+'</h1><p class="wiki-lead">'+esc(r.summary||'')+'</p><div class="wiki-article-meta"><span>'+esc(statusName(p.status))+'</span><span>Обновлено '+esc(new Date(p.updated_at).toLocaleDateString('ru-RU'))+'</span>'+(r.ai_assisted?'<span>AI-assisted draft</span>':'')+'</div><div class="wiki-prose">'+markdown(r.content)+'</div><section class="wiki-sources"><h3>Источники</h3>'+(sources?'<ol>'+sources+'</ol>':'<p>Источники пока не добавлены. Проверяющий может запросить подтверждения.</p>')+'</section><div class="wiki-article-footer"><button class="wiki-button primary" data-wiki-action="edit" data-page-id="'+esc(p.id)+'">Предложить правку</button></div></article><aside class="wiki-toc"><strong>О статье</strong><p>Каждая редакция сохраняется отдельно. Предлагаемые изменения проходят проверку перед публикацией.</p><div class="wiki-toc-status"><span>Текущий статус</span><b>'+esc(statusName(p.status))+'</b></div></aside></div></div>';
+  $('page').innerHTML=html;
+}
+function emptyDraft(){return {pageId:'',revisionId:'',title:'',summary:'',categoryId:categories[0]?.id||'',content:'',sources:'',changeSummary:'Первоначальная статья',aiAssisted:false,aiModel:'',tier:'flash',task:'compose',instruction:'',result:''};}
+async function openEditor(pageId){
+  draft=emptyDraft();activate();
+  if(pageId){
+    $('page').innerHTML='<div class="wiki-loading"><span class="wiki-spinner"></span><p>Загружаем редакцию…</p></div>';
+    try{
+      const data=await cloud().wikiApi({action:'get',pageId});
+      draft.pageId=data.page.id;draft.revisionId=data.revision?.id||'';draft.title=data.revision?.title||data.page.title||'';
+      draft.summary=data.revision?.summary||data.page.summary||'';draft.categoryId=data.page.category_id||categories[0]?.id||'';
+      draft.content=data.revision?.content||'';draft.sources=(data.sources||[]).map((s)=>s.wiki_sources?.url||'').filter(Boolean).join('\n');
+      draft.changeSummary='Предложение новой редакции';
+    }catch(e){toast(e.message);return loadHome();}
+  }
+  renderEditor();
+  cloud().wikiAiStatus().then((q)=>{quota=q;refreshQuota();}).catch(()=>{quota=null;refreshQuota();});
+}
+function quotaText(tier){
+  const row=quota?.tiers?.find((x)=>x.tier===tier);if(!row)return 'Лимит загружается';
+  return formatWikiQuota(row.used?.daily,row.limit?.daily_limit)+' сегодня · '+formatWikiQuota(row.used?.monthly,row.limit?.monthly_limit)+' за месяц';
+}
+function refreshQuota(){
+  const node=$('wiki-ai-status');if(!node)return;
+  node.innerHTML='<div class="wiki-ai-status-head"><span class="wiki-ai-spark">✦</span><strong>Slovo AI</strong><span class="wiki-ai-separate">Отдельные лимиты</span></div><div class="wiki-quota-list"><div><b>Flash</b><span>'+esc(quotaText('flash'))+'</span></div><div><b>Pro</b><span>'+esc(quotaText('pro'))+'</span></div><div><b>Ultra</b><span>'+esc(quotaText('ultra'))+'</span></div></div><div class="wiki-provider-note '+(quota?.providerReady?'ready':'pending')+'">'+(quota?.providerReady?'Модельный шлюз подключён.':'AI-шлюз ожидает production-провайдера.')+'</div>';
+}
+function renderEditor(){
+  activate();
+  const opts=categories.map((c)=>'<option value="'+esc(c.id)+'" '+(c.id===draft.categoryId?'selected':'')+'>'+esc(c.title)+'</option>').join('');
+  let html='<div class="wiki-shell wiki-editor-shell"><div class="wiki-editor-top"><button class="wiki-back" data-wiki-action="home">← Назад</button><div><span class="wiki-draft-state">● Черновик</span><span class="wiki-save-hint">Изменения сохраняются только после твоего действия</span></div></div>';
+  html+='<div class="wiki-editor-head"><div><div class="wiki-eyebrow">SLOVO WIKI · EDITOR</div><h1>'+(draft.pageId?'Новая редакция':'Создать статью')+'</h1><p>Пиши самостоятельно или попроси Slovo AI подготовить вариант. Результат можно проверить перед вставкой.</p></div><button class="wiki-button primary" data-wiki-action="save">Сохранить черновик</button></div>';
+  html+='<div class="wiki-editor-grid"><section class="wiki-editor-main"><label class="wiki-field"><span>Название статьи</span><input id="wiki-title" maxlength="180" value="'+esc(draft.title)+'" placeholder="Например, Система падежей"></label>';
+  html+='<label class="wiki-field"><span>Краткое описание</span><input id="wiki-summary" maxlength="600" value="'+esc(draft.summary)+'" placeholder="О чём эта статья"></label><label class="wiki-field"><span>Раздел энциклопедии</span><select id="wiki-cat">'+opts+'</select></label>';
+  html+='<label class="wiki-field"><span>Содержание статьи</span><textarea id="wiki-content" rows="20" placeholder="Начни писать статью. Поддерживаются заголовки Markdown (#, ##), списки и цитаты.">'+esc(draft.content)+'</textarea></label>';
+  html+='<label class="wiki-field"><span>Источники (по одному URL в строке)</span><textarea id="wiki-sources" rows="3" placeholder="https://...">'+esc(draft.sources)+'</textarea><small>Добавляй только реальные страницы, которые подтверждают содержание.</small></label>';
+  html+='<label class="wiki-field"><span>Комментарий к редакции</span><input id="wiki-change" maxlength="600" value="'+esc(draft.changeSummary)+'"></label>';
+  html+='<div class="wiki-editor-actions"><button class="wiki-button primary" data-wiki-action="save">Сохранить черновик</button><button class="wiki-button" data-wiki-action="submit">Отправить на проверку</button></div><p class="wiki-editor-footnote">Публикация возможна только после проверки. Предложенная правка опубликованной статьи не меняет текущую версию до одобрения.</p></section>';
+  html+='<aside class="wiki-ai-panel"><div id="wiki-ai-status" class="wiki-ai-status"><p>Загружаем квоты…</p></div><div class="wiki-ai-title"><h3>Помощник редактора</h3><p>Выбери режим и задачу. Один запуск — одна операция.</p></div>';
+  html+='<div class="wiki-ai-mode-grid"><button class="wiki-ai-mode '+(draft.tier==='flash'?'active':'')+'" data-wiki-tier="flash"><span>Быстро</span><b>Стандартный</b><small>Slovo AI V1 Flash</small></button><button class="wiki-ai-mode '+(draft.tier==='pro'?'active':'')+'" data-wiki-tier="pro"><span>Экспертно</span><b>Продвинутый</b><small>Slovo AI V1 Pro</small></button></div>';
+  html+='<button class="wiki-ultra-toggle '+(draft.tier==='ultra'?'active':'')+'" data-wiki-action="ultra"><span>◈</span><div><b>Глубокое Мышление</b><small>Slovo AI V1 Ultra</small></div><span class="wiki-ultra-state">'+(draft.tier==='ultra'?'Включено':'Выключено')+'</span></button>';
+  html+='<label class="wiki-field"><span>Что сделать</span><select id="wiki-ai-task"><option value="compose">Создать текст / статью</option><option value="outline">Составить структуру</option><option value="rewrite">Переписать выделенное</option><option value="proofread">Исправить и вычитать</option><option value="expand">Расширить раздел</option><option value="review">Проверить статью</option></select></label>';
+  html+='<label class="wiki-field"><span>Инструкция для Slovo AI</span><textarea id="wiki-ai-instruction" rows="4" placeholder="Например: добавь примеры и сравни варианты…">'+esc(draft.instruction)+'</textarea></label><div class="wiki-ai-selection">Выделенный фрагмент будет передан как контекст. Ничего не заменяется автоматически.</div><button class="wiki-button ai-run" data-wiki-action="generate" '+(busy?'disabled':'')+'>✦ Сгенерировать предложение</button>';
+  html+='<div id="wiki-ai-preview" class="wiki-ai-preview" '+(draft.result?'':'hidden')+'><div class="wiki-preview-heading"><b>Предложение Slovo AI</b><span>Не опубликовано</span></div><div class="wiki-preview-text">'+markdown(draft.result)+'</div><div class="wiki-preview-actions"><button class="wiki-button primary" data-wiki-action="insert">Вставить в редактор</button><button class="wiki-button" data-wiki-action="replace">Заменить выделенное</button></div></div>';
+  if(!signedIn())html+='<div class="wiki-guest-challenge"><b>Гостевой режим</b><p>Для защиты от автоматических запросов нужна короткая проверка.</p><div id="wiki-turnstile"></div><small>Сохранение и отправка на проверку доступны после входа в аккаунт.</small></div>';
+  html+='</aside></div></div>';$('page').innerHTML=html;refreshQuota();mountCaptcha();
+}
+function syncDraft(){
+  if(!draft)return;const val=(id)=>$(id)?.value;
+  draft.title=val('wiki-title')??draft.title;draft.summary=val('wiki-summary')??'';
+  draft.categoryId=val('wiki-cat')??draft.categoryId;draft.content=val('wiki-content')??draft.content;
+  draft.sources=val('wiki-sources')??draft.sources;draft.changeSummary=val('wiki-change')??'';
+  draft.instruction=val('wiki-ai-instruction')??draft.instruction;
+}
+async function saveDraft(){
+  syncDraft();if(!signedIn()){toast('Чтобы сохранить статью, войди в аккаунт Академии.');return false;}
+  if(draft.title.trim().length<2||!draft.content.trim()){toast('Добавь название и текст статьи.');return false;}
+  const sources=parseWikiSourceLines(draft.sources);
+  try{
+    let result;
+    if(!draft.pageId){
+      result=await cloud().wikiApi({action:'create',title:draft.title,summary:draft.summary,categoryId:draft.categoryId,content:draft.content,aiAssisted:draft.aiAssisted,aiModel:draft.aiModel,sources});
+      draft.pageId=result.page.page_id;draft.revisionId=result.page.revision_id;
+    }else{
+      result=await cloud().wikiApi({action:'save',pageId:draft.pageId,title:draft.title,summary:draft.summary,content:draft.content,changeSummary:draft.changeSummary,aiAssisted:draft.aiAssisted,aiModel:draft.aiModel,sources});
+      draft.revisionId=result.revision.id;
+    }
+    toast('Черновик сохранён.');return true;
+  }catch(e){toast(e.message);return false;}
+}
+async function submitDraft(){
+  if(!await saveDraft())return;
+  try{await cloud().wikiApi({action:'submit',revisionId:draft.revisionId});toast('Материал отправлен на проверку.');resetCaptcha();await loadHome();}
+  catch(e){toast(e.message);}
+}
+async function generate(){
+  syncDraft();const text=$('wiki-content');const start=text?.selectionStart||0,end=text?.selectionEnd||0;
+  const selection=end>start?draft.content.slice(start,end):'';
+  let token='';
+  if(!signedIn()){token=window.turnstile&&captchaId!==null?window.turnstile.getResponse(captchaId)||'':'';if(!token){toast('Пройди проверку гостевого доступа.');return;}}
+  const id=crypto.randomUUID();const tier=draft.tier;const task=$('wiki-ai-task')?.value||'compose';
+  const category=categories.find((c)=>c.id===draft.categoryId)?.title||'';
+  const payload=buildWikiAiPayload({tier,task,title:draft.title,summary:draft.summary,content:draft.content,selection,instruction:draft.instruction,category,requestId:id,idempotencyKey:id,turnstileToken:token});
+  busy=true;const button=document.querySelector('[data-wiki-action="generate"]');if(button){button.disabled=true;button.textContent='Slovo работает…';}
+  try{
+    const result=await cloud().wikiAiGenerate(payload);
+    draft.result=result.text||'';draft.aiAssisted=true;draft.aiModel=result.model||WIKI_AI_MODES[tier].model;
+    const preview=$('wiki-ai-preview');if(preview){preview.hidden=false;preview.querySelector('.wiki-preview-text').innerHTML=markdown(draft.result);}
+    await cloud().wikiAiStatus().then((v)=>{quota=v;refreshQuota();}).catch(()=>{});
+    toast('Предложение подготовлено. Проверь его перед вставкой.');resetCaptcha();
+  }catch(e){toast(e.message||'Не удалось выполнить AI-запрос.');resetCaptcha();}
+  finally{busy=false;const b=document.querySelector('[data-wiki-action="generate"]');if(b){b.disabled=false;b.textContent='✦ Сгенерировать предложение';}}
+}
+function applySuggestion(replace){
+  if(!draft?.result)return;const field=$('wiki-content');if(!field)return;
+  const start=field.selectionStart||0,end=field.selectionEnd||0;
+  if(replace&&end>start)draft.content=draft.content.slice(0,start)+draft.result+draft.content.slice(end);
+  else draft.content=draft.content.trim()?draft.content.trimEnd()+'\n\n'+draft.result:draft.result;
+  field.value=draft.content;field.focus();const pos=replace&&end>start?start+draft.result.length:draft.content.length;
+  field.setSelectionRange(pos,pos);draft.result='';$('wiki-ai-preview').hidden=true;toast('Предложение вставлено. Сохрани черновик отдельно.');
+}
+async function showMine(){
+  activate();if(!signedIn()){$('page').innerHTML='<section class="wiki-empty"><h2>Мои материалы</h2><p>Войди в аккаунт, чтобы сохранять и продолжать работу над статьями.</p><button class="wiki-button primary" data-wiki-action="account">Открыть аккаунт</button></section>';return;}
+  $('page').innerHTML='<div class="wiki-loading"><span class="wiki-spinner"></span><p>Загружаем твои материалы…</p></div>';
+  try{const r=await cloud().wikiApi({action:'mine'});const items=r.pages||[];
+    $('page').innerHTML='<div class="wiki-shell"><button class="wiki-back" data-wiki-action="home">← Slovo Wiki</button><div class="wiki-section-heading"><div><div class="wiki-eyebrow">AUTHOR DESK</div><h1>Мои материалы</h1></div><button class="wiki-button primary" data-wiki-action="new">＋ Новая статья</button></div>'+
+    (items.length?'<div class="wiki-my-list">'+items.map((x)=>'<div class="wiki-my-card"><div><b>'+esc(x.revision?.title||x.page.title)+'</b><small>'+esc(statusName(x.page.status))+'</small></div><button class="wiki-button" data-wiki-action="edit" data-page-id="'+esc(x.page.id)+'">Открыть</button></div>').join('')+'</div>':'<div class="wiki-empty-inline">Сохранённых материалов пока нет.</div>')+'</div>';
+  }catch(e){$('page').innerHTML='<section class="wiki-empty"><h2>Ошибка</h2><p>'+esc(e.message)+'</p></section>';}
+}
+async function showQueue(){
+  activate();$('page').innerHTML='<div class="wiki-loading"><span class="wiki-spinner"></span><p>Загружаем очередь проверки…</p></div>';
+  try{const r=await cloud().wikiApi({action:'review-queue'});const items=r.queue||[];
+    $('page').innerHTML='<div class="wiki-shell"><button class="wiki-back" data-wiki-action="home">← Slovo Wiki</button><div class="wiki-eyebrow">MODERATION DESK</div><h1>Очередь проверки</h1><p class="wiki-lead">Проверь содержание, источники и язык. AI-материалы проходят ту же проверку, что и пользовательские.</p>'+
+    (items.length?items.map((x)=>'<section class="wiki-review-card"><div class="wiki-card-meta">Редакция '+esc(x.revision_no)+' · '+esc(new Date(x.created_at).toLocaleString('ru-RU'))+(x.ai_assisted?' · AI':'')+'</div><h2>'+esc(x.title)+'</h2><p>'+esc(x.summary||'')+'</p><div class="wiki-review-preview">'+markdown(x.content.slice(0,3500))+'</div><label class="wiki-field"><span>Комментарий проверяющего</span><input id="wiki-review-note-'+esc(x.id)+'" placeholder="Что нужно исправить или подтвердить"></label><div class="wiki-review-actions"><button class="wiki-button primary" data-wiki-action="review" data-id="'+esc(x.id)+'" data-decision="approve">Одобрить и опубликовать</button><button class="wiki-button" data-wiki-action="review" data-id="'+esc(x.id)+'" data-decision="return">Вернуть автору</button><button class="wiki-button danger" data-wiki-action="review" data-id="'+esc(x.id)+'" data-decision="reject">Отклонить</button></div></section>').join(''):'<div class="wiki-empty-inline">Очередь пуста.</div>')+'</div>';
+  }catch(e){$('page').innerHTML='<section class="wiki-empty"><h2>Нет доступа</h2><p>'+esc(e.message)+'</p></section>';}
+}
+async function onClick(event){
+  const nav=event.target.closest('[data-view="wiki"]');
+  if(nav){event.preventDefault();event.stopPropagation();event.stopImmediatePropagation();await loadHome();return;}
+  const tier=event.target.closest('[data-wiki-tier]');
+  if(tier&&draft){draft.tier=tier.dataset.wikiTier==='pro'?'pro':'flash';renderEditor();return;}
+  const node=event.target.closest('[data-wiki-action]');
+  if(!node||!$('page')?.contains(node))return;
+  const action=node.dataset.wikiAction;
+  if(action==='home'||action==='reload')return loadHome();
+  if(action==='new')return openEditor('');
+  if(action==='mine')return showMine();
+  if(action==='queue')return showQueue();
+  if(action==='open')return openArticle(node.dataset.slug);
+  if(action==='edit')return openEditor(node.dataset.pageId);
+  if(action==='account'){document.querySelector('[data-view="account"]')?.click();return;}
+  if(action==='save'){await saveDraft();return;}
+  if(action==='submit')return submitDraft();
+  if(action==='generate')return generate();
+  if(action==='insert')return applySuggestion(false);
+  if(action==='replace')return applySuggestion(true);
+  if(action==='ultra'&&draft){draft.tier=draft.tier==='ultra'?'pro':'ultra';renderEditor();return;}
+  if(action==='review'){
+    const id=node.dataset.id,decision=node.dataset.decision,note=$('wiki-review-note-'+id)?.value||'';
+    try{await cloud().wikiApi({action:'review',revisionId:id,decision,note});toast('Решение сохранено.');await showQueue();}
+    catch(e){toast(e.message);}
+  }
+}
+document.addEventListener('click',onClick,true);
+document.addEventListener('input',(event)=>{
+  if(event.target.id==='wiki-search'){clearTimeout(searchDelay);searchDelay=setTimeout(()=>search(event.target.value,$('wiki-category-filter')?.value||''),250);}
+  if(draft&&['wiki-title','wiki-summary','wiki-content','wiki-sources','wiki-change','wiki-ai-instruction'].includes(event.target.id)){
+    const value=(id)=>$(id)?.value;
+    draft.title=value('wiki-title')??draft.title;draft.summary=value('wiki-summary')||'';draft.content=value('wiki-content')??draft.content;
+    draft.sources=value('wiki-sources')??draft.sources;draft.changeSummary=value('wiki-change')||'';draft.instruction=value('wiki-ai-instruction')||'';
+  }
+});
+document.addEventListener('change',(event)=>{if(event.target.id==='wiki-category-filter')void search($('wiki-search')?.value||'',event.target.value);});
+function addNav(container,mobile){
+  if(!container||container.querySelector('[data-view="wiki"]'))return;
+  const button=document.createElement('button');button.type='button';button.dataset.view='wiki';
+  button.innerHTML=mobile?'Wiki':'<span aria-hidden="true">✦</span> Slovo Wiki';container.append(button);
+}
+addNav($('sideNav'),false);addNav($('mobileNav'),true);

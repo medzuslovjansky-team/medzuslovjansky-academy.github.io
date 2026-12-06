@@ -102,28 +102,6 @@ async function dictionaryAdminRequest<T>(payload: Record<string, unknown>): Prom
   });
   return parseResponse<T>(response);
 }
-
-
-async function wikiRequest<T>(payload: Record<string, unknown>, endpoint: 'medzu-wiki-api' | 'medzu-wiki-ai' = 'medzu-wiki-api'): Promise<T> {
-  const session = readSession();
-  let token = '';
-  if (session) {
-    try { token = (await validSession()).access_token; }
-    catch { token = session.access_token || ''; }
-  }
-  const response = await fetch(\`\${SUPABASE_URL}/functions/v1/\${endpoint}\`, {
-    method: 'POST',
-    headers: {
-      apikey: SUPABASE_PUBLISHABLE_KEY,
-      'Content-Type': 'application/json',
-      ...(token ? { Authorization: \`Bearer \${token}\` } : {}),
-    },
-    body: JSON.stringify(payload),
-    signal: AbortSignal.timeout(endpoint === 'medzu-wiki-ai' ? 110000 : 45000),
-  });
-  return parseResponse<T>(response);
-}
-
 async function loadApprovedDictionary(): Promise<{ entries: any[]; overrides: any[] }> {
   if (!configured) return { entries: [], overrides: [] };
   const headers = { apikey: SUPABASE_PUBLISHABLE_KEY };
@@ -207,14 +185,5 @@ export const cloudSync = {
     const session = await validSession();
     const rows = await dataRequest<ProgressRow[]>(`user_progress?select=state,updated_at&user_id=eq.${encodeURIComponent(session.user.id)}&limit=1`);
     return rows[0] ?? null;
-  },
-  async wikiApi(payload: Record<string, unknown>): Promise<any> {
-    return wikiRequest<any>(payload, 'medzu-wiki-api');
-  },
-  async wikiAiStatus(): Promise<any> {
-    return wikiRequest<any>({ action: 'status', tier: 'flash' }, 'medzu-wiki-ai');
-  },
-  async wikiAiGenerate(payload: Record<string, unknown>): Promise<any> {
-    return wikiRequest<any>({ ...payload, action: 'generate' }, 'medzu-wiki-ai');
   },
 };
