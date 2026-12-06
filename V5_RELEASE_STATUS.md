@@ -1,55 +1,44 @@
-# Medžuslovjansky Academy — V5.0.0 release status
+# Medžuslovjansky Academy — V5.1.0 release status
 
-**Release:** V5.0.0  
+**Release:** V5.1.0  
 **Production URL:** https://medzuslovjansky-team.github.io/medzuslovjansky-academy.github.io/  
 **Supabase project:** kfepmajcmodnzlskrnym (EU Central)
 
-## Included in this release
+## V5.0.0 base
+- Public Wiki RPC list handling fixed.
+- Admin internal Wiki AI request counters bypassed server-side; operations remain logged.
+- Role limits, max input and model-specific output budgets applied.
+- Basic Wiki AI task accepted.
+- V5.0.0 migration and Pages deployment succeeded.
 
-### Public Wiki listing
-- The wiki_search_published PostgREST RPC returns a table (array).
-- medzu-wiki-api now preserves the complete array instead of turning it into the first row.
-- Public page/category counts are derived from the published result; private drafts remain hidden.
+## V5.1.0 shared knowledge engine
+- Added `slovo_search_knowledge_hybrid` with PostgreSQL full-text and optional vector search.
+- The RPC only returns trust_status official/approved/reviewed.
+- Full-text GIN index works with a NULL embedding; no paid vector provider is required for baseline search.
+- Seeded 2,500 dictionary entries with CC BY-SA 4.0 attribution to Interslavic community dictionary / official-isv.csv. Imported rows have Russian and English glosses and POS; no example sentences. Auto-transliterated Cyrillic status is explicitly preserved.
+- Seeded 15 published Wiki articles into 31 chunks.
+- Seeded 13 approved training examples.
+- Tutor and Wiki AI now use the shared hybrid RPC.
+- Knowledge sync is an explicit admin operation with dictionary batches of 120 entries; it no longer rebuilds the corpus on every Tutor request.
+- Client reports dictionary vectorization progress and stops at 2,500 processed entries.
 
-### Wiki AI
-- Two task modes: Basic and Tool-based.
-- Basic payload validation accepts the basic task.
-- The API enforces the role-specific input budget in the database reservation function.
-- Long outputs are no longer truncated at 50,000 characters; the stored result limit is 500,000 characters.
-
-### Quotas
-- Authenticated admins present in v5_dictionary_admins bypass Academy daily/monthly request counters for all three models.
-- Admin operations remain logged and use idempotency.
-- Failed provider calls do not count as completed usage.
-- Non-admin guest/student/contributor quotas are moderated in wiki_ai_limits.
-- Individual overrides remain available through wiki_ai_limit_overrides.
-
-### Output budgets
-
-| Model | Max tokens per completion |
+## Current database counts (after migration)
+| Source | Chunks |
 |---|---:|
-| Slovo AI V1.5 Flash · Nemotron 3.5 Lightning 30B | 32,768 |
-| Slovo AI V1.5 Pro · Nemotron 3.5 Super-VL 120B | 131,072 |
-| Slovo AI V1 Ultra · Nemotron 3 Ultra 550B | 32,768 |
+| Dictionary entries | 2,500 |
+| Wiki articles | 31 |
+| Approved training examples | 13 |
+| **Total** | **2,544** |
 
-The server takes the lower of the admin-configured token budget and the model's API maximum. These are maximum completion-token ceilings, not guarantees that each response will use that many tokens.
+## Validation and remaining gate
+- Full-text-only query for dictionary:3 (opera) returned the expected sourced entry.
+- Full-text-only query for “Учебный маршрут начинающего” returned relevant Wiki chunks.
+- The database initially contained zero BGE-M3 vectors. The administrator “Обновить индекс знаний” action must finish and report 2,500/2,500 dictionary vectors before claiming semantic vectorization complete.
+- CI, TypeScript, unit tests and Pages build must pass after the Edge Function and frontend changes are committed.
+- A live NVIDIA completion and a live Cloudflare BGE-M3 batch request are separate integration checks; code build does not prove provider credentials or quota.
 
-## Database migration
-
-20261207190000_v500_wiki_ai_admin_unlimited_and_tokens.sql
-
-Applied to production Supabase. It raises the output-token column ceiling, adjusts role budgets, verifies admin membership in the reservation RPC, bypasses internal admin quotas and raises the stored AI result capacity.
-
-## Validation
-
-- Published article count and search RPC are checked against the live database.
-- Static regression tests cover RPC array preservation and Basic task acceptance.
-- GitHub CI runs the source validation, TypeScript, unit tests and production build.
-- The production Edge Function deploy is checked by its active version.
-- A live NVIDIA response still requires a real provider request; a green build alone does not prove provider availability.
-
-## Not claimed as complete
-
-- The entire V5 dictionary target of 2,000 reviewed entries is not included in this release.
-- Vector RAG corpus population and retrieval-quality evaluation are not represented as complete by this release.
-- Model weights are not fine-tuned; approved content is supplied as retrieval context.
+## Not included yet
+- Automated external research / Slovo Web.
+- Researcher job execution and sourcing workflow.
+- 200–300 item held-out benchmark and model evaluation.
+- Fine-tuning/LoRA: no model weights have been trained.
