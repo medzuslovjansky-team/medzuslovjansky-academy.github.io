@@ -546,15 +546,15 @@ function buildSlovoLessonContext(question){
 }
 function tutorPage(){
  ensureChatOwner();
- const chat=state.chat.length?state.chat:[{role:'bot',provider:'local',text:'Привет! Я Slovo Offline — локальный учебный режим Академии. Когда ты включишь Slovo AI V1.5 Flash или Pro, я буду отвечать как генеративный ИИ и использовать доступный учебный контекст. Словарь и курс остаются доступны и без внешней модели.'}];
+ const chat=state.chat.length?state.chat:[{role:'bot',provider:'local',text:'Привет! Я Slovo Offline — локальный режим Академии. При подключении Slovo AI V1.5 Flash, V1.5 Pro или V1 Ultra доступны общие знания модели и проверенная база Академии. Межславянский — основная специализация, но можно спрашивать и о других темах.'}];
  const mode=state.tutorMode||'all';
  return '<div class="eyebrow">ОБЩИЙ AI-ПОМОЩНИК · V1.5 / V1 ULTRA</div>'+
  '<h1 class="page-title">Slovo AI</h1><p class="page-sub">Два поколения моделей: V1.5 Flash и Pro для повседневных и сложных задач; V1 Ultra — для глубокого экспертного анализа.</p>'+
  '<div class="tutor-status"><div class="status-mark">S</div><div><b>Учебная память привязана к текущему аккаунту</b><p>Slovo получает только текущий диалог, выбранные материалы курса и краткую сводку твоего прогресса. Другие пользователи и их диалоги недоступны.</p></div></div>'+
- '<div class="tutor-modebar"><button class="tutor-mode '+(mode==='all'?'active':'')+'" data-action="tutor-mode" data-mode="all">Авто: язык + повседневное</button><button class="tutor-mode '+(mode==='language'?'active':'')+'" data-action="tutor-mode" data-mode="language">Межславянский</button><button class="tutor-mode '+(mode==='daily'?'active':'')+'" data-action="tutor-mode" data-mode="daily">Повседневное</button></div>'+
+ '<div class="tutor-modebar"><button class="tutor-mode '+(mode==='all'?'active':'')+'" data-action="tutor-mode" data-mode="all">Общий помощник + межславянский</button><button class="tutor-mode '+(mode==='language'?'active':'')+'" data-action="tutor-mode" data-mode="language">Межславянский</button><button class="tutor-mode '+(mode==='daily'?'active':'')+'" data-action="tutor-mode" data-mode="daily">Повседневное</button></div>'+
  nvidiaTutorCard()+
  '<section id="adminDictionaryPanel" class="card pad admin-dict-panel" hidden></section>'+
- '<div class="tutor-chat-wrap"><section class="card chat-card"><div class="chat-top"><div class="tutor-avatar">'+icon('spark')+'</div><div><h3>Slovo V1 · наставник</h3><p><span class="online-dot"></span>334 встроенных слов · '+PHRASES.length+' фраз · Flash / Pro по выбору</p></div></div>'+
+ '<div class="tutor-chat-wrap"><section class="card chat-card"><div class="chat-top"><div class="tutor-avatar">'+icon('spark')+'</div><div><h3>Slovo AI · универсальный помощник</h3><p><span class="online-dot"></span>334 черновых слов · '+PHRASES.length+' фраз · V1.5 Flash / Pro / V1 Ultra</p></div></div>'+
  '<div class="chat-messages" id="chatMessages">'+chat.map(tutorBubbleMarkup).join('')+'</div>'+
  '<form class="chat-compose" id="chatForm"><input id="chatInput" placeholder="Спроси о грамматике, словах, ошибке или любой теме…" autocomplete="off"><button class="btn btn-primary" type="submit">Отправить '+icon('arrow')+'</button></form></section>'+
  '<aside class="tutor-side-stack"><section class="card pad"><h3 style="font-size:13px;margin:0 0 8px">Межславянский</h3><div class="quick-prompt-grid"><button data-action="ask-prompt" data-prompt="Объясни разницу между винительным и родительным падежом с примерами на латинице и кириллице.">Падежи на примерах</button><button data-action="ask-prompt" data-prompt="Объясни сложные звуки č, š, ž, j и h и приведи слова.">Сложные звуки</button><button data-action="ask-prompt" data-prompt="Разбери мои недавние ошибки и предложи мини-план повторения.">Мои ошибки</button><button data-action="ask-prompt" data-prompt="Помоги составить полезную фразу на межславянском.">Полезная фраза</button></div></section>'+
@@ -617,12 +617,12 @@ async function sendChat(q){
  const userMessage={role:'user',text:q};state.chat.push(userMessage);if(state.chat.length>40)state.chat=state.chat.slice(-40);
  appendTutorBubble(userMessage);
  if(!useAI){const reply={role:'bot',provider:'local',text:tutorReply(q)};state.chat.push(reply);save();appendTutorBubble(reply);scrollTutorChatToBottom();return}
- const pending={role:'bot',provider:tier,text:'Slovo V1 '+modelName+' обрабатывает вопрос…'};state.chat.push(pending);save();
+ const pending={role:'bot',provider:tier,text:'Slovo AI '+modelName+' обрабатывает вопрос…'};state.chat.push(pending);save();
  const pendingNode=appendTutorBubble(pending);
  try{
   const payload=buildSlovoAiPayload({tier,message:q,history,mode:state.tutorMode||'all',lessonContext:buildSlovoLessonContext(q),studentContext:buildSlovoStudentContext()});
   const result=await window.medzuCloud.askSlovoAi(payload);
-  pending.text=String(result.answer||'Модель не вернула текст.')+'\n\n'+('Slovo V1 '+modelName)+' · '+String(result.used||'?')+'/'+String(result.limit||10)+' запросов сегодня.';
+  pending.text=String(result.answer||'Модель не вернула текст.')+'\n\n'+('Slovo AI '+modelName)+' · '+String(result.used||'?')+'/'+String(result.limit||10)+' запросов сегодня.';
   pending.provider=tier;
  }catch(error){pending.provider='local';pending.text='Slovo AI временно недоступен: '+String(error?.message||error)+'\n\nПерехожу в локальный режим.\n\n'+tutorReply(q)}
  if(state.chat.length>40)state.chat=state.chat.slice(-40);save();updateTutorBubble(pendingNode,pending);scrollTutorChatToBottom();
