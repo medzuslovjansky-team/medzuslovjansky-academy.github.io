@@ -3,10 +3,12 @@ const allowedOrigins = new Set([
   'http://localhost:5173',
   'http://127.0.0.1:5173'
 ]);
+// Default production model IDs are available through DeepInfra's OpenAI-compatible API.
+// Each tier can still be overridden with SLOVO_WIKI_*_MODEL_ID secrets.
 const MODELS = Object.freeze({
-  flash:'nvidia/nemotron-3.5-bolt-e4b',
-  pro:'nvidia/nemotron-3.5-super-vl-120b-a12b',
-  ultra:'nvidia/nemotron-3-ultra-550b-a55b'
+  flash:'nvidia/Nemotron-3-Nano-30B-A3B',
+  pro:'nvidia/NVIDIA-Nemotron-3-Super-120B-A12B',
+  ultra:'nvidia/NVIDIA-Nemotron-3-Ultra-550B-A55B'
 });
 const MAX_BODY_CHARS = 60000;
 const TASKS = new Set(['outline','compose','rewrite','proofread','expand','review']);
