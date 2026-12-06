@@ -1,5 +1,38 @@
 # Medžuslovjansky Academy — V4 release status
 
+**Current target release:** 4.9.0 (feature branch validation)  
+**Production until deployment:** 4.8.1  
+**Production URL:** https://medzuslovjansky-team.github.io/medzuslovjansky-academy.github.io/  
+**Supabase project:** kfepmajcmodnzlskrnym (EU Central)
+
+## V4.9.0 — implementation in validation
+
+### Tool-using AI editor
+- Agent uses the selected Pro/Ultra tier; Ultra is no longer silently overridden by Pro.
+- Ultra request carries `enable_thinking=true` and `force_nonempty_content=true` with tools.
+- Identical text replacements and unchanged metadata are rejected as no-op operations.
+- Up to six tool calls per run; document sections are read before editing.
+- Full before/after diff, changed-operation counter and honest no-change response.
+- Agent changes remain a preview until explicitly applied to editor and separately saved.
+
+### Reference corpus
+- 14 published and approved foundational articles.
+- Each article has a current approved revision and at least one linked source.
+- Mandatory editorial standard plus up to two topic-ranked reference articles are selected for AI context.
+- This is curated keyword-based retrieval, not yet vector-embedding RAG.
+
+### Wiki and Academy UI
+- Full-width Wiki editor and AI review area.
+- Markdown toolbar, text/preview mode, word/character counters.
+- Full-width change cards outside the AI side panel.
+- Global navigation, surface, form, focus and responsive refinements.
+
+### Validation gates
+- Run source checks, unit tests, type checking and production build.
+- Deploy Edge Function and verify ACTIVE version.
+- Run a signed-in browser request for Ultra tool calling and one Pro-Vision OCR request.
+- Do not claim real inference has been verified until actual NVIDIA responses succeed.
+
 **Текущая production-версия:** 4.8.1  
 **Production URL:** https://medzuslovjansky-team.github.io/medzuslovjansky-academy.github.io/  
 **Supabase project:** kfepmajcmodnzlskrnym (EU Central)
