@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { executeWikiTool, runWikiAgent } from '../supabase/functions/medzu-wiki-ai/agent-tools.ts';
+import { slugifyWikiTitle } from '../src/lib/v47-wiki.js';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 
@@ -156,8 +157,47 @@ test('Ultra tool-calling request uses the documented non-empty reasoning templat
 
 test('Reference corpus is explicitly selected and injected into AI system context', () => {
   const source=readFileSync(resolve('supabase/functions/medzu-wiki-ai/index.ts'),'utf8');
-  assert.match(source,/REFERENCE_ALWAYS_INCLUDE='redaktsionny-standart-slovo-wiki'/);
+  assert.match(source,/REFERENCE_ALWAYS_INCLUDE='redakcionnyj-standart-slovo-wiki'/);
   assert.match(source,/is_reference=eq\.true/);
   assert.match(source,/=== ЭТАЛОННЫЙ КОРПУС SLOVO WIKI ===/);
   assert.match(source,/referenceCount:references\.count/);
+});
+
+
+test('All 14 reference article titles resolve to their stored Wiki slugs', () => {
+  const cases = [
+    ['Редакционный стандарт Slovo Wiki','redakcionnyj-standart-slovo-wiki'],
+    ['Что такое межславянский язык','chto-takoe-mezhslavyanskij-yazyk'],
+    ['Алфавит и две письменности','alfavit-i-dve-pismennosti'],
+    ['Звуки и произношение','zvuki-i-proiznoshenie'],
+    ['Существительные: род, число и падеж','sushchestvitelnye-rod-chislo-i-padezh'],
+    ['Прилагательные и согласование','prilagatelnye-i-soglasovanie'],
+    ['Местоимения и обращение','mestoimeniya-i-obrashchenie'],
+    ['Глаголы: вид и время','glagoly-vid-i-vremya'],
+    ['Предлоги и управление падежом','predlogi-i-upravlenie-padezhom'],
+    ['Порядок слов и вопросы','poryadok-slov-i-voprosy'],
+    ['Словообразование и родственные формы','slovoobrazovanie-i-rodstvennye-formy'],
+    ['Как работать со словарём и вариантами','kak-rabotat-so-slovaryom-i-variantami'],
+    ['Учебный маршрут начинающего','uchebnyj-marshrut-nachinayushchego'],
+    ['Лексика и выбор слова','leksika-i-vybor-slova']
+  ];
+  for (const [title, slug] of cases) assert.equal(slugifyWikiTitle(title), slug, title);
+});
+
+test('Wiki editor keeps the AI proposal outside the editor/assistant grid', () => {
+  const source=readFileSync(resolve('src/v47-wiki.js'),'utf8');
+  const css=readFileSync(resolve('src/v47.css'),'utf8');
+  assert.match(source,/class="wiki-editor-grid wiki-editor-grid-v49"/);
+  assert.match(source,/<div id="wiki-agent-preview-root">/);
+  assert.match(source,/function renderAgentProposal\\(\\)/);
+  assert.match(css,/\\.wiki-editor-grid-v49\\{display:grid;grid-template-columns:minmax\\(0,1fr\\)/);
+  assert.match(css,/\\.wiki-agent-preview-v49\\{width:100%;max-width:none/);
+});
+
+test('A cached agent proposal preserves Ultra model and selected reference articles', () => {
+  const source=readFileSync(resolve('supabase/functions/medzu-wiki-ai/index.ts'),'utf8');
+  assert.match(source,/proposal\\.model=config\\.model/);
+  assert.match(source,/proposal\\.tier=effectiveTier/);
+  assert.match(source,/proposal\\.referenceSlugs=references\\.slugs/);
+  assert.match(source,/const stored=JSON\\.stringify\\(proposal\\)/);
 });
