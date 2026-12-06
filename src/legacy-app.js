@@ -1,6 +1,7 @@
 import { normalizeProgressState } from './lib/progress-state.js';
 import { buildSlovoAiPayload } from './lib/v4-ai.js';
 import { renderTutorMarkdown } from './lib/tutor-format.js';
+import V5_DICTIONARY from './data/dictionary-v5.json';
 
 'use strict';
 // Собственные SVG-иконки приложения — без системных эмодзи и внешних библиотек.
@@ -48,7 +49,16 @@ const RAW_WORDS=[
 ['ruka','рука','рука','существительное','moja ruka','моя рука'],['glava','глава','голова','существительное','boli me glava','у меня болит голова'],['oko','око','глаз','существительное','modro oko','голубой глаз'],['srce','срце','сердце','существительное','dobro srce','доброе сердце'],['zdravje','здравје','здоровье','существительное','zdravje jest važno','здоровье важно'],['bolěti','болети','болеть','глагол','glava boli','голова болит'],['lěkar','лекар','врач','существительное','gdě jest lěkar?','где врач?'],['pogoda','погода','погода','существительное','kakva jest pogoda?','какая погода?'],['slunce','слунце','солнце','существительное','jasno slunce','яркое солнце'],['měsec','месец','месяц; луна','существительное','novy měsec','новый месяц'],['hvězda','хвезда','звезда','существительное','daleka hvězda','далёкая звезда'],['more','море','море','существительное','modro more','синее море'],['rěka','река','река','существительное','široka rěka','широкая река'],['gora','гора','гора','существительное','vysoka gora','высокая гора'],['les','лес','лес','существительное','gusty les','густой лес'],['put','пут','путь','существительное','dobry put','хороший путь'],['most','мост','мост','существительное','stary most','старый мост'],['avto','авто','машина; автомобиль','существительное','moje avto','моя машина'],['voz','воз','поезд; транспорт','существительное','brzy voz','быстрый транспорт'],['novy','новы','новый','прилагательное','novy den','новый день'],['stary','стары','старый','прилагательное','stary grad','старый город'],['mlady','млады','молодой','прилагательное','mlady člověk','молодой человек'],['brzy','брзы','быстрый; скоро','прилагательное/наречие','brzy odgovor','быстрый ответ'],['spokojny','спокојны','спокойный','прилагательное','spokojny den','спокойный день'],['važno','важно','важно','наречие','To jest važno.','Это важно.'],['mnogo','много','много','наречие','mnogo slov','много слов'],['malo','мало','мало','наречие','malo časa','мало времени'],['vse','все','всё; все','местоимение','vse jest dobro','всё хорошо'],['něšto','њешто','что-то','местоимение','něšto novo','что-то новое'],['ničto','ничто','ничто','местоимение','ničto ne znam','ничего не знаю'],['segda','сегда','всегда','наречие','segda skupaj','всегда вместе'],['često','често','часто','наречие','često čitam','часто читаю'],['redko','редко','редко','наречие','redko govorim','редко говорю'],['sam','сам','сам','местоимение','ja sam','я сам'],['drugy','другы','другой','прилагательное','drugy den','другой день'],['jedin','једин','один','числительное','jedin den','один день'],['dva','два','два','числительное','dva slova','два слова'],['tri','три','три','числительное','tri dni','три дня'],['četyri','четыри','четыре','числительное','četyri knigi','четыре книги'],['pet','пет','пять','числительное','pet minut','пять минут']
 ];
 // Несколько опечаткоустойчивых вариантов добавлены как формы, не как самостоятельные переводы.
-const WORDS=RAW_WORDS.map((r,i)=>({id:i,lat:r[0],cy:r[1],ru:r[2],pos:r[3],example:r[4],exampleRu:r[5]}));
+const BASE_WORDS=RAW_WORDS.map((r,i)=>({id:i,lat:r[0],cy:r[1],ru:r[2],pos:r[3],example:r[4],exampleRu:r[5]}));
+const BASE_WORD_KEYS=new Set(BASE_WORDS.map(w=>String(w.lat||'').normalize('NFC').trim().toLowerCase()));
+const V5_WORDS=V5_DICTIONARY.filter(row=>!BASE_WORD_KEYS.has(String(row.latin||'').normalize('NFC').trim().toLowerCase())).map((row,i)=>({
+ id:-Math.abs(Number(row.sourceEntryId||row.id||i+1)),dbId:Number(row.sourceEntryId||row.id||0),
+ lat:String(row.latin||''),cy:String(row.cyrillic||''),ru:String(row.russian||''),
+ pos:String(row.partOfSpeech||''),example:'',exampleRu:'',english:String(row.english||''),
+ frequency:Number(row.frequency)||0,sourceUrl:String(row.sourceUrl||''),
+ sourceAttribution:String(row.sourceAttribution||''),cyrillicNote:String(row.cyrillicNote||'')
+}));
+const WORDS=BASE_WORDS.concat(V5_WORDS);
 let REMOTE_WORDS=[];
 function getDictionaryWords(){return WORDS.concat(REMOTE_WORDS)}
 function exactDictionaryKey(value){return String(value??'').normalize('NFC').trim().toLocaleLowerCase('ru')}
