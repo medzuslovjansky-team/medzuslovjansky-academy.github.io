@@ -1,10 +1,16 @@
 # Medžuslovjansky Academy — V4 release status
 
-**Текущая версия в подготовке:** 4.8.0  
+**Текущая production-версия:** 4.8.1  
 **Production URL:** https://medzuslovjansky-team.github.io/medzuslovjansky-academy.github.io/  
 **Supabase project:** kfepmajcmodnzlskrnym (EU Central)
 
-## V4.8.0 — implemented on feature branch
+## V4.8.1 — deployed to production
+
+- Отдельный каталог `dictionary_word_illustrations` для картинок встроенного словаря; public SELECT only, серверная запись через service-role.
+- Словарные карточки загружают сохранённые изображения и могут запрашивать новую иллюстрацию для любого встроенного слова.
+- FLUX-результат сохраняется в `wiki-media`, URL и prompt upsert-ятся в словарный каталог.
+
+## V4.8.0 — deployed to production
 
 ### Slovo Wiki
 - Главная — библиотека знаний с категориями, поиском и карточками статей.
@@ -31,12 +37,12 @@
 - Global visual consistency, focus indicators, responsive surfaces, nav and forms.
 - Offline cache namespace bumped to V4.8.
 
-## Validation still required before release
+## Validation still required after release
 - GitHub CI: syntax/tests/type-check/build.
-- Supabase Edge Function deploy and active version verification.
-- Signed-in smoke tests for (a) text agent function calling, (b) image OCR/Vision, (c) Flash → FLUX generation and Storage URL.
+- Supabase Edge Function `medzu-wiki-ai` is active, version 14.
+- Signed-in smoke tests remain: (a) tool-using article edit, (b) image OCR/Vision, (c) Flash → FLUX generation and Storage URL, (d) persistent dictionary word illustration.
 - Browser check of a generated image in article rendering and a complete edit/save/history cycle.
 - Confirm NVIDIA_API_KEY exists in Supabase Edge Function Secrets; never expose it in browser or chat.
 
 ## Release policy
-Do not claim the NVIDIA API works end-to-end until the three smoke tests have returned actual successful responses. No AI operation may publish an article automatically.
+Do not claim the NVIDIA API works end-to-end until the four signed-in smoke tests have returned actual successful responses. No AI operation may publish an article automatically.
