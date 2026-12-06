@@ -1,63 +1,42 @@
-# Medžuslovjansky Academy — V4.5 release status
+# Medžuslovjansky Academy — V4 release status
 
-**Версия:** 4.5.0  
-**Production commit:** `e708d9fe26f8516745ff578dd0c72ca8a8820c08`  
-**Pages URL:** https://medzuslovjansky-team.github.io/medzuslovjansky-academy.github.io/  
-**Релиз:** 6 декабря 2026 г.
+**Текущая версия в подготовке:** 4.8.0  
+**Production URL:** https://medzuslovjansky-team.github.io/medzuslovjansky-academy.github.io/  
+**Supabase project:** kfepmajcmodnzlskrnym (EU Central)
 
-## Реализовано
+## V4.8.0 — implemented on feature branch
 
-### Основа V4
-- Сохранены 30-дневная учебная программа и прежние разделы Academy.
-- Сохранены встроенный словарь, переводчик, озвучивание, локальный Slovo, прогресс и Supabase-интеграция.
-- Импорт и облачное восстановление используют единый валидатор прогресса.
-- Сессия Supabase хранится в sessionStorage текущей вкладки.
-- Production source maps выключены.
-- Service worker использует V4.5 cache namespace и очищает предыдущий кэш.
+### Slovo Wiki
+- Главная — библиотека знаний с категориями, поиском и карточками статей.
+- Article reader — навигационные крошки, оглавление и якоря, сведения о статье, время чтения, список источников и история редакций.
+- Markdown — заголовки, внутренние ссылки [[Статья]], внешние ссылки, изображения, списки, цитаты, код.
+- Инструментальный редактор — inspect, find, read section, replace/add section, replace exact text, update metadata.
+- Предпросмотр агентских операций отделён от применения к форме; сохранение остаётся отдельным действием.
 
-### V4.5
-- 6 новых тематических маршрутов и 18 интерактивных занятий.
-- В каждом занятии: цель, объяснение, практическое правило, примеры в двух письменностях, проверочные задания и обратная связь.
-- Результаты и лучший процент сохраняются в общем профиле.
-- За первое завершение начисляется XP; повторное прохождение не позволяет бесконечно фармить опыт.
-- Словарная лаборатория ищет по латинице, кириллице, русскому значению, примерам и части речи.
-- Интервальное повторение переиспользует существующий планировщик слов.
-- Новый прогресс проходит allowlist по 18 реальным lesson ID и ограничение оценок 0–100; данные входят в JSON backup и Supabase snapshot.
-- Новые V4.5 занятия не вызывают внешние AI API и не расходуют AI-токены.
+### NVIDIA AI
+- Flash: nvidia/nemotron-3.5-lightning-30b-a3b.
+- Pro: nvidia/nemotron-3.5-super-vl-120b-a12b (tool calling + vision/OCR).
+- Ultra fallback: nvidia/nemotron-3-ultra-550b-a55b.
+- Kimi K3.1 Pro не назначен, так как hosted API endpoint для programmatic calls недоступен.
+- Final text extraction ignores reasoning_content.
+- Image input is resized to 1024 px in the browser and sent as OpenAI-style image_url.
 
-## CI и production deployment — PASS
+### Image generation
+- Prompt translation via Nemotron Flash.
+- FLUX.1-schnell endpoint; 1024×1024, cfg_scale 0, steps 4.
+- Public Supabase Storage bucket wiki-media created (5 MB cap; JPEG/PNG/WebP).
+- Uploads go through the Edge Function using the server-side service key; no client bucket listing/upload privileges granted.
 
-### Pull Request CI
-Run [47619941620](https://github.com/medzuslovjansky-team/medzuslovjansky-academy.github.io/actions/runs/47619941620):
-- `npm audit --audit-level=high`: 0 vulnerabilities.
-- `npm run check`: 21/21 tests.
-- `npx tsc --noEmit`: pass.
-- `npm run build`: pass.
+### Academy UI
+- Global visual consistency, focus indicators, responsive surfaces, nav and forms.
+- Offline cache namespace bumped to V4.8.
 
-### Production
-Run [47620198835](https://github.com/medzuslovjansky-team/medzuslovjansky-academy.github.io/actions/runs/47620198835):
-- Build: success.
-- Configure Pages: success.
-- Upload Pages artifact: success.
-- Deploy to GitHub Pages: success.
+## Validation still required before release
+- GitHub CI: syntax/tests/type-check/build.
+- Supabase Edge Function deploy and active version verification.
+- Signed-in smoke tests for (a) text agent function calling, (b) image OCR/Vision, (c) Flash → FLUX generation and Storage URL.
+- Browser check of a generated image in article rendering and a complete edit/save/history cycle.
+- Confirm NVIDIA_API_KEY exists in Supabase Edge Function Secrets; never expose it in browser or chat.
 
-PR #1 merged в `main`. Репозиторий — project site организации, поэтому URL и Vite base содержат `/medzuslovjansky-academy.github.io/`.
-
-## Проверено в Supabase
-
-Проект `kfepmajcmodnzlskrnym` (EU Central):
-- RLS включён на `dictionary_entries` и `user_progress`.
-- Политики `user_progress` ограничивают SELECT/INSERT/UPDATE владельцем `auth.uid()`; UPDATE содержит USING и WITH CHECK.
-- Security advisor: замечаний нет.
-- Схема БД в рамках V4.5 не менялась.
-
-## Ограничения и оставшиеся ручные проверки
-
-- `package-lock.json` пока не закоммичен; CI использует pinned direct dependencies и `npm install`. Следующий инфраструктурный шаг — добавить проверенный lockfile и перейти на `npm ci`.
-- Supabase Auth Site URL и Redirect URL следует подтвердить в Dashboard на адресе выше; доступных настроек для изменения этих URL через текущую интеграцию нет.
-- Негативный RLS smoke test с двумя независимыми аккаунтами не выполнялся.
-- Gitleaks по полной истории Git и проверка HTTP security headers отдельно не выполнялись.
-- Опубликованный URL не удалось прочитать встроенным web preview; факт production deployment подтверждён GitHub Actions, но визуальную ручную проверку в браузере нужно выполнить отдельно.
-- 334 словарные записи и новые учебные формулировки остаются учебным набором и требуют редакторской вычитки специалистом по межславянскому.
-- Web Speech API — браузерная подсказка/распознавание, а не научно точная оценка акцента.
-
+## Release policy
+Do not claim the NVIDIA API works end-to-end until the three smoke tests have returned actual successful responses. No AI operation may publish an article automatically.
