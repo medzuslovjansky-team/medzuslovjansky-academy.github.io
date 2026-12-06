@@ -266,16 +266,86 @@ async function syncApprovedTrainingKnowledge(supabaseUrl,secretKey) {
   return {configured:true,indexed:payload.length,synced:payload.length};
 }
 
+async function syncReviewedDictionaryEntries(supabaseUrl,secretKey) {
+  const base=(Deno.env.get('SLOVO_WIKI_AI_BASE_URL')||'').replace(/\/+$/,'');
+  const key=Deno.env.get('SLOVO_WIKI_AI_API_KEY')||'';
+  if(!base||!key)return {configured:false,indexed:0,synced:0};
+  const entries=await restGet(supabaseUrl,secretKey,
+    'dictionary_entries?select=id,latin,cyrillic,russian,part_of_speech,example_isv,example_ru,english_gloss,source_url,source_attribution,source_entry_id&source_status=eq.reviewed&order=latin.asc&limit=5000');
+  const desired=[];
+  for(const entry of entries){
+    const latin=String(entry.latin||'').trim();
+    if(!latin)continue;
+    const content=[
+      '# '+latin,
+      'Кириллица: '+String(entry.cyrillic||''),
+      'Значение по-русски: '+String(entry.russian||''),
+      'English gloss: '+String(entry.english_gloss||''),
+      'Часть речи: '+String(entry.part_of_speech||''),
+      'Пример: '+String(entry.example_isv||''),
+      'Перевод примера: '+String(entry.example_ru||''),
+      'Атрибуция: '+String(entry.source_attribution||''),
+      'Источник: '+String(entry.source_url||'')
+    ].join('\n');
+    if(content.length<35||content.length>12000)continue;
+    desired.push({
+      source_key:'dictionary:'+String(entry.id),
+      source_kind:'dictionary_entry',
+      domain:'interslavic',
+      language:'multi',
+      title:latin+' — '+String(entry.russian||''),
+      source_slug:'reviewed-dictionary',
+      source_revision_id:null,
+      source_label:'Slovo Academy · проверенная словарная запись · '+latin,
+      source_url:String(entry.source_url||'').slice(0,2048),
+      license_label:'See source attribution',
+      trust_status:'reviewed',
+      content,
+      content_hash:await hashKnowledgeText(content),
+      metadata:{dictionary_entry_id:entry.id,source_entry_id:entry.source_entry_id||null,source_attribution:entry.source_attribution||''}
+    });
+  }
+  const existing=await restGet(supabaseUrl,secretKey,
+    'slovo_knowledge_chunks?select=source_key,content_hash&source_kind=eq.dictionary_entry&limit=6000');
+  const existingMap=new Map(existing.map(x=>[x.source_key,x.content_hash]));
+  const unchanged=desired.length===existing.length&&desired.every(x=>existingMap.get(x.source_key)===x.content_hash);
+  if(unchanged)return {configured:true,indexed:existing.length,synced:0};
+  const vectors=[];
+  for(let offset=0;offset<desired.length;offset+=12){
+    const batch=desired.slice(offset,offset+12);
+    const embedded=await cloudflareEmbeddings(batch.map(x=>x.content));
+    if(!embedded)throw new Error('knowledge_embedding_provider_unavailable');
+    vectors.push(...embedded);
+  }
+  const payload=desired.map((item,i)=>({
+    ...item,embedding:'['+vectors[i].join(',')+']',embedding_model:KNOWLEDGE_MODEL
+  }));
+  const removed=await fetch(supabaseUrl+'/rest/v1/slovo_knowledge_chunks?source_kind=eq.dictionary_entry',{
+    method:'DELETE',headers:{apikey:secretKey,Authorization:'Bearer '+secretKey}
+  });
+  if(!removed.ok)throw new Error('dictionary_knowledge_cleanup_failed');
+  for(let offset=0;offset<payload.length;offset+=40){
+    const response=await fetch(supabaseUrl+'/rest/v1/slovo_knowledge_chunks?on_conflict=source_key',{
+      method:'POST',
+      headers:{apikey:secretKey,Authorization:'Bearer '+secretKey,'Content-Type':'application/json','Prefer':'resolution=merge-duplicates,return=minimal'},
+      body:JSON.stringify(payload.slice(offset,offset+40))
+    });
+    if(!response.ok)throw new Error('dictionary_knowledge_write_failed');
+  }
+  return {configured:true,indexed:payload.length,synced:payload.length};
+}
+
 async function retrieveSemanticKnowledge(supabaseUrl,secretKey,message,mode) {
   const base=(Deno.env.get('SLOVO_WIKI_AI_BASE_URL')||'').replace(/\/+$/,'');
   const key=Deno.env.get('SLOVO_WIKI_AI_API_KEY')||'';
   if(!base||!key)return {context:'',count:0,synced:0,configured:false};
   try{
-    const [wikiSync,trainingSync]=await Promise.all([
+    const [wikiSync,trainingSync,dictionarySync]=await Promise.all([
       syncPublishedWikiKnowledge(supabaseUrl,secretKey),
-      syncApprovedTrainingKnowledge(supabaseUrl,secretKey)
+      syncApprovedTrainingKnowledge(supabaseUrl,secretKey),
+      syncReviewedDictionaryEntries(supabaseUrl,secretKey)
     ]);
-    const sync={configured:wikiSync.configured&&trainingSync.configured,indexed:Number(wikiSync.indexed||0)+Number(trainingSync.indexed||0),synced:Number(wikiSync.synced||0)+Number(trainingSync.synced||0)};
+    const sync={configured:wikiSync.configured&&trainingSync.configured&&dictionarySync.configured,indexed:Number(wikiSync.indexed||0)+Number(trainingSync.indexed||0)+Number(dictionarySync.indexed||0),synced:Number(wikiSync.synced||0)+Number(trainingSync.synced||0)+Number(dictionarySync.synced||0)};
     const embedded=await cloudflareEmbeddings([cleanText(message,1800)]);
     if(!embedded?.[0])return {context:'',count:0,synced:Number(sync.synced)||0,configured:true};
     const isLanguageMode=mode==='language'||mode==='daily';
