@@ -1,4 +1,4 @@
-const CACHE = 'medzu-academy-v510-shared-hybrid-knowledge-engine';
+const CACHE = 'medzu-academy-v511-tutor-admin-unlimited';
 self.addEventListener('install', event => { event.waitUntil((async () => { const cache = await caches.open(CACHE); await cache.addAll(['./', './manifest.webmanifest', './icon.svg']); await self.skipWaiting(); })()); });
 self.addEventListener('activate', event => { event.waitUntil((async () => { const keys = await caches.keys(); await Promise.all(keys.filter(key => key.startsWith('medzu-academy-') && key !== CACHE).map(key => caches.delete(key))); await self.clients.claim(); })()); });
 self.addEventListener('fetch', event => { const req = event.request; if (req.method !== 'GET' || new URL(req.url).origin !== self.location.origin) return; event.respondWith((async () => { try { const response = await fetch(req); if (response.ok) { const cache = await caches.open(CACHE); await cache.put(req, response.clone()); } return response; } catch { return (await caches.match(req)) || (req.mode === 'navigate' ? await caches.match('./') : Response.error()); } })()); });
