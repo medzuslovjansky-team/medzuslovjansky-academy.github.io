@@ -21,5 +21,5 @@ test('Published Wiki listing feeds the complete RPC result into page filtering',
 
 test('AI limits accept the output ceilings supported by selected models', () => {
   assert.ok(api.includes("maxOutput>(tier==='pro'?131072:32768)"));
-  assert.match(api, /const daily=Number\\(body\\?\\.dailyLimit\\).*maxOutput=Number\\(body\\?\\.maxOutputTokens\\)/);
+  assert.ok(api.includes("const daily=Number(body?.dailyLimit),monthly=Number(body?.monthlyLimit),maxInput=Number(body?.maxInputChars),maxOutput=Number(body?.maxOutputTokens)"));
 });
