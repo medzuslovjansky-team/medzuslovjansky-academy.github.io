@@ -48,10 +48,10 @@ function executeWikiTool(doc: any, name: string, args: any) {
   }
   if (name === 'get_section') {
     const s=findSectionRange(content,args.heading);
-    return s.error?{ok:false,error:s.error}:{ok:true,heading:s.headingLine,content:s.text};
+    return 'error' in s ? {ok:false,error:s.error} : {ok:true,heading:s.headingLine,content:s.text};
   }
   if (name === 'replace_section') {
-    const s=findSectionRange(content,args.heading); if(s.error)return {ok:false,error:s.error};
+    const s=findSectionRange(content,args.heading); if('error' in s)return {ok:false,error:s.error};
     const proposed=String(args.content||'').trim(); if(!proposed)return {ok:false,error:'Нельзя заменить раздел пустым содержимым.'};
     const title=s.headingLine.replace(/^#{1,3}\s+/,'').trim().toLocaleLowerCase();
     const first=proposed.split('\n',1)[0].trim().replace(/^#{1,3}\s+/,'').toLocaleLowerCase();
@@ -67,7 +67,7 @@ function executeWikiTool(doc: any, name: string, args: any) {
     if(headingInfo(content).some(h=>h.title.toLocaleLowerCase()===title.toLocaleLowerCase()))return {ok:false,error:'Такой раздел уже существует.'};
     const block='## '+title+'\n\n'+String(args.content||'').trim(); let next='';
     if(String(args.after_heading||'').trim()){
-      const s=findSectionRange(content,args.after_heading); if(s.error)return {ok:false,error:s.error};
+      const s=findSectionRange(content,args.after_heading); if('error' in s)return {ok:false,error:s.error};
       next=[...s.lines.slice(0,s.end),'\n'+block,...s.lines.slice(s.end)].join('\n');
     } else next=content.trimEnd()+'\n\n'+block;
     next=next.replace(/\n{3,}/g,'\n\n'); if(next.length>50000)return {ok:false,error:'Статья превысит допустимый размер.'};
@@ -102,19 +102,19 @@ export async function runWikiAgent(args: {
   callModel: (messages:any[], maxTokens:number, options?:any)=>Promise<Response>;
 }) {
   const {messages,document,tier,maxTokens,callModel}=args;
-  const history=[...messages,{role:'system',content:'Ты — агент-редактор Slovo Wiki. Сначала вызови inspect_article. Затем используй find_in_article/get_section для проверки мест и replace_section/add_section/replace_text/update_metadata для реальных правок. Не пиши целую статью вместо вызова инструментов. Не создавай факты, фонетические примеры, цитаты или источники от себя. Неподтверждённое отмечай в reviewNotes и не выдумывай замену. Не добавляй URL и не объявляй источники проверенными. Максимум три вызова инструментов. В конце верни только JSON с полями summary, changeSummary и reviewNotes (массив строк).'}];
+  const history=[...messages,{role:'system',content:'Ты — агент-редактор Slovo Wiki. Сначала вызови inspect_article. Затем используй find_in_article/get_section для проверки мест и replace_section/add_section/replace_text/update_metadata для реальных правок. Не пиши целую статью вместо вызова инструментов. Не создавай факты, фонетические примеры, цитаты или источники от себя. Неподтверждённое отмечай в reviewNotes и не выдумывай замену. Не добавляй URL и не объявляй источники проверенными. Максимум пять вызовов инструментов. В конце верни только JSON с полями summary, changeSummary и reviewNotes (массив строк).'}];
   const operations:any[]=[]; let callsUsed=0;
   for(let turn=0;turn<6;turn++){
-    const allow=callsUsed<3,options={tools:allow?WIKI_AGENT_TOOLS:undefined,
+    const allow=callsUsed<5,options={tools:allow?WIKI_AGENT_TOOLS:undefined,
       toolChoice:turn===0?{type:'function',function:{name:'inspect_article'}}:allow?'auto':'none',
       parallelToolCalls:false,timeoutMs:allow?22000:30000};
-    const response=await callModel(history,allow?Math.min(maxTokens,500):maxTokens,options);
+    const response=await callModel(history,allow?Math.min(maxTokens,1800):maxTokens,options);
     if(!response.ok)throw new Error('Модель не смогла выполнить инструментальную операцию (HTTP '+response.status+').');
     const result=await response.json(),message=result?.choices?.[0]?.message,calls=Array.isArray(message?.tool_calls)?message.tool_calls:[];
     if(calls.length&&allow){
       history.push({role:'assistant',content:message.content??null,tool_calls:calls});
       for(const call of calls){
-        if(callsUsed>=3){history.push({role:'tool',tool_call_id:call.id,content:JSON.stringify({ok:false,error:'Лимит инструментальных шагов достигнут.'})});continue;}
+        if(callsUsed>=5){history.push({role:'tool',tool_call_id:call.id,content:JSON.stringify({ok:false,error:'Лимит инструментальных шагов достигнут.'})});continue;}
         const name=call?.function?.name||''; let parsed:any={};
         try{parsed=JSON.parse(call?.function?.arguments||'{}');}catch{}
         const result=executeWikiTool(document,name,parsed);
