@@ -39,7 +39,7 @@ export function buildWikiAiPayload({ tier = 'flash', task = 'compose', title = '
   if (!['outline', 'compose', 'rewrite', 'proofread', 'expand', 'review', 'agent'].includes(task)) throw new TypeError('Неизвестная задача редактора.');
   if (!requestId || !idempotencyKey) throw new TypeError('Для AI-операции необходим idempotency key.');
   const safeImage = String(image ?? '').trim();
-  if (safeImage && (tier === 'flash' || safeImage.length > 5200000 || !/^data:image\\/(?:jpeg|png|webp);base64,[A-Za-z0-9+/]+={0,2}$/.test(safeImage))) {
+  if (safeImage && (tier === 'flash' || safeImage.length > 5200000 || !/^data:image\/(?:jpeg|png|webp);base64,[A-Za-z0-9+/]+={0,2}$/.test(safeImage))) {
     throw new TypeError('Для изображения выбери Pro/Ultra и приложи JPEG, PNG или WebP до 1024 px.');
   }
   const payload = {
