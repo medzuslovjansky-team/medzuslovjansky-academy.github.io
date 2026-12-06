@@ -3,12 +3,12 @@ const allowedOrigins = new Set([
   'http://localhost:5173',
   'http://127.0.0.1:5173'
 ]);
-// Default production model IDs are available through DeepInfra's OpenAI-compatible API.
-// Each tier can still be overridden with SLOVO_WIKI_*_MODEL_ID secrets.
+// Cloudflare Workers AI models available on the Workers Free plan.
+// Tiers are quality presets, not separate guaranteed service levels.
 const MODELS = Object.freeze({
-  flash:'nvidia/Nemotron-3-Nano-30B-A3B',
-  pro:'nvidia/NVIDIA-Nemotron-3-Super-120B-A12B',
-  ultra:'nvidia/NVIDIA-Nemotron-3-Ultra-550B-A55B'
+  flash:'@cf/zai-org/glm-4.7-flash',
+  pro:'@cf/google/gemma-4-26b-a4b-it',
+  ultra:'@cf/nvidia/nemotron-3-120b-a12b'
 });
 const MAX_BODY_CHARS = 60000;
 const TASKS = new Set(['outline','compose','rewrite','proofread','expand','review']);
@@ -104,7 +104,8 @@ function modelConfig(tier){
   if(providerMode==='production'&&env==='production'){
     const base=(Deno.env.get('SLOVO_WIKI_AI_BASE_URL')||'').replace(/\/+$/,'');
     const key=Deno.env.get('SLOVO_WIKI_AI_API_KEY')||'';
-    if(!base||!key||base.startsWith('https://integrate.api.nvidia.com'))return {ready:false,trial:false,reason:'production_provider_required',model};
+    if(!base||!key||base!=='https://api.cloudflare.com/client/v4/accounts/5b65062af05e1b1ad5d49ce18ce009d3/ai/v1')return {ready:false,trial:false,reason:'cloudflare_provider_required',model};
+    if(!model.startsWith('@cf/'))return {ready:false,trial:false,reason:'cloudflare_model_required',model};
     return {ready:true,trial:false,base,key,model};
   }
   return {ready:false,trial:false,reason:'provider_not_configured',model};
@@ -164,7 +165,7 @@ function retryDelay(value){
 async function providerCall(config,messages,tier,maxTokens){
   const body={
     model:config.model,messages,temperature:tier==='flash'?0.45:0.25,top_p:0.9,
-    max_tokens:maxTokens,chat_template_kwargs:{enable_thinking:tier==='ultra'},stream:false
+    max_tokens:maxTokens,stream:false
   };
   let response=await fetch(config.base+'/chat/completions',{
     method:'POST',headers:{Authorization:'Bearer '+config.key,'Content-Type':'application/json'},body:JSON.stringify(body),signal:AbortSignal.timeout(tier==='ultra'?90000:tier==='pro'?60000:35000)
