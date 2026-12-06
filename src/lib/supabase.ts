@@ -173,8 +173,34 @@ export const cloudSync = {
   async getSlovoAiStatus(): Promise<{ accessAllowed: boolean; flashConfigured: boolean; proConfigured: boolean; ultraConfigured: boolean; dailyLimit: number; knowledgeConfigured?: boolean; knowledgeSyncAllowed?: boolean }> {
     return slovoAiRequest<{ accessAllowed: boolean; flashConfigured: boolean; proConfigured: boolean; ultraConfigured: boolean; dailyLimit: number; knowledgeConfigured?: boolean; knowledgeSyncAllowed?: boolean }>({ action: 'status' });
   },
-  async syncSlovoKnowledge(): Promise<{ indexed: number; synced: number; provider: string }> {
-    return slovoAiRequest<{ indexed: number; synced: number; provider: string }>({ action: 'knowledge-sync' });
+  async syncSlovoKnowledge(onProgress?: (progress: {
+    indexed: number; synced: number; provider: string;
+    dictionaryTotal: number; dictionaryProcessed: number; dictionaryRemaining: number;
+    dictionarySynced: number; wikiSynced: number; trainingSynced: number;
+    semanticAvailable: boolean; complete: boolean;
+  }) => void): Promise<{
+    indexed: number; synced: number; provider: string;
+    dictionaryTotal: number; dictionaryProcessed: number; dictionaryRemaining: number;
+    dictionarySynced: number; wikiSynced: number; trainingSynced: number;
+    semanticAvailable: boolean; complete: boolean;
+  }> {
+    let latest: {
+      indexed: number; synced: number; provider: string;
+      dictionaryTotal: number; dictionaryProcessed: number; dictionaryRemaining: number;
+      dictionarySynced: number; wikiSynced: number; trainingSynced: number;
+      semanticAvailable: boolean; complete: boolean;
+    } = {
+      indexed: 0, synced: 0, provider: 'PostgreSQL full-text only',
+      dictionaryTotal: 0, dictionaryProcessed: 0, dictionaryRemaining: 0,
+      dictionarySynced: 0, wikiSynced: 0, trainingSynced: 0,
+      semanticAvailable: false, complete: true
+    };
+    for (let batch = 0; batch < 24; batch += 1) {
+      latest = await slovoAiRequest<typeof latest>({ action: 'knowledge-sync' });
+      onProgress?.(latest);
+      if (latest.complete || latest.dictionarySynced === 0 || !latest.semanticAvailable) break;
+    }
+    return latest;
   },
   async askSlovoAi(payload: { tier: 'flash' | 'pro' | 'ultra'; message: string; history?: Array<{ role: 'user' | 'assistant'; content: string }>; mode?: 'all' | 'language' | 'daily'; lessonContext?: string; studentContext?: string }): Promise<{ answer: string; tier: 'flash' | 'pro' | 'ultra'; used: number; limit: number; resetAt?: string | null; model: string; trainingExamplesUsed: number }> {
     return slovoAiRequest<{ answer: string; tier: 'flash' | 'pro' | 'ultra'; used: number; limit: number; resetAt?: string | null; model: string; trainingExamplesUsed: number }>({ ...payload, action: 'ask' });
