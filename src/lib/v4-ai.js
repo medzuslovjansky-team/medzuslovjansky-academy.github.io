@@ -1,5 +1,5 @@
 export const SLOVO_AI_MODELS = Object.freeze({
-  flash: 'nvidia/nemotron-3.5-bolt-e4b',
+  flash: 'nvidia/nemotron-3.5-lightning-30b-a3b',
   pro: 'nvidia/nemotron-3.5-super-vl-120b-a12b',
   ultra: 'nvidia/nemotron-3-ultra-550b-a55b',
 });
@@ -56,7 +56,7 @@ export function buildSlovoAiPayload({
 export function getSlovoAiStatus({ enabled, signedIn, tier = 'flash', flashConfigured, proConfigured, ultraConfigured } = {}) {
   if (!signedIn) return { state: 'sign-in-required', label: 'Войди в аккаунт, чтобы подключить Slovo AI.' };
   const configured = tier === 'ultra' ? ultraConfigured === true : tier === 'pro' ? proConfigured === true : flashConfigured === true;
-  const modelName = tier === 'ultra' ? 'Ultra' : tier === 'pro' ? 'Pro' : 'Flash';
+  const modelName = tier === 'ultra' ? 'V1 Ultra' : 'V1.5 ' + (tier === 'pro' ? 'Pro' : 'Flash');
   if (!configured) return { state: 'waiting-for-key', label: tier === 'ultra' ? 'Slovo V1 Ultra доступна только доверенным аккаунтам.' : tier === 'pro' ? 'Slovo V1 Pro ещё не настроен.' : 'Slovo V1 Flash ждёт серверный API-ключ.' };
-  return enabled ? { state: 'enabled', label: 'Slovo V1 ' + modelName + ' включён.' } : { state: 'offline', label: 'Slovo Offline · внешняя модель выключена.' };
+  return enabled ? { state: 'enabled', label: 'Slovo AI ' + (tier === 'ultra' ? 'V1 Ultra' : 'V1.5 ' + modelName) + ' включён.' } : { state: 'offline', label: 'Slovo Offline · внешняя модель выключена.' };
 }
