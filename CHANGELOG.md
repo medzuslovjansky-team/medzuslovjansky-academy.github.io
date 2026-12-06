@@ -1,5 +1,18 @@
 # Changelog
 
+## V4.8.0 — Slovo Wiki Knowledge Workspace & NVIDIA AI (in validation)
+- Wiki главная перестроена как библиотека знаний: категории, поиск, article cards и редакционные подсказки.
+- Страница статьи получила breadcrumb, оглавление по заголовкам, время чтения, счётчик слов, метаданные редакции, источники и историю.
+- Markdown поддерживает внутренние Wiki-ссылки, внешние ссылки, изображения, списки, цитаты, inline code и fenced code blocks.
+- Slovo AI tool agent вынесен в отдельный модуль; агент использует NVIDIA Nemotron Super-VL Pro и может осматривать документ, находить фрагменты, читать/заменять/добавлять разделы и обновлять метаданные.
+- Агентские изменения остаются в предварительной копии и требуют отдельных действий «Применить к редактору» и «Сохранить черновик».
+- Мультимодальный режим уменьшает входное изображение до 1024 px и передаёт его в OpenAI-compatible Vision format.
+- Пайплайн иллюстраций: Nemotron Flash переводит prompt на английский, FLUX.1-schnell генерирует JPEG 1024×1024, Supabase Storage сохраняет файл в публичном bucket wiki-media.
+- NVIDIA model IDs: Lightning 30B A3B (Flash), Super-VL 120B A12B (Pro), Nemotron 3 Ultra 550B A55B (Ultra fallback).
+- Kimi K3.1 Pro не подключён: NVIDIA пока не предоставляет программный API endpoint для этого варианта.
+- Глобальная UI-полировка: общая система поверхностей, focus states, навигация, формы, адаптивность и обновлённый offline cache namespace.
+- CI tests, type check and production build must pass before merge and deploy.
+
 ## V4.7.0 — Slovo Wiki & AI Editor (deployed 2026-12-06)
 - Полная Wiki-схема: категории, страницы, редакции, источники и аудит модерации.
 - Публичное чтение ограничено опубликованными редакциями через RLS.
@@ -16,6 +29,6 @@
 - Hardened server-side tutor access and model-tier gating.
 
 ## V4.5.0 — Slovo V1 AI and learning routes
-- Flash/Pro tutor, student context, curated examples and admin review.
+- Flash/Pro tutor, curated examples, student context and admin review.
 - Six thematic learning routes and 18 interactive lessons.
 - Dictionary learning lab and spaced review.
