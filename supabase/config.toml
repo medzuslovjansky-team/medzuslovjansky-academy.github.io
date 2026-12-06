@@ -11,3 +11,7 @@ verify_jwt = false
 [functions.medzu-wiki-ai]
 # Supports authenticated users and tightly quota-limited guest sessions.
 verify_jwt = false
+
+[functions.medzu-wiki-research]
+# The handler performs Supabase Auth and administrator checks itself.
+verify_jwt = false
