@@ -232,7 +232,13 @@ Deno.serve(async(req)=>{
     const action=clean(body?.action||'run',24);
     if(action==='list'){
       const jobs=await restJson(url,secret,'wiki_research_jobs?select=id,topic,instructions,status,preferred_tier,draft_page_id,source_manifest,result_summary,error_code,created_at,updated_at&order=created_at.desc&limit=50');
-      return json(200,{jobs:Array.isArray(jobs)?jobs:[]},cors);
+      const draftIds=[...new Set((Array.isArray(jobs)?jobs:[]).map(x=>x.draft_page_id).filter(Boolean))];
+      let draftMap=new Map();
+      if(draftIds.length){
+        const pages=await restJson(url,secret,'wiki_pages?select=id,slug,title,status&id=in.('+draftIds.join(',')+')');
+        draftMap=new Map((Array.isArray(pages)?pages:[]).map(x=>[x.id,x]));
+      }
+      return json(200,{jobs:(Array.isArray(jobs)?jobs:[]).map(x=>({...x,draft:draftMap.get(x.draft_page_id)||null}))},cors);
     }
     if(action!=='run')return json(400,{error:'unknown_action'},cors);
 
