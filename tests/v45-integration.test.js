@@ -79,11 +79,11 @@ test('Offline PWA cache changes for the V4.8.0 Wiki release', () => {
   const sw = read('public/sw.js');
   assert.match(sw, /medzu-academy-v490-wiki-reference-ultra/);
 });
-test('The app presents itself as V4.9.0 with consistent release metadata', () => {
+test('The app presents itself as V5.0.0 with consistent release metadata', () => {
   const pkg = JSON.parse(read('package.json'));
   const manifest = read('public/manifest.webmanifest');
   const index = read('index.html');
-  assert.equal(pkg.version, '4.9.0');
+  assert.equal(pkg.version, '5.0.0');
   assert.match(manifest, /V4\.9\.0/);
   assert.match(index, /Medžuslovjansky Academy · V4\.9\.0/);
 });
