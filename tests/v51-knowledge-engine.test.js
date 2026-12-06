@@ -64,7 +64,7 @@ test('admin indexing UI can run multiple batches and report progress',()=>{
   assert.match(client,/async syncSlovoKnowledge\(onProgress\?/);
   assert.match(client,/batch < 24/);
   assert.match(client,/onProgress\?\.\(latest\)/);
-  assert.match(client,/latest\\.complete/);
+  assert.ok(client.includes('if (latest.complete'));
 });
 
 test('Tutor admin quota bypass is server-verified and remains logged',()=>{
