@@ -167,6 +167,10 @@ async function providerCall(config,messages,tier,maxTokens){
     model:config.model,messages,temperature:tier==='flash'?0.45:0.25,top_p:0.9,
     max_tokens:maxTokens,stream:false
   };
+  // GLM-4.7-Flash defaults to reasoning mode; disable it for direct editor output.
+  if(config.model==='@cf/zai-org/glm-4.7-flash'){
+    body.chat_template_kwargs={enable_thinking:false};
+  }
   let response=await fetch(config.base+'/chat/completions',{
     method:'POST',headers:{Authorization:'Bearer '+config.key,'Content-Type':'application/json'},body:JSON.stringify(body),signal:AbortSignal.timeout(tier==='ultra'?90000:tier==='pro'?60000:35000)
   });
@@ -260,8 +264,19 @@ Deno.serve(async(req)=>{
       return json(502,{error:'provider_error',message:'Модель временно не ответила. Квота Wiki AI не списана.'},cors);
     }
     const result=await response.json();
-    const answer=clean(String(result?.choices?.[0]?.message?.content||'').replace(/<think>[\s\S]*?<\/think>/gi,'').trim(),50000);
+    const message=result?.choices?.[0]?.message;
+    const rawContent=message?.content;
+    const contentText=typeof rawContent==='string'?rawContent:
+      Array.isArray(rawContent)?rawContent.map((part)=>typeof part==='string'?part:typeof part?.text==='string'?part.text:'').join('\n'):
+      typeof rawContent?.text==='string'?rawContent.text:'';
+    const answer=clean(contentText.replace(/<think>[\s\S]*?<\/think>/gi,'').trim(),50000);
     if(!answer){
+      console.error('wiki_ai_empty_response',JSON.stringify({
+        model:config.model,
+        finish_reason:result?.choices?.[0]?.finish_reason||null,
+        message_keys:message&&typeof message==='object'?Object.keys(message):[],
+        usage:result?.usage||null
+      }));
       await finish(url,secret,requestId,false,config.model,null,'empty_response');reservationId='';
       return json(502,{error:'empty_response',message:'Модель вернула пустой результат. Квота Wiki AI не списана.'},cors);
     }
