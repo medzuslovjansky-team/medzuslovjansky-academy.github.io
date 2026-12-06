@@ -132,12 +132,12 @@ async function hashKnowledgeText(value) {
   return Array.from(new Uint8Array(digest)).map(x=>x.toString(16).padStart(2,'0')).join('');
 }
 function splitKnowledgeText(title,summary,content,maxChars=2400,overlap=220) {
-  const source='# '+String(title||'')+'\\n\\n'+String(summary||'')+'\\n\\n'+String(content||'').trim();
+  const source='# '+String(title||'')+'\n\n'+String(summary||'')+'\n\n'+String(content||'').trim();
   const chunks=[];let start=0;
   while(start<source.length){
     let end=Math.min(source.length,start+maxChars);
     if(end<source.length){
-      const boundary=source.lastIndexOf('\\n',end);
+      const boundary=source.lastIndexOf('\n',end);
       if(boundary>start+Math.floor(maxChars*0.55))end=boundary;
     }
     const chunk=source.slice(start,end).trim();
@@ -222,14 +222,14 @@ async function retrieveSemanticKnowledge(supabaseUrl,secretKey,message,mode) {
     const relevant=(Array.isArray(rows)?rows:[]).filter(x=>Number(x.similarity)>=0.23).slice(0,6);
     let used=0;const blocks=[];
     for(const row of relevant){
-      const block='### '+String(row.title||'Материал Академии')+'\\nИсточник: '+String(row.source_label||'Slovo Knowledge Base')+
-        (row.source_url?'\\nURL: '+String(row.source_url):'')+
-        '\\nОбласть: '+String(row.domain||'general')+' · статус: '+String(row.trust_status||'unverified')+
-        '\\nРелевантность: '+Number(row.similarity).toFixed(3)+'\\n'+String(row.content||'');
+      const block='### '+String(row.title||'Материал Академии')+'\nИсточник: '+String(row.source_label||'Slovo Knowledge Base')+
+        (row.source_url?'\nURL: '+String(row.source_url):'')+
+        '\nОбласть: '+String(row.domain||'general')+' · статус: '+String(row.trust_status||'unverified')+
+        '\nРелевантность: '+Number(row.similarity).toFixed(3)+'\n'+String(row.content||'');
       if(used+block.length>KNOWLEDGE_CONTEXT_LIMIT)break;
       blocks.push(block);used+=block.length+2;
     }
-    return {context:blocks.join('\\n\\n'),count:blocks.length,synced:Number(sync.synced)||0,configured:true};
+    return {context:blocks.join('\n\n'),count:blocks.length,synced:Number(sync.synced)||0,configured:true};
   }catch(error){
     console.warn('slovo_knowledge_retrieval_unavailable',String(error?.message||error).slice(0,180));
     return {context:'',count:0,synced:0,configured:true};
