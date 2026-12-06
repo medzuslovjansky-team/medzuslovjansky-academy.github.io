@@ -87,3 +87,22 @@
 .admin-audit-row small{display:block;color:var(--muted);font-size:9px;margin-top:2px}
 .admin-footnote{font-size:9px;color:var(--muted);margin:14px 0 0;line-height:1.6}
 @media(max-width:650px){.bubble.bot{max-width:100%}.admin-panel-head{flex-direction:column}}
+
+/* V4.5 Slovo V1 model selector and stable chat scrolling */
+.slovo-ai-heading{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap}
+.slovo-model-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:12px}
+.slovo-model-card{display:flex;flex-direction:column;align-items:flex-start;gap:6px;padding:13px;border:1px solid var(--line);border-radius:13px;background:#fff;color:var(--ink);text-align:left;cursor:pointer;min-height:122px}
+.slovo-model-card.active{border:2px solid #b7d77b;background:#f7fbef}
+.slovo-model-name{font-size:10px;font-weight:900;letter-spacing:.04em;color:#526b37;text-transform:uppercase}
+.slovo-model-card strong{font-size:13px}
+.slovo-model-card small{font-size:10px;line-height:1.55;color:var(--muted)}
+.chat-messages{overflow-anchor:none;overscroll-behavior:contain;scroll-behavior:auto}
+.bubble .md-content{white-space:normal}
+.admin-training-form{display:grid;gap:9px;padding:14px;border:1px solid var(--line);border-radius:14px;background:#fff}
+.admin-training-form label{display:grid;gap:5px;font-size:10px;font-weight:800;color:#52625a}
+.admin-training-form textarea{min-height:80px;resize:vertical}
+.training-example{border:1px solid #e4e9df;border-radius:12px;padding:11px;margin:8px 0;background:#fff}
+.training-example h4{margin:4px 0;font-size:12px}
+.training-example p{margin:4px 0;font-size:10px;line-height:1.55}
+.training-actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:8px}
+@media(max-width:680px){.slovo-model-grid{grid-template-columns:1fr}}
