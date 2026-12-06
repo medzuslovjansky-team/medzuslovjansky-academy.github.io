@@ -29,7 +29,7 @@ test('source parsing keeps unique HTTP(S) URLs only', () => {
 test('AI payload rejects invalid tiers and requires idempotency identifiers', () => {
   assert.throws(() => buildWikiAiPayload({ tier:'unknown', requestId:'1', idempotencyKey:'2' }));
   assert.throws(() => buildWikiAiPayload({ tier:'flash' }));
-  const payload = buildWikiAiPayload({ tier:'ultra', task:'review', requestId:'id', idempotencyKey:'key', content:'abc' });
+  const payload = buildWikiAiPayload({ tier:'ultra', task:'basic', requestId:'id', idempotencyKey:'key', content:'abc' });
   assert.equal(payload.tier, 'ultra');
   assert.equal(payload.task, 'review');
   assert.equal(payload.content, 'abc');
@@ -56,7 +56,7 @@ test('Wiki AI accepts a compressed image data URL only for Pro and Ultra', () =>
   });
   assert.equal(payload.image, image);
   assert.throws(() => buildWikiAiPayload({
-    tier:'flash', task:'proofread', requestId:'x', idempotencyKey:'y', image
+    tier:'flash', task:'basic', requestId:'x', idempotencyKey:'y', image
   }), /изображения/i);
   assert.throws(() => buildWikiAiPayload({
     tier:'pro', task:'proofread', requestId:'x', idempotencyKey:'y', image:'https://example.org/picture.jpg'
