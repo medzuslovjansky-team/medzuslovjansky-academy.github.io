@@ -1,7 +1,13 @@
 [functions.medzu-nvidia-tutor]
-# The handler validates the user access token with Supabase Auth because the project uses publishable keys.
 verify_jwt = false
 
 [functions.medzu-dictionary-admin]
-# The handler validates user access tokens through Supabase Auth.
+verify_jwt = false
+
+[functions.medzu-wiki-api]
+# Public reads are allowed; write/review operations validate Supabase Auth in the handler.
+verify_jwt = false
+
+[functions.medzu-wiki-ai]
+# Supports authenticated users and tightly quota-limited guest sessions.
 verify_jwt = false

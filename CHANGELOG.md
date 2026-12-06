@@ -1,16 +1,19 @@
 # Changelog
 
-## V4.5 — Slovo V1 AI
-- Разделены два режима наставника: Flash и Pro.
-- История диалога привязана к UUID текущего аккаунта.
-- В AI-запрос передаются учебный контекст, повторы и недавние ошибки.
-- Ответы форматируются Markdown-рендерером с экранированием пользовательского текста.
-- Администратор может создавать, одобрять и выгружать эталонные пары для базы знаний Slovo.
-- Flash и Pro используют отдельные серверные credentials; API-ключи не передаются клиенту.
-- Отправка и получение сообщений обновляют только окно чата, без полной перерисовки страницы.
-- Резервная копия находится в разделе «Аккаунт»; отдельный пункт «GitHub и экспорт» удалён.
+## V4.7.0 — Slovo Wiki & AI Editor (in development)
+- Полная Wiki-схема: категории, страницы, редакции, источники и аудит модерации.
+- Публичное чтение ограничено опубликованными редакциями через RLS.
+- Независимая quota ledger для Flash, Pro и Ultra в редакторе.
+- Атомарное резервирование AI-операций и возврат квоты при ошибке провайдера.
+- AI Researcher schema foundation и pgvector storage.
+- Provider gateway policy: NVIDIA Catalog только для тестирования; production endpoint конфигурируется отдельно.
+- Version numbering: Vx.x1.x2 (major.minor.patch).
 
-## Предыдущие инфраструктурные этапы
-- Платформенная миграция V4.0: GitHub Pages + Vite + Supabase Auth/Postgres/Edge Functions.
-- 30-дневный курс, словарь, переводчик, практика и прогресс.
-- Административные инструменты для словаря с журналом и откатом.
+## V4.6.0 — persistent tutor session
+- Persistent Supabase Auth session and legacy session migration.
+- Hardened server-side tutor access and model-tier gating.
+
+## V4.5.0 — Slovo V1 AI and learning routes
+- Flash/Pro tutor, student context, curated examples and admin review.
+- Six thematic learning routes and 18 interactive lessons.
+- Dictionary learning lab and spaced review.
