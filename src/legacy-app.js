@@ -412,10 +412,10 @@ function homePage(){return `
 <section class="public-feature-grid">
  <button class="public-feature-card" data-view="learn"><span class="public-feature-icon">${icon('bookopen')}</span><b>Курс и уроки</b><p>Последовательные темы, упражнения и самостоятельный темп обучения.</p><span>Перейти к урокам ↗</span></button>
  <button class="public-feature-card" data-view="dictionary"><span class="public-feature-icon">${icon('search')}</span><b>Словарь</b><p>Поиск межславянских слов, кириллических форм, значений и примеров.</p><span>Открыть словарь ↗</span></button>
- <button class="public-feature-card" data-view="translator"><span class="public-feature-icon">${icon('languages')}</span><b>Переводчик</b><p>Переводи короткие фразы и сравнивай латиницу с кириллицей.</p><span>Открыть переводчик ↗</span></button>
+ <button class="public-feature-card" data-view="translator"><span class="public-feature-icon">${icon('translate')}</span><b>Переводчик</b><p>Переводи короткие фразы и сравнивай латиницу с кириллицей.</p><span>Открыть переводчик ↗</span></button>
  <button class="public-feature-card" data-view="speak"><span class="public-feature-icon">${icon('mic')}</span><b>Произношение</b><p>Слушай примеры и тренируй понятную, естественную речь.</p><span>Тренировать речь ↗</span></button>
  <button class="public-feature-card" data-view="tutor"><span class="public-feature-icon">${icon('spark')}</span><b>Умный наставник</b><p>Задавай вопросы о грамматике, словах и построении фраз.</p><span>Спросить наставника ↗</span></button>
- <button class="public-feature-card" data-view="wiki"><span class="public-feature-icon">${icon('library')}</span><b>Slovo Wiki</b><p>Открытая энциклопедия с категориями, статьями и связанными темами.</p><span>Читать энциклопедию ↗</span></button>
+ <button class="public-feature-card" data-view="wiki"><span class="public-feature-icon">${icon('book')}</span><b>Slovo Wiki</b><p>Открытая энциклопедия с категориями, статьями и связанными темами.</p><span>Читать энциклопедию ↗</span></button>
 </section>
 <section class="public-bottom-band"><div><div class="eyebrow">ОТКРЫТЫЙ ПРОЕКТ</div><h2>Учись, проверяй, дополняй.</h2><p>Академия развивается как общедоступный образовательный ресурс. Материалы Wiki проходят редакционную проверку, а личный прогресс остаётся под контролем ученика.</p></div><button class="btn btn-primary" data-view="progress">Мой учебный прогресс ${icon('arrow')}</button></section>
 `;}
