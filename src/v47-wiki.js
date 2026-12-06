@@ -272,43 +272,108 @@ function renderEditor(){
   html+='</div>';
   $('page').innerHTML=html;refreshQuota();refreshContentStats();mountCaptcha();
 }
+
+function visualEditorToMarkdown(){
+  const root=$('wiki-content-preview');if(!root)return draft?.content||'';
+  const inline=(node)=>{
+    if(node.nodeType===3)return node.nodeValue||'';
+    if(node.nodeType!==1)return '';
+    const tag=node.tagName.toLowerCase();
+    const inside=[...node.childNodes].map(inline).join('');
+    if(tag==='br')return '\\n';
+    if(tag==='strong'||tag==='b')return '**'+inside+'**';
+    if(tag==='em'||tag==='i')return '*'+inside+'*';
+    if(tag==='code'&&node.parentElement?.tagName.toLowerCase()!=='pre')return '`'+inside+'`';
+    if(tag==='a'){
+      if(node.dataset.wikiAction==='open')return '[['+(node.textContent||inside).trim()+']]';
+      const href=node.getAttribute('href')||'';
+      return /^https?:\\/\\//i.test(href)?'['+inside+']('+href+')':inside;
+    }
+    if(tag==='img'){
+      const src=node.getAttribute('src')||'',alt=node.getAttribute('alt')||'';
+      return /^https:\\/\\//i.test(src)?'!['+alt+']('+src+')':'';
+    }
+    return inside;
+  };
+  const block=(node)=>{
+    if(node.nodeType===3)return (node.nodeValue||'').trim()?node.nodeValue:'';
+    if(node.nodeType!==1)return '';
+    const tag=node.tagName.toLowerCase(),children=[...node.childNodes];
+    const inside=children.map(block).join('');
+    const text=children.map(inline).join('').trim();
+    if(tag==='h2'||tag==='h3'||tag==='h4')return (tag==='h2'?'## ':tag==='h3'?'### ':'#### ')+text+'\\n\\n';
+    if(tag==='p')return text+'\\n\\n';
+    if(tag==='ul'||tag==='ol'){
+      const ordered=tag==='ol';
+      return children.filter(x=>x.nodeType===1&&x.tagName.toLowerCase()==='li')
+        .map((li,i)=>(ordered?(i+1)+'. ':'- ')+[...li.childNodes].map(inline).join('').trim()).join('\\n')+'\\n\\n';
+    }
+    if(tag==='li')return '- '+text+'\\n';
+    if(tag==='blockquote')return inside.trim().split('\\n').map(line=>'> '+line).join('\\n')+'\\n\\n';
+    if(tag==='pre')return '```\\n'+node.textContent+'\\n```\\n\\n';
+    if(tag==='hr')return '---\\n\\n';
+    if(tag==='figure')return children.map(block).join('');
+    if(tag==='div'||tag==='section')return inside.trim()?inside.trim()+'\\n\\n':'';
+    return inside||text;
+  };
+  return [...root.childNodes].map(block).join('').replace(/\\n{3,}/g,'\\n\\n').trim();
+}
+function rememberWikiVisualSelection(){
+  const root=$('wiki-content-preview'),selection=window.getSelection();
+  if(!root||!selection||selection.rangeCount===0)return;
+  const range=selection.getRangeAt(0);
+  if(root.contains(range.commonAncestorContainer))draft.visualRange=range.cloneRange();
+}
+document.addEventListener('selectionchange',rememberWikiVisualSelection);
 function refreshContentStats(){
-  const field=$('wiki-content'),node=$('wiki-content-stats');
-  if(!field||!node)return;
-  const content=String(field.value||'');
-  const words=content.trim()?content.trim().split(/\s+/).length:0;
+  const field=$('wiki-content'),node=$('wiki-content-stats');if(!field||!node)return;
+  const content=draft?.editorMode==='preview'?visualEditorToMarkdown():String(field.value||'');
+  if(draft)draft.content=content;
+  const words=content.trim()?content.trim().split(/\\s+/).length:0;
   node.textContent=words.toLocaleString('ru-RU')+' слов · '+content.length.toLocaleString('ru-RU')+' знаков';
 }
 function formatWikiContent(kind){
-  const field=$('wiki-content');if(!field||draft?.editorMode==='preview'){toast('Переключись в режим «Текст», чтобы форматировать.');return;}
-  const value=field.value,start=field.selectionStart??value.length,end=field.selectionEnd??start;
-  const selected=value.slice(start,end);
-  let replacement=selected,caretStart=0,caretEnd=0;
-  if(kind==='h2'||kind==='h3'||kind==='quote'||kind==='list'||kind==='number'){
+  const field=$('wiki-content');if(!field||!draft)return;
+  if(draft.editorMode==='preview'){
+    const root=$('wiki-content-preview');if(!root)return;
+    root.focus();
+    const selection=window.getSelection();
+    if(draft.visualRange&&selection){selection.removeAllRanges();selection.addRange(draft.visualRange);}
+    const commands={bold:'bold',italic:'italic',h2:'formatBlock',h3:'formatBlock',quote:'formatBlock',list:'insertUnorderedList',number:'insertOrderedList'};
+    if(commands[kind]){
+      const value=kind==='h2'?'H2':kind==='h3'?'H3':kind==='quote'?'BLOCKQUOTE':'';
+      document.execCommand(commands[kind],false,value);
+    }else if(kind==='link'){
+      const href=prompt('Вставь полный URL (https://…).');
+      if(href&&/^https?:\\/\\//i.test(href))document.execCommand('createLink',false,href);
+    }else if(kind==='image'){
+      const src=prompt('Вставь URL изображения (https://…).');
+      if(src&&/^https:\\/\\//i.test(src))document.execCommand('insertImage',false,src);
+    }
+    rememberWikiVisualSelection();syncDraft();refreshContentStats();return;
+  }
+  const value=field.value,start=field.selectionStart??value.length,end=field.selectionEnd??start,selected=value.slice(start,end);
+  let replacement=selected,caretStart=start,caretEnd=end,lineStart=start;
+  if(['h2','h3','quote','list','number'].includes(kind)){
+    lineStart=value.lastIndexOf('\\n',Math.max(0,start-1))+1;
     const prefix=kind==='h2'?'## ':kind==='h3'?'### ':kind==='quote'?'> ':kind==='number'?'1. ':'- ';
-    const lineStart=value.lastIndexOf('\n',Math.max(0,start-1))+1;
     replacement=prefix+selected;caretStart=lineStart;caretEnd=lineStart+replacement.length;
-    const updated=value.slice(0,lineStart)+replacement+value.slice(end);
-    field.value=updated;draft.content=updated;
-    field.focus();field.setSelectionRange(caretStart,caretEnd);refreshContentStats();return;
-  }
-  if(kind==='bold'||kind==='italic'){
-    const marker=kind==='bold'?'**':'*';
-    replacement=marker+selected+marker;caretStart=start+marker.length;caretEnd=caretStart+selected.length;
+  }else if(kind==='bold'||kind==='italic'){
+    const marker=kind==='bold'?'**':'*';replacement=marker+selected+marker;caretStart=start+marker.length;caretEnd=caretStart+selected.length;
   }else if(kind==='link'){
-    replacement='['+(selected||'текст ссылки')+'](https://...)';
-    caretStart=start+1;caretEnd=caretStart+(selected||'текст ссылки').length;
+    replacement='['+(selected||'текст ссылки')+'](https://...)';caretStart=start+1;caretEnd=caretStart+(selected||'текст ссылки').length;
   }else if(kind==='image'){
-    replacement='!['+(selected||'описание изображения')+'](https://...)';
-    caretStart=start+2;caretEnd=caretStart+(selected||'описание изображения').length;
+    replacement='!['+(selected||'описание изображения')+'](https://...)';caretStart=start+2;caretEnd=caretStart+(selected||'описание изображения').length;
   }
-  const updated=value.slice(0,start)+replacement+value.slice(end);
+  const updated=value.slice(0,lineStart)+replacement+value.slice(end);
   field.value=updated;draft.content=updated;field.focus();field.setSelectionRange(caretStart,caretEnd);refreshContentStats();
 }
 function syncDraft(){
   if(!draft)return;const val=(id)=>$(id)?.value;
   draft.title=val('wiki-title')??draft.title;draft.summary=val('wiki-summary')??'';
-  draft.categoryId=val('wiki-cat')??draft.categoryId;draft.content=val('wiki-content')??draft.content;
+  draft.categoryId=val('wiki-cat')??draft.categoryId;
+  draft.content=draft.editorMode==='preview'?visualEditorToMarkdown():(val('wiki-content')??draft.content);
+  const field=$('wiki-content');if(field)field.value=draft.content;
   draft.sources=val('wiki-sources')??draft.sources;draft.changeSummary=val('wiki-change')??'';
   draft.instruction=val('wiki-ai-instruction')??draft.instruction;draft.task=val('wiki-ai-task')??draft.task;draft.imagePrompt=val('wiki-ai-image-prompt')??draft.imagePrompt;
 }
