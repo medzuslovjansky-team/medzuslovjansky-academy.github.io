@@ -50,7 +50,7 @@ async function loadHome(){
   }catch(e){$('page').innerHTML='<section class="wiki-empty"><h2>Не удалось открыть Wiki</h2><p>'+esc(e.message)+'</p><button class="wiki-button" data-wiki-action="reload">Повторить</button></section>';}
 }
 function renderHome(){
-  activate();let html='<div class="wiki-shell"><section class="wiki-hero"><div class="wiki-hero-copy"><div class="wiki-eyebrow">MEDŽUSLOVJANSKY ACADEMY · KNOWLEDGE</div><h1>Slovo Wiki</h1><p>Общая энциклопедия межславянского языка, его грамматики, истории и культуры. Создавай знания вместе с Академией.</p><div class="wiki-hero-actions"><button class="wiki-button primary" data-wiki-action="new">＋ Создать статью</button><button class="wiki-button ghost" data-wiki-action="mine">Мои материалы</button>'+(admin?'<button class="wiki-button ghost" data-wiki-action="queue">Проверка</button>':'')+'</div></div><div class="wiki-hero-art"><div class="wiki-orbit orbit-one"></div><div class="wiki-orbit orbit-two"></div><div class="wiki-book-mark">S</div><span class="wiki-art-caption">Знания · Язык · Слово</span></div></section>';
+  activate();let html='<div class="wiki-shell"><section class="wiki-hero"><div class="wiki-hero-copy"><div class="wiki-eyebrow">MEDŽUSLOVJANSKY ACADEMY · KNOWLEDGE</div><h1>Slovo Wiki</h1><p>Общая энциклопедия межславянского языка, его грамматики, истории и культуры. Создавай знания вместе с Академией.</p><div class="wiki-hero-actions"><button class="wiki-button primary" data-wiki-action="new">＋ Создать статью</button><button class="wiki-button ghost" data-wiki-action="mine">Мои материалы</button>'+(admin?'<button class="wiki-button ghost" data-wiki-action="queue">Проверка</button><button class="wiki-button ghost" data-wiki-action="ai-settings">Настройки ИИ</button>':'')+'</div></div><div class="wiki-hero-art"><div class="wiki-orbit orbit-one"></div><div class="wiki-orbit orbit-two"></div><div class="wiki-book-mark">S</div><span class="wiki-art-caption">Знания · Язык · Слово</span></div></section>';
   html+='<section class="wiki-search-panel"><div class="wiki-search-box"><span>⌕</span><input id="wiki-search" placeholder="Найти статью, термин или понятие…" autocomplete="off"></div><select id="wiki-category-filter"><option value="">Все разделы</option>'+categories.map((c)=>'<option value="'+esc(c.id)+'">'+esc(c.title)+'</option>').join('')+'</select></section>';
   html+='<section class="wiki-section"><div class="wiki-section-heading"><div><div class="wiki-eyebrow">НАВИГАЦИЯ</div><h2>Разделы энциклопедии</h2></div><span>'+categories.length+' направлений</span></div><div class="wiki-category-grid">'+categories.map((c)=>'<button class="wiki-category-chip" data-wiki-category="'+esc(c.id)+'"><span>'+esc(c.title)+'</span><small>'+esc(c.description)+'</small></button>').join('')+'</div></section>';
   html+='<section class="wiki-section"><div class="wiki-section-heading"><div><div class="wiki-eyebrow">ОТКРЫТЫЕ ЗНАНИЯ</div><h2>Последние статьи</h2></div><span>'+pages.length+' материалов</span></div><div class="wiki-article-grid" id="wiki-article-grid">'+articleCards(pages)+'</div></section>';
@@ -193,6 +193,30 @@ async function showMine(){
     (items.length?'<div class="wiki-my-list">'+items.map((x)=>'<div class="wiki-my-card"><div><b>'+esc(x.revision?.title||x.page.title)+'</b><small>'+esc(statusName(x.revision?.status||x.page.status))+'</small></div><button class="wiki-button" data-wiki-action="edit" data-page-id="'+esc(x.page.id)+'">Открыть</button></div>').join('')+'</div>':'<div class="wiki-empty-inline">Сохранённых материалов пока нет.</div>')+'</div>';
   }catch(e){$('page').innerHTML='<section class="wiki-empty"><h2>Ошибка</h2><p>'+esc(e.message)+'</p></section>';}
 }
+
+const ROLE_LABELS={guest:'Гость',student:'Ученик',contributor:'Проверенный участник',admin:'Администратор'};
+const TIER_LABELS={flash:'Flash',pro:'Pro',ultra:'Ultra'};
+async function showAiSettings(){
+  activate();$('page').innerHTML='<div class="wiki-loading"><span class="wiki-spinner"></span><p>Загружаем настройки Slovo AI…</p></div>';
+  try{
+    const data=await cloud().wikiApi({action:'admin-ai-settings'});
+    const limits=data.limits||[],prompts=data.prompts||[],usage=data.usage||[];
+    let html='<div class="wiki-shell"><button class="wiki-back" data-wiki-action="home">← Slovo Wiki</button><div class="wiki-eyebrow">ADMINISTRATION</div><h1>Настройки Slovo Wiki AI</h1><p class="wiki-lead">Wiki AI имеет собственную систему квот. Лимиты учебного помощника здесь не затрагиваются.</p><h2 class="wiki-admin-heading">Квоты по ролям и моделям</h2><div class="wiki-limit-grid">';
+    html+=limits.map((x)=>'<section class="wiki-limit-card"><div class="wiki-limit-title"><b>'+esc(ROLE_LABELS[x.role]||x.role)+'</b><span>'+esc(TIER_LABELS[x.tier]||x.tier)+'</span></div>'+
+      '<label>В день<input type="number" min="0" max="10000" id="lim-day-'+esc(x.role)+'-'+esc(x.tier)+'" value="'+esc(x.daily_limit)+'"></label>'+
+      '<label>В месяц<input type="number" min="0" max="100000" id="lim-month-'+esc(x.role)+'-'+esc(x.tier)+'" value="'+esc(x.monthly_limit)+'"></label>'+
+      '<label>Вход (символов)<input type="number" min="500" max="50000" id="lim-input-'+esc(x.role)+'-'+esc(x.tier)+'" value="'+esc(x.max_input_chars)+'"></label>'+
+      '<label>Ответ (токенов)<input type="number" min="100" max="8000" id="lim-output-'+esc(x.role)+'-'+esc(x.tier)+'" value="'+esc(x.max_output_tokens)+'"></label>'+
+      '<label class="wiki-limit-enabled"><input type="checkbox" id="lim-enabled-'+esc(x.role)+'-'+esc(x.tier)+'" '+(x.enabled?'checked':'')+'> Режим активен</label>'+
+      '<button class="wiki-button primary" data-wiki-action="save-limit" data-role="'+esc(x.role)+'" data-tier="'+esc(x.tier)+'">Сохранить</button></section>').join('');
+    html+='</div><h2 class="wiki-admin-heading">Системные промпты моделей</h2><div class="wiki-prompt-grid">';
+    html+=prompts.map((x)=>'<section class="wiki-prompt-card"><div class="wiki-limit-title"><b>'+esc(TIER_LABELS[x.tier]||x.tier)+'</b><span>Версия '+esc(x.prompt_version)+'</span></div><textarea id="prompt-'+esc(x.tier)+'" rows="9">'+esc(x.system_prompt)+'</textarea><label class="wiki-limit-enabled"><input type="checkbox" id="prompt-enabled-'+esc(x.tier)+'" '+(x.enabled?'checked':'')+'> Промпт активен</label><button class="wiki-button primary" data-wiki-action="save-prompt" data-tier="'+esc(x.tier)+'">Сохранить промпт</button></section>').join('');
+    html+='</div><h2 class="wiki-admin-heading">Индивидуальное исключение</h2><section class="wiki-override-card"><p>Укажи UUID пользователя, выбери модель и назначь отдельные дневной и месячный лимиты.</p><div class="wiki-override-fields"><input id="override-user" placeholder="UUID аккаунта"><select id="override-tier"><option value="flash">Flash</option><option value="pro">Pro</option><option value="ultra">Ultra</option></select><input id="override-day" type="number" min="0" max="10000" placeholder="В день"><input id="override-month" type="number" min="0" max="100000" placeholder="В месяц"></div><button class="wiki-button" data-wiki-action="save-override">Сохранить исключение</button></section>';
+    html+='<h2 class="wiki-admin-heading">Последние AI-операции</h2><div class="wiki-usage-list">'+(usage.length?usage.map((x)=>'<div><b>'+esc(x.tier.toUpperCase())+'</b><span>'+esc(x.status)+'</span><span>'+esc(x.model||'—')+'</span><small>'+esc(new Date(x.created_at).toLocaleString('ru-RU'))+'</small></div>').join(''):'<p>Операций пока нет.</p>')+'</div></div>';
+    $('page').innerHTML=html;
+  }catch(e){$('page').innerHTML='<section class="wiki-empty"><h2>Нет доступа</h2><p>'+esc(e.message)+'</p></section>';}
+}
+
 async function showQueue(){
   activate();$('page').innerHTML='<div class="wiki-loading"><span class="wiki-spinner"></span><p>Загружаем очередь проверки…</p></div>';
   try{const r=await cloud().wikiApi({action:'review-queue'});const items=r.queue||[];
@@ -215,6 +239,7 @@ async function onClick(event){
   if(action==='mine')return showMine();
   if(action==='history')return showHistory(node.dataset.pageId);
   if(action==='queue')return showQueue();
+  if(action==='ai-settings')return showAiSettings();
   if(action==='open')return openArticle(node.dataset.slug);
   if(action==='edit')return openEditor(node.dataset.pageId);
   if(action==='account'){document.querySelector('[data-view="account"]')?.click();return;}
@@ -230,6 +255,20 @@ async function onClick(event){
     try{await cloud().wikiApi({action:'restore',pageId,revisionId});toast('Версия восстановлена новой редакцией.');await showHistory(pageId);}
     catch(e){toast(e.message);}
     return;
+  }
+  if(action==='save-limit'){
+    const role=node.dataset.role,tier=node.dataset.tier,key=role+'-'+tier;
+    try{await cloud().wikiApi({action:'admin-ai-limit',role,tier,dailyLimit:Number($('lim-day-'+key).value),monthlyLimit:Number($('lim-month-'+key).value),maxInputChars:Number($('lim-input-'+key).value),maxOutputTokens:Number($('lim-output-'+key).value),enabled:$('lim-enabled-'+key).checked});toast('Лимит сохранён.');await showAiSettings();}
+    catch(e){toast(e.message);}return;
+  }
+  if(action==='save-prompt'){
+    const tier=node.dataset.tier;
+    try{await cloud().wikiApi({action:'admin-ai-prompt',tier,systemPrompt:$('prompt-'+tier).value,enabled:$('prompt-enabled-'+tier).checked});toast('Промпт сохранён.');await showAiSettings();}
+    catch(e){toast(e.message);}return;
+  }
+  if(action==='save-override'){
+    try{await cloud().wikiApi({action:'admin-ai-override',userId:$('override-user').value,tier:$('override-tier').value,dailyLimit:Number($('override-day').value),monthlyLimit:Number($('override-month').value),enabled:true});toast('Индивидуальный лимит сохранён.');await showAiSettings();}
+    catch(e){toast(e.message);}return;
   }
   if(action==='review'){
     const id=node.dataset.id,decision=node.dataset.decision,note=$('wiki-review-note-'+id)?.value||'';

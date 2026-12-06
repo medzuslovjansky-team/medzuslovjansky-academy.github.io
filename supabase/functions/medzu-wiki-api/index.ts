@@ -175,6 +175,55 @@ Deno.serve(async(req)=>{
       const result=await rpc(url,secret,'wiki_submit_revision',{p_user_id:user.id,p_revision_id:revisionId});
       return json(200,{result},cors);
     }
+    if(action==='admin-ai-settings'){
+      if(!admin)return json(403,{error:'admin_only'},cors);
+      const [limits,prompts,usage]=await Promise.all([
+        restJson(url,secret,'wiki_ai_limits?select=role,tier,daily_limit,monthly_limit,max_input_chars,max_output_tokens,enabled&order=role.asc,tier.asc'),
+        restJson(url,secret,'wiki_ai_prompt_profiles?select=tier,prompt_version,system_prompt,enabled,updated_at&order=tier.asc'),
+        restJson(url,secret,'wiki_ai_requests?select=tier,status,input_chars,output_chars,model,error_code,created_at&order=created_at.desc&limit=100')
+      ]);
+      return json(200,{limits:Array.isArray(limits)?limits:[],prompts:Array.isArray(prompts)?prompts:[],usage:Array.isArray(usage)?usage:[]},cors);
+    }
+    if(action==='admin-ai-limit'){
+      if(!admin)return json(403,{error:'admin_only'},cors);
+      const role=['guest','student','contributor','admin'].includes(body?.role)?body.role:'';
+      const tier=['flash','pro','ultra'].includes(body?.tier)?body.tier:'';
+      const daily=Number(body?.dailyLimit),monthly=Number(body?.monthlyLimit),maxInput=Number(body?.maxInputChars),maxOutput=Number(body?.maxOutputTokens);
+      if(!role||!tier||!Number.isInteger(daily)||daily<0||daily>10000||!Number.isInteger(monthly)||monthly<0||monthly>100000||
+        !Number.isInteger(maxInput)||maxInput<500||maxInput>50000||!Number.isInteger(maxOutput)||maxOutput<100||maxOutput>8000||typeof body?.enabled!=='boolean')
+        return json(400,{error:'invalid_limit_settings'},cors);
+      const updated=await restJson(url,secret,'wiki_ai_limits?role=eq.'+role+'&tier=eq.'+tier,{
+        method:'PATCH',headers:{Prefer:'return=representation'},
+        body:JSON.stringify({daily_limit:daily,monthly_limit:monthly,max_input_chars:maxInput,max_output_tokens:maxOutput,enabled:body.enabled,updated_at:new Date().toISOString()})
+      });
+      return json(200,{limit:Array.isArray(updated)?updated[0]||null:null},cors);
+    }
+    if(action==='admin-ai-prompt'){
+      if(!admin)return json(403,{error:'admin_only'},cors);
+      const tier=['flash','pro','ultra'].includes(body?.tier)?body.tier:'';
+      const prompt=String(body?.systemPrompt??'').replace(/\u0000/g,'').trim();
+      if(!tier||prompt.length<100||prompt.length>12000||typeof body?.enabled!=='boolean')
+        return json(400,{error:'invalid_prompt_settings'},cors);
+      const current=await restJson(url,secret,'wiki_ai_prompt_profiles?select=prompt_version&tier=eq.'+tier+'&limit=1');
+      const nextVersion=(Number(current?.[0]?.prompt_version)||0)+1;
+      const updated=await restJson(url,secret,'wiki_ai_prompt_profiles?tier=eq.'+tier,{
+        method:'PATCH',headers:{Prefer:'return=representation'},
+        body:JSON.stringify({system_prompt:prompt,prompt_version:nextVersion,enabled:body.enabled,updated_by:user.id,updated_at:new Date().toISOString()})
+      });
+      return json(200,{prompt:Array.isArray(updated)?updated[0]||null:null},cors);
+    }
+    if(action==='admin-ai-override'){
+      if(!admin)return json(403,{error:'admin_only'},cors);
+      const userId=clean(body?.userId,64),tier=['flash','pro','ultra'].includes(body?.tier)?body.tier:'';
+      const daily=Number(body?.dailyLimit),monthly=Number(body?.monthlyLimit),enabled=body?.enabled!==false;
+      if(!/^[0-9a-f-]{36}$/i.test(userId)||!tier||!Number.isInteger(daily)||daily<0||daily>10000||!Number.isInteger(monthly)||monthly<0||monthly>100000)
+        return json(400,{error:'invalid_user_override'},cors);
+      const result=await restJson(url,secret,'wiki_ai_limit_overrides?on_conflict=user_id,tier',{
+        method:'POST',headers:{Prefer:'resolution=merge-duplicates,return=representation'},
+        body:JSON.stringify({user_id:userId,tier,daily_limit:daily,monthly_limit:monthly,enabled,updated_by:user.id,updated_at:new Date().toISOString()})
+      });
+      return json(200,{override:Array.isArray(result)?result[0]||null:null},cors);
+    }
     if(action==='review-queue'){
       if(!admin)return json(403,{error:'admin_only'},cors);
       const revisions=await restJson(url,secret,'wiki_revisions?select=id,page_id,revision_no,title,summary,content,change_summary,created_by,created_at,ai_assisted,ai_model&status=eq.pending_review&order=created_at.asc&limit=100');
