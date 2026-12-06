@@ -102,9 +102,10 @@ async function verifyTurnstile(req,token){
 function modelConfig(tier){
   const configuredModel=tier==='flash'?Deno.env.get('SLOVO_WIKI_FLASH_MODEL_ID'):
     tier==='pro'?Deno.env.get('SLOVO_WIKI_PRO_MODEL_ID'):Deno.env.get('SLOVO_WIKI_ULTRA_MODEL_ID');
+  const modelOverride=String(configuredModel||'').trim();
+  const model=modelOverride.startsWith('nvidia/')?modelOverride:MODELS[tier];
   const nvidiaKey=Deno.env.get('NVIDIA_API_KEY')||Deno.env.get('SLOVO_WIKI_NVIDIA_API_KEY')||'';
   if(nvidiaKey){
-    const model=configuredModel||MODELS[tier];
     return {ready:true,trial:true,provider:'nvidia',base:NVIDIA_CHAT_BASE,key:nvidiaKey,model,tier,
       supportsTools:tier==='pro',supportsVision:tier==='pro'};
   }
@@ -257,8 +258,6 @@ Deno.serve(async(req)=>{
     const effectiveTier=requestedTask==='agent'||imageInput?'pro':requestedTier;
     const tier=effectiveTier;
     const config=modelConfig(effectiveTier);
-
-    const config=modelConfig(tier);
     if(action==='status'){
       const [used,limits]=await Promise.all([
         Promise.all(['flash','pro','ultra'].map((t)=>usage(url,secret,ownerKind,ownerKey,t))),
