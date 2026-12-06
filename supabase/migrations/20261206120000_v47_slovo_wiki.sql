@@ -71,6 +71,7 @@ create table if not exists public.wiki_sources (
  created_by uuid references auth.users(id) on delete set null, created_at timestamptz not null default now()
 );
 create index if not exists wiki_sources_url_idx on public.wiki_sources(url);
+create unique index if not exists wiki_sources_url_unique_idx on public.wiki_sources(url);
 
 create table if not exists public.wiki_revision_sources (
  revision_id uuid not null references public.wiki_revisions(id) on delete cascade,
@@ -290,9 +291,10 @@ begin
  select * into v_revision from public.wiki_revisions where id=p_revision_id for update;
  if not found then raise exception 'wiki_revision_not_found' using errcode='P0002'; end if;
  select * into v_page from public.wiki_pages where id=v_revision.page_id for update;
- if v_page.created_by<>p_user_id and not exists(select 1 from public.v5_dictionary_admins a where a.user_id=p_user_id) then
-  raise exception 'wiki_page_owner_only' using errcode='42501';
+ if p_user_id is null or (v_revision.created_by<>p_user_id and not exists(select 1 from public.v5_dictionary_admins a where a.user_id=p_user_id)) then
+  raise exception 'wiki_revision_author_only' using errcode='42501';
  end if;
+ if v_page.status='archived' then raise exception 'wiki_page_archived' using errcode='55000'; end if;
  if v_revision.status<>'draft' then raise exception 'wiki_revision_not_draft' using errcode='55000'; end if;
  update public.wiki_revisions set status='pending_review' where id=p_revision_id;
  if v_page.current_revision_id is null then update public.wiki_pages set status='pending_review',updated_at=now() where id=v_page.id; end if;

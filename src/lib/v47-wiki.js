@@ -52,5 +52,5 @@ export function formatWikiQuota(used, limit) {
   const safeUsed = Math.max(0, Number(used) || 0);
   const safeLimit = Math.max(0, Number(limit) || 0);
   if (!safeLimit) return 'Недоступно';
-  return \`\${Math.min(safeUsed, safeLimit)} / \${safeLimit}\`;
+  return String(Math.min(safeUsed, safeLimit)) + ' / ' + String(safeLimit);
 }
