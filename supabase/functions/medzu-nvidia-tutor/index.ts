@@ -273,7 +273,7 @@ async function syncReviewedDictionaryEntries(supabaseUrl,secretKey) {
   const entries=await restGet(supabaseUrl,secretKey,
     'dictionary_entries?select=id,latin,cyrillic,russian,part_of_speech,example_isv,example_ru,english_gloss,source_url,source_attribution,source_entry_id&source_status=eq.reviewed&order=latin.asc&limit=5000');
   const existing=await restGet(supabaseUrl,secretKey,
-    'slovo_knowledge_chunks?select=source_key,content_hash,embedding_model&source_kind=eq.dictionary_entry&limit=6000');
+    'slovo_knowledge_chunks?select=source_key,content_hash,embedding_model&source_kind=eq.dictionary_entry&embedding=not.is.null&limit=6000');
   const existingMap=new Map(existing.map(x=>[x.source_key,{hash:x.content_hash,model:x.embedding_model}]));
   const changed=[];
   for(const entry of entries){
@@ -433,7 +433,7 @@ Deno.serve(async(req)=>{
       const dictionarySync=await syncReviewedDictionaryEntries(supabaseUrl,secretKey);
       const rows=await restGet(supabaseUrl,secretKey,'slovo_knowledge_chunks?select=id&limit=6000');
       const dictionaryTotalRows=await restGet(supabaseUrl,secretKey,'slovo_knowledge_chunks?select=id&source_kind=eq.dictionary_entry&limit=6000');
-      const dictionaryVectorRows=await restGet(supabaseUrl,secretKey,'slovo_knowledge_chunks?select=id&source_kind=eq.dictionary_entry&embedding_model=eq.'+encodeURIComponent(KNOWLEDGE_MODEL)+'&limit=6000');
+      const dictionaryVectorRows=await restGet(supabaseUrl,secretKey,'slovo_knowledge_chunks?select=id&source_kind=eq.dictionary_entry&embedding=not.is.null&embedding_model=eq.'+encodeURIComponent(KNOWLEDGE_MODEL)+'&limit=6000');
       const semanticAvailable=Boolean(Deno.env.get('SLOVO_WIKI_AI_BASE_URL')&&Deno.env.get('SLOVO_WIKI_AI_API_KEY'));
       const dictionaryTotal=Number(dictionarySync.total)||Number(dictionaryTotalRows.length)||0;
       const dictionaryRemaining=Math.max(0,dictionaryTotal-Number(dictionaryVectorRows.length||0));
