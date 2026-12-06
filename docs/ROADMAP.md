@@ -1,3 +1,14 @@
+## V4.9.0 — Ultra Agent & Reference Knowledge Engine
+- Fix server routing so Wiki agent tasks run on the account-selected Ultra tier when allowed, otherwise Pro; Vision/OCR always runs on Pro-VL.
+- Use NVIDIA Nemotron Ultra function-calling reasoning template. No silent fallback to another provider.
+- Reject no-op tool writes; record full before/after diffs and allow honest no-change outcomes.
+- Build 14 foundational, approved, source-linked reference articles and retrieve a mandatory editorial standard plus two relevant references for every Wiki AI task.
+- Rebuild Wiki editor as a full-width editorial workspace with toolbar, text/preview tabs, metrics and a full-width agent diff plan.
+- Improve visual system across the whole Academy.
+- Add regression tests for editor, references, no-op detection and Ultra tool calling.
+
+Status: **implemented on a feature branch; CI and production deployment pending**. Supabase reference articles/migration have already been applied and verified; AI invocation with the user's NVIDIA key still requires a signed-in smoke test.
+
 # Roadmap Medžuslovjansky Academy
 
 Release numbering uses Vx.x1.x2: major generation, minor capability release, patch/hotfix. Keep package metadata, UI, docs and release tags aligned.
