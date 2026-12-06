@@ -126,3 +126,18 @@ test('V5 keeps its PWA cache namespace separate from V4.5', () => {
   assert.match(worker, /medzu-academy-v5-shell/);
   assert.doesNotMatch(worker, /medzu-academy-v45-shell/);
 });
+
+
+test('V5 NVIDIA beta preference is scoped to the signed-in user and cleared on logout', () => {
+  assert.match(app, /localStorage\.setItem\('medzu_ai_provider_user',session\.user\.id\)/);
+  assert.match(app, /localStorage\.getItem\('medzu_ai_provider_user'\)===currentSession\.user\.id/);
+  assert.match(app, /localStorage\.removeItem\('medzu_ai_provider_user'\)/);
+});
+
+test('V5 quota SQL uses a single consistent target alias for atomic limit checks', () => {
+  const sql = fs.readFileSync(path.join(root, 'supabase/sql/v5_ai_usage.sql'), 'utf8');
+  assert.match(sql, /insert into public\.v5_ai_usage_daily as daily_usage/);
+  assert.match(sql, /where daily_usage\.request_count < p_daily_limit/);
+  assert.match(sql, /from public\.v5_ai_usage_daily as daily_usage/);
+  assert.doesNotMatch(sql, /as usage\b/);
+});

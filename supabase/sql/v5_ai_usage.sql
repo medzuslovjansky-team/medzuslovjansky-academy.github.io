@@ -45,7 +45,7 @@ begin
 
   if v_used is null then
     select daily_usage.request_count into v_used
-    from public.v5_ai_usage_daily as usage
+    from public.v5_ai_usage_daily as daily_usage
     where daily_usage.user_id = p_user_id and daily_usage.usage_date = v_day;
 
     return query select false, coalesce(v_used, p_daily_limit), v_reset;
