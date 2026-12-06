@@ -204,7 +204,7 @@ function renderEditor(){
   html+='<div class="wiki-editor-actions"><button class="wiki-button primary" data-wiki-action="save">Сохранить черновик</button><button class="wiki-button" data-wiki-action="submit">Отправить на проверку</button></div><p class="wiki-editor-footnote">Публикация возможна только после проверки. Предложенная правка опубликованной статьи не меняет текущую версию до одобрения.</p></section>';
   html+='<aside class="wiki-ai-panel"><div id="wiki-ai-status" class="wiki-ai-status"><p>Загружаем квоты…</p></div><div class="wiki-ai-title"><h3>Помощник редактора</h3><p>В инструментальном режиме Slovo выполняет несколько действий над копией статьи и показывает план правок.</p></div>';
   html+='<div class="wiki-ai-mode-grid"><button class="wiki-ai-mode '+(draft.tier==='flash'?'active':'')+'" data-wiki-tier="flash"><span>Быстро</span><b>Стандартный</b><small>Slovo AI V1 Flash</small></button><button class="wiki-ai-mode '+(draft.tier==='pro'?'active':'')+'" data-wiki-tier="pro"><span>Экспертно</span><b>Продвинутый</b><small>Slovo AI V1 Pro</small></button></div>';
-  html+='<button class="wiki-ultra-toggle '+(draft.tier==='ultra'?'active':'')+'" data-wiki-action="ultra" disabled><span>◈</span><div><b>Глубокое Мышление</b><small>Slovo AI V1 Ultra</small></div><span class="wiki-ultra-state">'+(draft.tier==='ultra'?'Включено':'Доступ по разрешению')+'</span></button>';
+  html+='<button class="wiki-ultra-toggle '+(draft.tier==='ultra'?'active':'')+'" data-wiki-action="ultra" '+((draft.task==='agent'||draft.imageDataUrl||quota?.ultraAllowed!==true)?'disabled':'')+'><span>◈</span><div><b>Глубокое Мышление</b><small>Slovo AI V1 Ultra</small></div><span class="wiki-ultra-state">'+(draft.tier==='ultra'?'Включено':'Доступ по разрешению')+'</span></button>';
   html+='<label class="wiki-field"><span>Что сделать</span><select id="wiki-ai-task">'+
     '<option value="agent" '+(draft.task==='agent'?'selected':'')+'>Редактировать статью инструментами</option>'+
     '<option value="compose" '+(draft.task==='compose'?'selected':'')+'>Создать текст / статью</option>'+
@@ -449,7 +449,7 @@ async function onClick(event){
   const nav=event.target.closest('[data-view="wiki"]');
   if(nav){event.preventDefault();event.stopPropagation();event.stopImmediatePropagation();await loadHome();return;}
   const tier=event.target.closest('[data-wiki-tier]');
-  if(tier&&draft){draft.tier=tier.dataset.wikiTier==='pro'?'pro':'flash';renderEditor();return;}
+  if(tier&&draft){draft.tier=(draft.task==='agent'||draft.imageDataUrl)?'pro':tier.dataset.wikiTier==='pro'?'pro':'flash';renderEditor();return;}
   const categoryNode=event.target.closest('[data-wiki-category]');
   if(categoryNode){const select=$('wiki-category-filter');if(select)select.value=categoryNode.dataset.wikiCategory;await search($('wiki-search')?.value||'',categoryNode.dataset.wikiCategory);return;}
   const node=event.target.closest('[data-wiki-action]');
@@ -474,7 +474,7 @@ async function onClick(event){
   if(action==='apply-agent')return applyAgentProposal();
   if(action==='discard-agent')return discardAgentProposal();
   if(action==='remove-image'){if(draft){draft.imageDataUrl='';draft.imageName='';renderEditor();}return;}
-  if(action==='ultra'&&draft){draft.tier=draft.tier==='ultra'?'pro':'ultra';renderEditor();return;}
+  if(action==='ultra'&&draft){if(draft.task==='agent'||draft.imageDataUrl){toast('Инструментальный режим и анализ изображений работают на NVIDIA Pro.');return;}draft.tier=draft.tier==='ultra'?'pro':'ultra';renderEditor();return;}
   if(action==='restore'){
     const pageId=node.dataset.pageId,revisionId=node.dataset.revisionId;
     if(!confirm('Создать новую опубликованную редакцию на основе этой версии?'))return;
