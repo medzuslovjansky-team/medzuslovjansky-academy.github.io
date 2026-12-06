@@ -55,10 +55,17 @@ wiki_research_jobs stores topic, instructions, status, draft page reference and 
 - AI drafts are marked and enter the same review queue as human-authored drafts.
 - Do not copy large copyrighted passages; retain metadata, links and short permissible excerpts under source licences and terms.
 
-## Rollout
-1. Review the migration and Edge Functions on a feature branch.
-2. Apply the migration after PR review, then verify table grants, RLS and RPC tests.
-3. Deploy medzu-wiki-api and medzu-wiki-ai. Keep production AI disabled until a licensed provider is configured.
-4. Deploy the static Wiki UI after backend health checks.
-5. Test guest/user quotas, replay idempotency, provider 429 release, cross-account isolation, revisions, moderation and mobile behavior.
-6. Index only approved current revisions. Do not embed draft or pending content into student-facing retrieval.
+## Production rollout — 2026-12-06
+- PR #6 merged into main as `816d231d43d96e39563fcdf1db79ea590327f054`.
+- Applied database migrations `20261206121343_v47_slovo_wiki` and `20261206121552_v47_wiki_fk_indexes`.
+- Deployed `medzu-wiki-api` v1 and `medzu-wiki-ai` v1; both perform manual Supabase Auth validation.
+- Enabled pgvector 0.8.2 in the `extensions` schema.
+- GitHub Pages deployment succeeded in Actions run `47648442885` at https://medzuslovjansky-team.github.io/medzuslovjansky-academy.github.io/.
+- Smoke tests passed for create → submit → approve → search → restore, quota reserve → complete → idempotent replay, and failed-request settlement. Test mutations were rolled back.
+- Public-role verification confirmed RLS and SELECT grants expose only approved/public knowledge; internal quota, prompt, audit, researcher and embedding tables are service-only.
+- One starter page, «Добро пожаловать в Slovo Wiki», is published in the Academy category.
+
+## Remaining production activation gates
+1. Configure a production-authorized provider: `SLOVO_WIKI_PROVIDER_MODE=production`, `SLOVO_WIKI_ENV=production`, `SLOVO_WIKI_AI_BASE_URL`, `SLOVO_WIKI_AI_API_KEY`.
+2. For guest AI, configure `VITE_TURNSTILE_SITE_KEY`, `SLOVO_WIKI_TURNSTILE_SECRET_KEY` and `SLOVO_WIKI_GUEST_HASH_SECRET` (32+ random characters).
+3. Student-facing Knowledge Engine retrieval and automated external research remain later roadmap milestones. Only approved current revisions may be added to retrieval; draft/pending material must stay private.
