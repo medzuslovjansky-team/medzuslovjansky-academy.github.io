@@ -1,3 +1,16 @@
+## V5.0.0 — Wiki publication, admin quotas and model-sized answers (2026-12-07)
+- Fixed the Wiki API RPC helper: table-returning wiki_search_published results remain arrays instead of being collapsed to the first row. The public library can now receive its published pages.
+- Added a regression test for the published article listing path.
+- Added the missing basic task to the client payload validator so «Базовая работа» reaches the server instead of failing before the request.
+- Made AI input limits role-specific and server-enforced inside the atomic reservation RPC; removed the misleading hard-coded role cap from the edge function.
+- Authenticated Academy admins bypass internal daily/monthly request quotas for Flash, Pro and Ultra. The server verifies admin membership in v5_dictionary_admins; all requests remain logged and idempotent.
+- Kept provider model limits: Flash max 32,768 generated tokens, Pro max 131,072, Ultra max 32,768 per completion. Configured output budgets can now use these maxima instead of hard-coded 1,800/3,500/7,000 caps.
+- Increased stored Wiki AI result capacity to 500,000 characters to avoid truncating long outputs.
+- Adjusted non-admin budgets to moderate daily/monthly quotas and larger per-response budgets.
+- Admin settings now label usage as unlimited and expose model-specific output-token ceilings.
+- Bumped app, PWA manifest and service-worker cache to V5.0.0.
+- NVIDIA model limits verified against current official model API references. Admin unlimited applies only to Academy-side counters, not NVIDIA provider limits or charges.
+
 ## V4.9.0 — Ultra agent, editorial corpus and Wiki Studio (deployed 2026-12-06)
 - Agent tasks now use the requested Pro/Ultra model; Flash requests are safely routed to Pro, while Vision/OCR always uses Pro-VL.
 - Ultra function calling uses NVIDIA Nemotron 3 Ultra's non-empty reasoning template and the selected tier is passed all the way through to the provider.
