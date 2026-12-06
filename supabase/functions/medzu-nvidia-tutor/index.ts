@@ -14,6 +14,7 @@ const MAX_HISTORY = 6;
 const MAX_HISTORY_CHARS = 1200;
 const MAX_LESSON_CONTEXT_CHARS = 1000;
 const MAX_OUTPUT_CHARS = 6000;
+const MAX_REQUEST_CHARS = 20000;
 
 function jsonResponse(status, payload, corsHeaders) {
   return new Response(JSON.stringify(payload), {
@@ -152,7 +153,13 @@ Deno.serve(async (req) => {
       return jsonResponse(503, { error: 'nvidia_not_configured', message: 'Серверный ключ NVIDIA или разрешённая модель ещё не настроены.' }, corsHeaders);
     }
 
-    const body = await req.json();
+    const rawBody = await req.text();
+    if (rawBody.length > MAX_REQUEST_CHARS) {
+      return jsonResponse(413, { error: 'request_too_large', message: 'Запрос слишком большой. Сократи сообщение или историю чата.' }, corsHeaders);
+    }
+    let body;
+    try { body = JSON.parse(rawBody); }
+    catch { return jsonResponse(400, { error: 'invalid_json', message: 'Не удалось прочитать запрос.' }, corsHeaders); }
     const message = cleanText(body?.message, MAX_MESSAGE_CHARS);
     if (!message) return jsonResponse(400, { error: 'empty_message', message: 'Напиши вопрос для наставника.' }, corsHeaders);
     const mode = ['all', 'language', 'daily'].includes(body?.mode) ? body.mode : 'all';

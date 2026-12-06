@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
+import vm from 'node:vm';
 import { fileURLToPath } from 'node:url';
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const app = fs.readFileSync(path.join(root, 'src/legacy-app.js'), 'utf8');
@@ -140,4 +141,13 @@ test('V5 quota SQL uses a single consistent target alias for atomic limit checks
   assert.match(sql, /where daily_usage\.request_count < p_daily_limit/);
   assert.match(sql, /from public\.v5_ai_usage_daily as daily_usage/);
   assert.doesNotMatch(sql, /as usage\b/);
+});
+
+
+test('V5 Edge Function source parses and rejects oversized request bodies', () => {
+  const edge = fs.readFileSync(path.join(root, 'supabase/functions/medzu-nvidia-tutor/index.ts'), 'utf8');
+  assert.doesNotThrow(() => new vm.Script(edge, { filename: 'medzu-nvidia-tutor/index.ts' }));
+  assert.match(edge, /MAX_REQUEST_CHARS = 20000/);
+  assert.match(edge, /request_too_large/);
+  assert.match(edge, /invalid_json/);
 });
