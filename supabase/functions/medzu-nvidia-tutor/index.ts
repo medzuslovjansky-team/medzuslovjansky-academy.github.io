@@ -273,8 +273,8 @@ async function syncReviewedDictionaryEntries(supabaseUrl,secretKey) {
   const entries=await restGet(supabaseUrl,secretKey,
     'dictionary_entries?select=id,latin,cyrillic,russian,part_of_speech,example_isv,example_ru,english_gloss,source_url,source_attribution,source_entry_id&source_status=eq.reviewed&order=latin.asc&limit=5000');
   const existing=await restGet(supabaseUrl,secretKey,
-    'slovo_knowledge_chunks?select=source_key,content_hash&source_kind=eq.dictionary_entry&limit=6000');
-  const existingMap=new Map(existing.map(x=>[x.source_key,x.content_hash]));
+    'slovo_knowledge_chunks?select=source_key,content_hash,embedding_model&source_kind=eq.dictionary_entry&limit=6000');
+  const existingMap=new Map(existing.map(x=>[x.source_key,{hash:x.content_hash,model:x.embedding_model}]));
   const changed=[];
   for(const entry of entries){
     const latin=String(entry.latin||'').trim();
@@ -293,7 +293,8 @@ async function syncReviewedDictionaryEntries(supabaseUrl,secretKey) {
     if(content.length<35||content.length>12000)continue;
     const sourceKey='dictionary:'+String(entry.id);
     const contentHash=await hashKnowledgeText(content);
-    if(existingMap.get(sourceKey)===contentHash)continue;
+    const indexed=existingMap.get(sourceKey);
+    if(indexed?.hash===contentHash&&indexed?.model===KNOWLEDGE_MODEL)continue;
     changed.push({
       source_key:sourceKey,source_kind:'dictionary_entry',domain:'interslavic',language:'multi',
       title:latin+' — '+String(entry.russian||''),source_slug:'reviewed-dictionary',
@@ -428,10 +429,11 @@ Deno.serve(async(req)=>{
       const trainingSync=await syncApprovedTrainingKnowledge(supabaseUrl,secretKey);
       const dictionarySync=await syncReviewedDictionaryEntries(supabaseUrl,secretKey);
       const rows=await restGet(supabaseUrl,secretKey,'slovo_knowledge_chunks?select=id&limit=6000');
-      const dictionaryRows=await restGet(supabaseUrl,secretKey,'slovo_knowledge_chunks?select=id&source_kind=eq.dictionary_entry&limit=6000');
+      const dictionaryTotalRows=await restGet(supabaseUrl,secretKey,'slovo_knowledge_chunks?select=id&source_kind=eq.dictionary_entry&limit=6000');
+      const dictionaryVectorRows=await restGet(supabaseUrl,secretKey,'slovo_knowledge_chunks?select=id&source_kind=eq.dictionary_entry&embedding_model=eq.'+encodeURIComponent(KNOWLEDGE_MODEL)+'&limit=6000');
       const semanticAvailable=Boolean(Deno.env.get('SLOVO_WIKI_AI_BASE_URL')&&Deno.env.get('SLOVO_WIKI_AI_API_KEY'));
-      const dictionaryRemaining=semanticAvailable?Number(dictionarySync.remaining)||0:0;
-      const dictionaryTotal=Number(dictionarySync.total)||Number(dictionaryRows.length)||0;
+      const dictionaryTotal=Number(dictionarySync.total)||Number(dictionaryTotalRows.length)||0;
+      const dictionaryRemaining=Math.max(0,dictionaryTotal-Number(dictionaryVectorRows.length||0));
       return jsonResponse(200,{
         indexed:Array.isArray(rows)?rows.length:0,
         synced:(Number(wikiSync.synced)||0)+(Number(trainingSync.synced)||0)+(Number(dictionarySync.synced)||0),
@@ -441,7 +443,7 @@ Deno.serve(async(req)=>{
         dictionaryTotal,
         dictionaryProcessed:Math.max(0,dictionaryTotal-dictionaryRemaining),
         dictionaryRemaining,
-        complete:dictionaryRemaining===0,
+        complete:semanticAvailable&&dictionaryRemaining===0,
         semanticAvailable,
         provider:semanticAvailable?'Cloudflare Workers AI · BGE-M3':'PostgreSQL full-text only'
       },corsHeaders);
