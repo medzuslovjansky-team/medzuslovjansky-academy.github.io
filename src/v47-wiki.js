@@ -502,6 +502,7 @@ function renderAgentProposal(){
   const proposal=draft?.proposal;if(!proposal)return '';
   const operations=Array.isArray(proposal.operations)?proposal.operations:[];
   const notes=Array.isArray(proposal.reviewNotes)?proposal.reviewNotes:[];
+  const trace=Array.isArray(proposal.toolTrace)?proposal.toolTrace:[];
   const stats=proposal.stats||{};
   const refs=Number(proposal.referenceCount)||0;
   const rows=operations.map((op,i)=>{
@@ -516,7 +517,7 @@ function renderAgentProposal(){
     '<p class="wiki-agent-summary">'+esc(proposal.summary||'Изменения подготовлены.')+'</p>'+
     '<div class="wiki-agent-metrics"><span><b>'+usable+'</b><small>изменений</small></span><span><b>'+refs+'</b><small>эталонных статей</small></span><span><b>'+esc(proposal.model||'Nemotron')+'</b><small>модель</small></span></div>'+
     (rows?'<div class="wiki-agent-operation-list wiki-agent-operation-list-v49">'+rows+'</div>':'<div class="wiki-agent-empty"><b>Реальных правок нет</b><p>Модель не изменила текст статьи. Никаких изменений не будет применено или сохранено. Уточни задачу или проверь замечания.</p></div>')+
-    (notes.length?'<div class="wiki-agent-notes"><b>Нужно проверить</b><ul>'+notes.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul></div>':'')+
+    (trace.length?'<div class="wiki-agent-trace"><b>Журнал вызова инструментов</b>'+trace.map((item)=>'<div class="wiki-agent-trace-row '+esc(item.status||'')+'"><span>'+esc(item.status==='applied'?'✓':item.status==='rejected'?'!':'–')+'</span><div><b>'+esc(item.tool||'Инструмент')+'</b><small>'+esc(item.target||item.reason||'')+'</small></div><em>'+esc(item.status==='applied'?'Выполнено':item.status==='rejected'?'Отклонено':'Пропущено')+'</em></div>').join('')+'</div>':'<div class="wiki-agent-trace-empty">Модель не вернула подтверждённых вызовов инструментов.</div>')+\n    (notes.length?'<div class="wiki-agent-notes"><b>Нужно проверить</b><ul>'+notes.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul></div>':'')+
     '<div class="wiki-agent-actions wiki-agent-actions-v49"><button class="wiki-button primary" data-wiki-action="apply-agent" '+(usable?'':'disabled')+'>Применить '+usable+' изменений к редактору</button><button class="wiki-button" data-wiki-action="discard-agent">Отменить</button></div>'+
     '<small class="wiki-agent-footnote">Применение обновит поля формы, но не сохранит статью. Для сохранения нажми «Сохранить черновик» отдельно. Никакие правки не публикуются автоматически.</small></section>';
 }
