@@ -2,6 +2,13 @@
 
 Release numbering uses Vx.x1.x2: major generation, minor capability release, patch/hotfix. Keep package metadata, UI, docs and release tags aligned.
 
+## V4.8.1 — Built-in dictionary illustrations
+- Separate public-read-only illustration catalogue keyed by normalized Latin headword.
+- Built-in dictionary word cards load persistent image URLs and can create/update illustrations.
+- Only the server-side NVIDIA/FLUX workflow can write illustration records or upload objects.
+
+Status: deployed to production on 2026-12-06.
+
 ## V4.8.0 — Knowledge Workspace & NVIDIA AI
 - Wiki landing as a browsable knowledge library with categories and search.
 - Article reading view with breadcrumbs, anchors, TOC, source panel and revision history.
@@ -10,8 +17,10 @@ Release numbering uses Vx.x1.x2: major generation, minor capability release, pat
 - Vision/OCR input from a compressed browser image (max 1024 px).
 - Flash prompt translation → FLUX.1-schnell image generation → Supabase Storage.
 - Global visual system refresh and offline-cache version bump.
+- Server-side NVIDIA-only model routing; no silent Cloudflare fallback.
+- FLUX image output is saved in Supabase Storage; the browser receives only the public image URL.
 
-Status: **implemented on a feature branch; validation and first live NVIDIA invocation are pending**. The production Edge Function must not be described as verified until the signed-in smoke tests pass.
+Status: deployed to production on 2026-12-06. CI tests, type-check and production build passed. NVIDIA Edge Function is active; a signed-in end-to-end inference smoke test is still required before claiming that the user's NVIDIA key and trial allowance are working.
 
 ## V4.7.0 — Slovo Wiki & AI Editor
 - Multi-category Wiki with article pages, revisions, sources and review queue.
