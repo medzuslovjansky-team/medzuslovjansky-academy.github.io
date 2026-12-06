@@ -111,10 +111,10 @@ function articleCards(items){
   if(!items.length)return '<div class="wiki-empty-inline wiki-empty-v2"><span>⌕</span><b>Ничего не найдено</b><small>Измени запрос или выбери другую категорию.</small></div>';
   return items.map((p)=>{
     const category=p.category?.title||categories.find((c)=>String(c.id)===String(p.category_id))?.title||'Slovo Wiki';
-    const date=p.updated_at?new Date(p.updated_at).toLocaleDateString('ru-RU'):'';
+    
     const excerpt=p.summary||p.excerpt||'Открыть энциклопедическую статью';
     return '<button class="wiki-article-card wiki-article-card-v2" data-wiki-action="open" data-slug="'+esc(p.slug)+'">'+
-      '<span class="wiki-card-meta"><span>'+esc(category)+'</span><span>'+esc(date)+'</span></span>'+
+      '<span class="wiki-card-meta"><span>'+esc(category)+'</span></span>'+
       '<strong>'+esc(p.title)+'</strong><span class="wiki-card-excerpt">'+esc(excerpt)+'</span>'+
       '<span class="wiki-card-link">Открыть статью <b>↗</b></span></button>';
   }).join('');
@@ -148,17 +148,17 @@ function renderArticle(){
   const wordCount=text?text.split(/\s+/).length:0;
   const readMinutes=Math.max(1,Math.ceil(wordCount/220));
   const toc=headings.length?headings.map((h)=>'<a class="wiki-toc-link level-'+h.level+'" href="#'+esc(h.id)+'">'+esc(h.title)+'</a>').join(''):'<span class="wiki-toc-empty">В статье пока нет заголовков</span>';
-  const updated=p.updated_at?new Date(p.updated_at).toLocaleDateString('ru-RU'):'';
+  
   const state=r.status==='approved'?statusName(p.status):statusName(r.status)+' · предпросмотр';
   let html='<div class="wiki-shell wiki-reader-v2">';
   html+='<nav class="wiki-breadcrumbs"><button data-wiki-action="home">Slovo Wiki</button><span>›</span><span>'+esc(category)+'</span><span>›</span><b>'+esc(r.title)+'</b></nav>';
   html+='<div class="wiki-reader-layout-v2"><aside class="wiki-reader-toc"><div class="wiki-reader-toc-sticky"><div class="wiki-toc-kicker">НАВИГАЦИЯ ПО СТАТЬЕ</div><b class="wiki-toc-title">Содержание</b><nav>'+toc+'</nav><div class="wiki-toc-rule"></div><div class="wiki-toc-facts"><span><b>'+wordCount.toLocaleString('ru-RU')+'</b><small>слов</small></span><span><b>'+readMinutes+' мин</b><small>чтение</small></span><span><b>'+(article.sources||[]).length+'</b><small>источников</small></span></div></div></aside>';
   html+='<main class="wiki-reader-main"><article class="wiki-article wiki-article-v2"><header class="wiki-article-header"><div class="wiki-article-kicker"><span class="wiki-category-label">'+esc(category)+'</span><span>·</span><span>РЕДАКЦИЯ '+esc(r.revision_no)+'</span></div>';
-  html+='<h1>'+esc(r.title)+'</h1><p class="wiki-lead">'+esc(r.summary||'')+'</p><div class="wiki-article-meta"><span class="wiki-meta-status">'+esc(state)+'</span><span>Обновлено '+esc(updated)+'</span>'+(r.ai_assisted?'<span>Подготовлено с AI</span>':'')+'<span>'+readMinutes+' мин чтения</span></div></header>';
+  html+='<h1>'+esc(r.title)+'</h1><p class="wiki-lead">'+esc(r.summary||'')+'</p><div class="wiki-article-meta"><span class="wiki-meta-status">'+esc(state)+'</span>'+(r.ai_assisted?'<span>Подготовлено с AI</span>':'')+'<span>'+readMinutes+' мин чтения</span></div></header>';
   html+='<div class="wiki-prose wiki-prose-v2">'+markdown(r.content)+'</div>';
   html+='<section class="wiki-sources wiki-sources-v2"><div class="wiki-sources-heading"><div><div class="wiki-eyebrow">ПРОВЕРЯЕМОСТЬ</div><h3>Источники и литература</h3></div><span>'+((article.sources||[]).length)+' ссылок</span></div>'+(sources?'<ol>'+sources+'</ol>':'<p>Источники пока не добавлены. Проверяющий может запросить подтверждения для отдельных утверждений.</p>')+'</section>';
   html+='<div class="wiki-article-footer wiki-article-footer-v2"><div><b>Нашёл неточность или хочешь дополнить материал?</b><small>Предложенная правка создаст новую редакцию и не изменит опубликованный текст до проверки.</small></div><div class="wiki-footer-actions"><button class="wiki-button" data-wiki-action="history" data-page-id="'+esc(p.id)+'">История версий</button><button class="wiki-button primary" data-wiki-action="edit" data-page-id="'+esc(p.id)+'">Предложить правку</button></div></div></article></main>';
-  html+='<aside class="wiki-reader-tools"><div class="wiki-reader-tools-card"><div class="wiki-eyebrow">О СТАТЬЕ</div><b>'+esc(r.title)+'</b><p>Каждая редакция хранится отдельно. Изменения проходят редакционную проверку.</p><div class="wiki-tool-fact"><span>Статус</span><b>'+esc(state)+'</b></div><div class="wiki-tool-fact"><span>Редакция</span><b>№ '+esc(r.revision_no)+'</b></div><div class="wiki-tool-fact"><span>Последнее изменение</span><b>'+esc(updated)+'</b></div><button class="wiki-button primary" data-wiki-action="edit" data-page-id="'+esc(p.id)+'">Редактировать статью</button><button class="wiki-button" data-wiki-action="history" data-page-id="'+esc(p.id)+'">Смотреть историю</button></div></aside>';
+  html+='<aside class="wiki-reader-tools"><div class="wiki-reader-tools-card"><div class="wiki-eyebrow">О СТАТЬЕ</div><b>'+esc(r.title)+'</b><p>Каждая редакция хранится отдельно. Изменения проходят редакционную проверку.</p><div class="wiki-tool-fact"><span>Статус</span><b>'+esc(state)+'</b></div><div class="wiki-tool-fact"><span>Редакция</span><b>№ '+esc(r.revision_no)+'</b></div><button class="wiki-button primary" data-wiki-action="edit" data-page-id="'+esc(p.id)+'">Редактировать статью</button><button class="wiki-button" data-wiki-action="history" data-page-id="'+esc(p.id)+'">Смотреть историю</button></div></aside>';
   html+='</div></div>';
   $('page').innerHTML=html;
 }
@@ -231,13 +231,8 @@ function renderEditor(){
   html+='<button class="wiki-ai-mode '+(draft.tier==='pro'?'active':'')+'" data-wiki-tier="pro" '+(draft.imageDataUrl?'disabled':'')+'><span>Экспертно / Vision</span><b>Pro</b><small>Nemotron 3.5 Super-VL 120B</small></button>';
   html+='<button class="wiki-ai-mode wiki-ai-mode-ultra '+(draft.tier==='ultra'?'active':'')+'" data-wiki-tier="ultra" '+(quota?.ultraAllowed!==true||draft.imageDataUrl?'disabled':'')+'><span>Глубокое мышление</span><b>Ultra</b><small>Nemotron 3 Ultra 550B · function calling</small></button></div>';
   html+='<label class="wiki-field"><span>Режим работы</span><select id="wiki-ai-task">'+
-    '<option value="agent" '+(draft.task==='agent'?'selected':'')+'>Полноценная редактура инструментами</option>'+
-    '<option value="compose" '+(draft.task==='compose'?'selected':'')+'>Написать новую статью</option>'+
-    '<option value="outline" '+(draft.task==='outline'?'selected':'')+'>Составить структуру</option>'+
-    '<option value="rewrite" '+(draft.task==='rewrite'?'selected':'')+'>Переписать выделенное</option>'+
-    '<option value="proofread" '+(draft.task==='proofread'?'selected':'')+'>Исправить и вычитать</option>'+
-    '<option value="expand" '+(draft.task==='expand'?'selected':'')+'>Расширить раздел</option>'+
-    '<option value="review" '+(draft.task==='review'?'selected':'')+'>Проверить статью</option></select></label>';
+    '<option value="agent" '+(draft.task==='agent'?'selected':'')+'>Работа с инструментами</option>'+
+    '<option value="basic" '+(draft.task==='basic'?'selected':'')+'>Базовая работа</option></select></label>';
   html+='<label class="wiki-field"><span>Задание редактору</span><textarea id="wiki-ai-instruction" rows="5" placeholder="Например: найди фактические неточности, проверь формы по эталонным статьям, убери повторы и добавь недостающие объяснения с примерами…">'+esc(draft.instruction)+'</textarea></label>';
   html+='<div class="wiki-ai-tools-note"><b>Инструменты редактора</b><span>Обзор структуры · поиск · чтение раздела · точечная замена · добавление раздела · обновление метаданных</span><small>Агент может работать на Pro или Ultra. Для OCR и анализа изображений используется Pro.</small></div>';
   html+='<label class="wiki-field wiki-image-upload"><span>Изображение для OCR и анализа (Pro)</span><input id="wiki-ai-image" type="file" accept="image/*"><small>Браузер уменьшит изображение до 1024 px перед отправкой.</small></label>';
