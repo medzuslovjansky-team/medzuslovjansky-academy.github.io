@@ -201,9 +201,10 @@ Deno.serve(async (req) => {
         body: JSON.stringify({
           model,
           messages,
-          temperature: 0.25,
-          top_p: 0.9,
-          max_tokens: 700,
+          temperature: 1.0,
+          top_p: 0.95,
+          max_tokens: 2048,
+          chat_template_kwargs: { enable_thinking: true },
           stream: false
         }),
         signal: controller.signal
