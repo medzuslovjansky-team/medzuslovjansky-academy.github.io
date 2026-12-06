@@ -302,17 +302,17 @@ async function syncReviewedDictionaryEntries(supabaseUrl,secretKey) {
       trust_status:'reviewed',content,content_hash:contentHash,
       metadata:{dictionary_entry_id:entry.id,source_entry_id:entry.source_entry_id||null,source_attribution:entry.source_attribution||''}
     });
-    if(changed.length>=120)break;
   }
-  if(!changed.length)return {configured:true,indexed:existing.length,synced:0};
+  if(!changed.length)return {configured:true,indexed:existing.length,synced:0,total:entries.length,remaining:0};
+  const batchRows=changed.slice(0,120);
   const vectors=[];
-  for(let offset=0;offset<changed.length;offset+=12){
-    const batch=changed.slice(offset,offset+12);
+  for(let offset=0;offset<batchRows.length;offset+=12){
+    const batch=batchRows.slice(offset,offset+12);
     const embedded=await cloudflareEmbeddings(batch.map(x=>x.content));
     if(!embedded)throw new Error('knowledge_embedding_provider_unavailable');
     vectors.push(...embedded);
   }
-  const payload=changed.map((item,i)=>({...item,embedding:'['+vectors[i].join(',')+']',embedding_model:KNOWLEDGE_MODEL}));
+  const payload=batchRows.map((item,i)=>({...item,embedding:'['+vectors[i].join(',')+']',embedding_model:KNOWLEDGE_MODEL}));
   for(let offset=0;offset<payload.length;offset+=40){
     const response=await fetch(supabaseUrl+'/rest/v1/slovo_knowledge_chunks?on_conflict=source_key',{
       method:'POST',
@@ -321,29 +321,35 @@ async function syncReviewedDictionaryEntries(supabaseUrl,secretKey) {
     });
     if(!response.ok)throw new Error('dictionary_knowledge_write_failed');
   }
-  return {configured:true,indexed:existing.length+payload.length,synced:payload.length};
+  return {
+    configured:true,indexed:existing.length+payload.length,synced:payload.length,
+    total:entries.length,remaining:Math.max(0,changed.length-payload.length)
+  };
 }
 
 async function retrieveSemanticKnowledge(supabaseUrl,secretKey,message,mode) {
-  const base=(Deno.env.get('SLOVO_WIKI_AI_BASE_URL')||'').replace(/\/+$/,'');
+  const base=(Deno.env.get('SLOVO_WIKI_AI_BASE_URL')||'').replace(/\\/+$/,'');
   const key=Deno.env.get('SLOVO_WIKI_AI_API_KEY')||'';
-  if(!base||!key)return {context:'',count:0,synced:0,configured:false};
+  let vector=null;
+  if(base&&key){
+    try{
+      const embedded=await cloudflareEmbeddings([cleanText(message,1800)]);
+      if(embedded?.[0])vector=embedded[0];
+    }catch(error){
+      console.warn('slovo_embedding_query_unavailable',String(error?.message||error).slice(0,160));
+    }
+  }
   try{
-    const [wikiSync,trainingSync,dictionarySync]=await Promise.all([
-      syncPublishedWikiKnowledge(supabaseUrl,secretKey),
-      syncApprovedTrainingKnowledge(supabaseUrl,secretKey),
-      syncReviewedDictionaryEntries(supabaseUrl,secretKey)
-    ]);
-    const sync={configured:wikiSync.configured&&trainingSync.configured&&dictionarySync.configured,indexed:Number(wikiSync.indexed||0)+Number(trainingSync.indexed||0)+Number(dictionarySync.indexed||0),synced:Number(wikiSync.synced||0)+Number(trainingSync.synced||0)+Number(dictionarySync.synced||0)};
-    const embedded=await cloudflareEmbeddings([cleanText(message,1800)]);
-    if(!embedded?.[0])return {context:'',count:0,synced:Number(sync.synced)||0,configured:true};
     const isLanguageMode=mode==='language'||mode==='daily';
     const isInterSlavic=/межслав|interslav|medžuslav|medzuslav|slovo wiki|падеж|склонен|спряжен|диакрит|лексик|грамматик|произношен/i.test(message);
     const domain=isLanguageMode||isInterSlavic?'interslavic':'all';
-    const rows=await restRpc(supabaseUrl,secretKey,'slovo_search_knowledge',{
-      p_embedding:'['+embedded[0].join(',')+']',p_domain:domain,p_limit:6
+    const rows=await restRpc(supabaseUrl,secretKey,'slovo_search_knowledge_hybrid',{
+      p_embedding:vector?'['+vector.join(',')+']':null,
+      p_query:cleanText(message,1800),
+      p_domain:domain,
+      p_limit:6
     });
-    const relevant=(Array.isArray(rows)?rows:[]).filter(x=>Number(x.similarity)>=0.23).slice(0,6);
+    const relevant=(Array.isArray(rows)?rows:[]).filter(x=>Number(x.similarity)>=0.10).slice(0,6);
     let used=0;const blocks=[];
     for(const row of relevant){
       const block='### '+String(row.title||'Материал Академии')+'\nИсточник: '+String(row.source_label||'Slovo Knowledge Base')+
@@ -353,10 +359,10 @@ async function retrieveSemanticKnowledge(supabaseUrl,secretKey,message,mode) {
       if(used+block.length>KNOWLEDGE_CONTEXT_LIMIT)break;
       blocks.push(block);used+=block.length+2;
     }
-    return {context:blocks.join('\n\n'),count:blocks.length,synced:Number(sync.synced)||0,configured:true};
+    return {context:blocks.join('\n\n'),count:blocks.length,synced:0,configured:Boolean(base&&key),lexicalOnly:!vector};
   }catch(error){
     console.warn('slovo_knowledge_retrieval_unavailable',String(error?.message||error).slice(0,180));
-    return {context:'',count:0,synced:0,configured:true};
+    return {context:'',count:0,synced:0,configured:Boolean(base&&key),lexicalOnly:!vector};
   }
 }
 
@@ -418,11 +424,27 @@ Deno.serve(async(req)=>{
     if(action==='knowledge-sync'){
       if(!await isAcademyAdmin(supabaseUrl,secretKey,user.id))
         return jsonResponse(403,{error:'admin_only',message:'Индексация общей базы доступна только администратору Академии.'},corsHeaders);
-      if(!Deno.env.get('SLOVO_WIKI_AI_BASE_URL')||!Deno.env.get('SLOVO_WIKI_AI_API_KEY'))
-        return jsonResponse(503,{error:'embedding_provider_not_configured',message:'Cloudflare Workers AI embeddings ещё не настроены.'},corsHeaders);
-      const sync=await syncPublishedWikiKnowledge(supabaseUrl,secretKey);
-      const rows=await restGet(supabaseUrl,secretKey,'slovo_knowledge_chunks?select=id&limit=3000');
-      return jsonResponse(200,{indexed:Array.isArray(rows)?rows.length:0,synced:Number(sync.synced)||0,provider:'Cloudflare Workers AI · BGE-M3'},corsHeaders);
+      const wikiSync=await syncPublishedWikiKnowledge(supabaseUrl,secretKey);
+      const trainingSync=await syncApprovedTrainingKnowledge(supabaseUrl,secretKey);
+      const dictionarySync=await syncReviewedDictionaryEntries(supabaseUrl,secretKey);
+      const rows=await restGet(supabaseUrl,secretKey,'slovo_knowledge_chunks?select=id&limit=6000');
+      const dictionaryRows=await restGet(supabaseUrl,secretKey,'slovo_knowledge_chunks?select=id&source_kind=eq.dictionary_entry&limit=6000');
+      const semanticAvailable=Boolean(Deno.env.get('SLOVO_WIKI_AI_BASE_URL')&&Deno.env.get('SLOVO_WIKI_AI_API_KEY'));
+      const dictionaryRemaining=semanticAvailable?Number(dictionarySync.remaining)||0:0;
+      const dictionaryTotal=Number(dictionarySync.total)||Number(dictionaryRows.length)||0;
+      return jsonResponse(200,{
+        indexed:Array.isArray(rows)?rows.length:0,
+        synced:(Number(wikiSync.synced)||0)+(Number(trainingSync.synced)||0)+(Number(dictionarySync.synced)||0),
+        wikiSynced:Number(wikiSync.synced)||0,
+        trainingSynced:Number(trainingSync.synced)||0,
+        dictionarySynced:Number(dictionarySync.synced)||0,
+        dictionaryTotal,
+        dictionaryProcessed:Math.max(0,dictionaryTotal-dictionaryRemaining),
+        dictionaryRemaining,
+        complete:dictionaryRemaining===0,
+        semanticAvailable,
+        provider:semanticAvailable?'Cloudflare Workers AI · BGE-M3':'PostgreSQL full-text only'
+      },corsHeaders);
     }
     if(action!=='ask')return jsonResponse(400,{error:'unknown_action'},corsHeaders);
     if(!aiAccess)return jsonResponse(403,{error:'ai_access_not_enabled',message:'AI-доступ не разрешён для этого аккаунта. Проверь серверный режим и allowlist.'},corsHeaders);
