@@ -1,0 +1,68 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+
+const migration=fs.readFileSync('supabase/migrations/20261207200000_v501_slovo_hybrid_knowledge_engine.sql','utf8');
+const tutor=fs.readFileSync('supabase/functions/medzu-nvidia-tutor/index.ts','utf8');
+const wiki=fs.readFileSync('supabase/functions/medzu-wiki-ai/index.ts','utf8');
+const client=fs.readFileSync('src/lib/supabase.ts','utf8');
+
+test('shared knowledge migration provides hybrid full-text and vector retrieval',()=>{
+  assert.match(migration,/search_document tsvector/);
+  assert.match(migration,/using gin\(search_document\)/);
+  assert.match(migration,/slovo_search_knowledge_hybrid/);
+  assert.match(migration,/p_embedding extensions\.vector\(1024\) default null/);
+  assert.match(migration,/trust_status in \('official','approved','reviewed'\)/);
+});
+
+test('dictionary index preserves licence/source metadata and non-verified Cyrillic status',()=>{
+  assert.match(migration,/'CC BY-SA 4\.0'/);
+  assert.match(migration,/official-isv\.csv/);
+  assert.match(migration,/'cyrillic_verified'/);
+  assert.match(migration,/'examples_present'/);
+  assert.match(migration,/в исходной записи отсутствует/);
+});
+
+test('only approved Wiki revisions and approved teaching examples enter retrieval',()=>{
+  assert.match(migration,/r\.status='approved'/);
+  assert.match(migration,/e\.status='approved'/);
+  assert.match(migration,/'Internal Academy content','approved'/);
+});
+
+test('tutor uses shared hybrid retrieval, with lexical fallback and no sync on every user message',()=>{
+  const start=tutor.indexOf('async function retrieveSemanticKnowledge');
+  const end=tutor.indexOf('\nasync function isAcademyAdmin',start);
+  assert.ok(start>=0&&end>start);
+  const fn=tutor.slice(start,end);
+  assert.match(fn,/slovo_search_knowledge_hybrid/);
+  assert.match(fn,/p_embedding:vector\?'\['\+vector\.join/);
+  assert.match(fn,/p_query:cleanText\(message,1800\)/);
+  assert.doesNotMatch(fn,/syncPublishedWikiKnowledge|syncReviewedDictionaryEntries|syncApprovedTrainingKnowledge/);
+});
+
+test('admin knowledge sync refreshes Wiki, approved training and dictionary in bounded batches',()=>{
+  assert.match(tutor,/if\(action==='knowledge-sync'\)/);
+  assert.match(tutor,/syncPublishedWikiKnowledge\(supabaseUrl,secretKey\)/);
+  assert.match(tutor,/syncApprovedTrainingKnowledge\(supabaseUrl,secretKey\)/);
+  assert.match(tutor,/syncReviewedDictionaryEntries\(supabaseUrl,secretKey\)/);
+  assert.match(tutor,/changed\.slice\(0,120\)/);
+  assert.match(tutor,/dictionaryRemaining/);
+});
+
+test('Wiki AI uses the same hybrid RPC and can retrieve without embeddings',()=>{
+  const start=wiki.indexOf('async function loadSemanticKnowledge');
+  const end=wiki.indexOf('\nasync function getPrompt',start);
+  assert.ok(start>=0&&end>start);
+  const fn=wiki.slice(start,end);
+  assert.match(fn,/slovo_search_knowledge_hybrid/);
+  assert.match(fn,/p_embedding:vector\?'\['\+vector\.join/);
+  assert.match(fn,/p_query:query/);
+  assert.match(fn,/if\(embedded\.ok\)/);
+});
+
+test('admin indexing UI can run multiple batches and report progress',()=>{
+  assert.match(client,/async syncSlovoKnowledge\(onProgress\?/);
+  assert.match(client,/batch < 24/);
+  assert.match(client,/onProgress\?\.\(latest\)/);
+  assert.match(client,/latest\.dictionaryRemaining/);
+});
