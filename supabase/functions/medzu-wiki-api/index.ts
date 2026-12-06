@@ -36,7 +36,8 @@ async function rpc(url,secret,name,args){
   const response=await fetch(url+'/rest/v1/rpc/'+name,{method:'POST',headers:{apikey:secret,'Content-Type':'application/json'},body:JSON.stringify(args)});
   const raw=await response.text();let data={};try{data=raw?JSON.parse(raw):{};}catch{data={message:raw};}
   if(!response.ok)throw new Error(data.message||data.details||data.hint||data.code||'Wiki database operation failed.');
-  return Array.isArray(data)?data[0]:data;
+  // PostgREST table-returning RPCs return arrays; never collapse a list to its first row.
+  return data;
 }
 async function isAdmin(url,secret,userId){
   const rows=await restJson(url,secret,'v5_dictionary_admins?select=user_id&user_id=eq.'+encodeURIComponent(userId)+'&limit=1');
@@ -200,7 +201,7 @@ Deno.serve(async(req)=>{
       const tier=['flash','pro','ultra'].includes(body?.tier)?body.tier:'';
       const daily=Number(body?.dailyLimit),monthly=Number(body?.monthlyLimit),maxInput=Number(body?.maxInputChars),maxOutput=Number(body?.maxOutputTokens);
       if(!role||!tier||!Number.isInteger(daily)||daily<0||daily>10000||!Number.isInteger(monthly)||monthly<0||monthly>100000||
-        !Number.isInteger(maxInput)||maxInput<500||maxInput>50000||!Number.isInteger(maxOutput)||maxOutput<100||maxOutput>8000||typeof body?.enabled!=='boolean')
+        !Number.isInteger(maxInput)||maxInput<500||maxInput>50000||!Number.isInteger(maxOutput)||maxOutput<100||maxOutput>(tier==='pro'?131072:32768)||typeof body?.enabled!=='boolean')
         return json(400,{error:'invalid_limit_settings'},cors);
       const updated=await restJson(url,secret,'wiki_ai_limits?role=eq.'+role+'&tier=eq.'+tier,{
         method:'PATCH',headers:{Prefer:'return=representation'},

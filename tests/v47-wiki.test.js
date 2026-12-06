@@ -29,6 +29,8 @@ test('source parsing keeps unique HTTP(S) URLs only', () => {
 test('AI payload rejects invalid tiers and requires idempotency identifiers', () => {
   assert.throws(() => buildWikiAiPayload({ tier:'unknown', requestId:'1', idempotencyKey:'2' }));
   assert.throws(() => buildWikiAiPayload({ tier:'flash' }));
+  const basic = buildWikiAiPayload({ tier:'flash', task:'basic', requestId:'basic-id', idempotencyKey:'basic-key', content:'# Article', instruction:'Explain this section' });
+  assert.equal(basic.task, 'basic');
   const payload = buildWikiAiPayload({ tier:'ultra', task:'review', requestId:'id', idempotencyKey:'key', content:'abc' });
   assert.equal(payload.tier, 'ultra');
   assert.equal(payload.task, 'review');
@@ -66,4 +68,8 @@ test('Wiki AI accepts a compressed image data URL only for Pro and Ultra', () =>
 test('quota labels are robust against invalid values', () => {
   assert.equal(formatWikiQuota(3, 10), '3 / 10');
   assert.equal(formatWikiQuota(3, 0), 'Недоступно');
+  assert.equal(formatWikiQuota(123, -1), '123 / ∞');
+  assert.equal(WIKI_AI_MODES.flash.id, 'nvidia/nemotron-3.5-lightning-30b-a3b');
+  assert.equal(WIKI_AI_MODES.pro.id, 'nvidia/nemotron-3.5-super-vl-120b-a12b');
+  assert.equal(WIKI_AI_MODES.ultra.id, 'nvidia/nemotron-3-ultra-550b-a55b');
 });

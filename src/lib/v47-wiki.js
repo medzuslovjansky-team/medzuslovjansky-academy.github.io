@@ -36,7 +36,7 @@ export function parseWikiSourceLines(value) {
 
 export function buildWikiAiPayload({ tier = 'flash', task = 'compose', title = '', summary = '', content = '', sources = '', selection = '', instruction = '', category = '', image = '', requestId, idempotencyKey, turnstileToken = '' } = {}) {
   if (!['flash', 'pro', 'ultra'].includes(tier)) throw new TypeError('Неизвестный режим Slovo Wiki AI.');
-  if (!['outline', 'compose', 'rewrite', 'proofread', 'expand', 'review', 'agent'].includes(task)) throw new TypeError('Неизвестная задача редактора.');
+  if (!['basic', 'outline', 'compose', 'rewrite', 'proofread', 'expand', 'review', 'agent'].includes(task)) throw new TypeError('Неизвестная задача редактора.');
   if (!requestId || !idempotencyKey) throw new TypeError('Для AI-операции необходим idempotency key.');
   const safeImage = String(image ?? '').trim();
   if (safeImage && (tier === 'flash' || safeImage.length > 5200000 || !/^data:image\/(?:jpeg|png|webp);base64,[A-Za-z0-9+/]+={0,2}$/.test(safeImage))) {
@@ -55,7 +55,9 @@ export function buildWikiAiPayload({ tier = 'flash', task = 'compose', title = '
 
 export function formatWikiQuota(used, limit) {
   const safeUsed = Math.max(0, Number(used) || 0);
-  const safeLimit = Math.max(0, Number(limit) || 0);
+  const numericLimit = Number(limit);
+  if (numericLimit === -1 || String(limit).toLowerCase() === 'unlimited') return String(safeUsed) + ' / ∞';
+  const safeLimit = Math.max(0, numericLimit || 0);
   if (!safeLimit) return 'Недоступно';
   return String(Math.min(safeUsed, safeLimit)) + ' / ' + String(safeLimit);
 }
