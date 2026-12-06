@@ -7,7 +7,7 @@
     "dev": "vite --host 0.0.0.0",
     "build": "vite build",
     "preview": "vite preview --host 0.0.0.0",
-    "check": "node --check src/legacy-app.js && node --check src/lib/progress-state.js && node --check src/lib/v45-learning.js && node --check src/lib/v4-ai.js && node --check src/lib/tutor-format.js && node --check src/v45.js && node --check src/v47-wiki.js && node --check src/lib/v47-wiki.js && node --check --input-type=module < supabase/functions/medzu-wiki-api/index.ts && node --check --input-type=module < supabase/functions/medzu-wiki-ai/index.ts && node --check --input-type=module < supabase/functions/medzu-wiki-ai/agent-tools.ts && node --test"
+    "check": "node --check src/legacy-app.js && node --check src/lib/progress-state.js && node --check src/lib/v45-learning.js && node --check src/lib/v4-ai.js && node --check src/lib/tutor-format.js && node --check src/v45.js && node --check src/v47-wiki.js && node --check src/lib/v47-wiki.js && node --check --input-type=module < supabase/functions/medzu-wiki-api/index.ts && node --check --input-type=module < supabase/functions/medzu-wiki-ai/index.ts && node --check --input-type=module < supabase/functions/medzu-wiki-ai/agent-tools.ts && node --check --input-type=module < supabase/functions/medzu-wiki-research/index.ts && node --check supabase/functions/medzu-nvidia-tutor/index.ts && node --test"
   },
   "devDependencies": {
     "typescript": "5.9.3",
