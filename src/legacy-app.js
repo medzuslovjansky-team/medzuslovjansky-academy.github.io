@@ -386,8 +386,6 @@ PHRASES.push(
 function cyrSearch(s){return toCyr(s.toLowerCase())}
 function getDay(){return Math.max(1,Math.min(30,(state.completed||[]).length+1))}
 function localDateKey(d=new Date()){return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-')}
-function formatDate(d){return new Date(d+'T12:00:00').toLocaleDateString('ru-RU',{day:'numeric',month:'long'})}
-)}
 function learnedCount(){return Object.values(state.wordStats).filter(x=>x.level>0).length}
 function dueWords(){const now=Date.now();return WORDS.filter(w=>state.wordStats[w.id]&&(state.wordStats[w.id].due||0)<=now)}
 function streakCount(){let dates=[...new Set(state.studyDays||[])].sort().reverse();if(!dates.length)return 0;let count=0;let d=new Date();let today=localDateKey(d);let yesterday=new Date(d);yesterday.setDate(yesterday.getDate()-1);let y=localDateKey(yesterday);if(dates[0]!==today&&dates[0]!==y)return 0;let prev=new Date(dates[0]+'T12:00:00');for(let i=0;i<dates.length;i++){let x=new Date(dates[i]+'T12:00:00');let gap=Math.round((prev-x)/86400000);if(i===0){count=1;prev=x;continue}if(gap===1){count++;prev=x}else break}return count}
