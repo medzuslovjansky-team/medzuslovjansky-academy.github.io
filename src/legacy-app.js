@@ -503,7 +503,9 @@ async function toggleSlovoAI(){
 function selectSlovoTier(tier){
  if(!['flash','pro'].includes(tier))return;
  const session=window.medzuCloud?.getSession?.();if(!session?.user?.id){toast('Войди в аккаунт, чтобы выбрать модель.');return}
- localStorage.setItem('medzu_slovo_ai_tier',tier);localStorage.setItem('medzu_slovo_ai_tier_user',session.user.id);render();
+ localStorage.setItem('medzu_slovo_ai_tier',tier);localStorage.setItem('medzu_slovo_ai_tier_user',session.user.id);
+ document.querySelectorAll('.slovo-model-card').forEach(card=>card.classList.toggle('active',card.dataset.tier===tier));
+ void refreshSlovoAiStatus();
 }
 async function sendChat(q){
  q=String(q||'').trim();if(!q)return;ensureChatOwner();
