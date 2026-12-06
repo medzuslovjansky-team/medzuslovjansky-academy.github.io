@@ -58,3 +58,35 @@
 
 .wiki-ultra-access-note{margin-top:8px;font-size:8px;line-height:1.5;color:#8a82a0}
 .wiki-ultra-toggle:disabled{opacity:.55;cursor:not-allowed;background:#f7f7f5}
+
+
+/* V4.7.1 Slovo Wiki tool-driven article editing */
+.wiki-ai-tools-note{display:grid;gap:5px;margin:10px 0;padding:11px 12px;border:1px solid #dfe9d2;border-radius:11px;background:#f8fbf2}
+.wiki-ai-tools-note b{font-size:10px;color:#49633b}
+.wiki-ai-tools-note span{font-size:9px;line-height:1.55;color:#5f705d}
+.wiki-ai-tools-note small{font-size:8px;line-height:1.5;color:#8b9885}
+.wiki-agent-preview{margin-top:14px;padding:14px;border:1px solid #cdddbb;border-radius:13px;background:#fff;box-shadow:0 6px 20px rgba(39,61,44,.04)}
+.wiki-agent-preview-head{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+.wiki-agent-preview-head>div{display:grid;gap:3px}
+.wiki-agent-preview-head b{font-size:11px;color:#2f483b}
+.wiki-agent-preview-head span{font-size:8px;color:#879580}
+.wiki-agent-status{padding:5px 8px;border-radius:20px;background:#eef5e5;color:#648044!important;white-space:nowrap}
+.wiki-agent-summary{font-size:10px;line-height:1.6;color:#5e6e62;margin:11px 0}
+.wiki-agent-operation-list{display:grid;gap:9px}
+.wiki-agent-operation{padding:10px;border:1px solid #e5ebdf;border-radius:10px;background:#fcfdfb}
+.wiki-agent-op-head{display:flex;align-items:flex-start;justify-content:space-between;gap:8px}
+.wiki-agent-op-head b{font-size:10px;line-height:1.45;color:#354b3c}
+.wiki-agent-op-head span{font-size:8px;color:#78935a;background:#f0f5e8;padding:4px 6px;border-radius:6px}
+.wiki-agent-operation>p{font-size:9px;line-height:1.5;color:#7a877c;margin:5px 0 8px}
+.wiki-agent-diff{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+.wiki-agent-diff>div{min-width:0;padding:7px;background:#f5f7f2;border-radius:7px}
+.wiki-agent-diff small{display:block;font-size:8px;font-weight:800;color:#8a9688;margin-bottom:4px}
+.wiki-agent-diff pre{margin:0;max-height:120px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;font:8px/1.55 ui-monospace,SFMono-Regular,Consolas,monospace;color:#59685c}
+.wiki-agent-notes{margin-top:10px;padding:10px;border-radius:9px;background:#fff8e9;color:#86663b}
+.wiki-agent-notes b{font-size:9px}
+.wiki-agent-notes ul{margin:6px 0 0;padding-left:17px}
+.wiki-agent-notes li{font-size:9px;line-height:1.5;margin:3px 0}
+.wiki-agent-empty{padding:12px;border:1px dashed #dce5d8;border-radius:9px;text-align:center;font-size:9px;line-height:1.5;color:#869183}
+.wiki-agent-actions{display:grid;grid-template-columns:1fr auto;gap:7px;margin-top:12px}
+.wiki-agent-footnote{display:block;margin-top:9px;font-size:8px;line-height:1.5;color:#8c978b}
+@media(max-width:520px){.wiki-agent-diff{grid-template-columns:1fr}.wiki-agent-actions{grid-template-columns:1fr}}
