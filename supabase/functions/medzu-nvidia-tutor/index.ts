@@ -285,10 +285,11 @@ async function syncReviewedDictionaryEntries(supabaseUrl,secretKey) {
       'Значение по-русски: '+String(entry.russian||''),
       'English gloss: '+String(entry.english_gloss||''),
       'Часть речи: '+String(entry.part_of_speech||''),
-      'Пример: '+String(entry.example_isv||''),
-      'Перевод примера: '+String(entry.example_ru||''),
-      'Атрибуция: '+String(entry.source_attribution||''),
-      'Источник: '+String(entry.source_url||'')
+      'Пример: '+String(entry.example_isv||'в исходной записи отсутствует'),
+      'Перевод примера: '+String(entry.example_ru||'в исходной записи отсутствует'),
+      'Примечание о кириллице: '+String(entry.cyrillic_note||'отдельная проверка не указана'),
+      'Атрибуция: '+String(entry.source_attribution||'Interslavic community dictionary; official-isv.csv; CC BY-SA 4.0'),
+      'Источник: '+String(entry.source_url||'https://interslavic-dictionary.com/')
     ].join('\n');
     if(content.length<35||content.length>12000)continue;
     const sourceKey='dictionary:'+String(entry.id);
@@ -298,10 +299,10 @@ async function syncReviewedDictionaryEntries(supabaseUrl,secretKey) {
     changed.push({
       source_key:sourceKey,source_kind:'dictionary_entry',domain:'interslavic',language:'multi',
       title:latin+' — '+String(entry.russian||''),source_slug:'reviewed-dictionary',
-      source_revision_id:null,source_label:'Slovo Academy · проверенная словарная запись · '+latin,
-      source_url:String(entry.source_url||'').slice(0,2048),license_label:'See source attribution',
+      source_revision_id:null,source_label:'Interslavic community dictionary · official-isv.csv · '+latin,
+      source_url:String(entry.source_url||'').slice(0,2048),license_label:'CC BY-SA 4.0',
       trust_status:'reviewed',content,content_hash:contentHash,
-      metadata:{dictionary_entry_id:entry.id,source_entry_id:entry.source_entry_id||null,source_attribution:entry.source_attribution||''}
+      metadata:{dictionary_entry_id:entry.id,source_entry_id:entry.source_entry_id||null,source_attribution:entry.source_attribution||'',cyrillic_verified:!String(entry.cyrillic_note||'').includes('автоматически транслитерирована'),examples_present:Boolean(entry.example_isv&&entry.example_ru)}
     });
   }
   if(!changed.length)return {configured:true,indexed:existing.length,synced:0,total:entries.length,remaining:0};
