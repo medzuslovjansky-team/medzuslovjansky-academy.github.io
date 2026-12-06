@@ -58,7 +58,7 @@ test('Wiki agent executes a section tool and recovers when final prose is empty'
   assert.equal(result.operations.length,1);
   assert.match(result.document.content,/The examples have been consolidated/);
   assert.match(result.summary,/Инструменты внесли изменения/);
-  assert.match(result.reviewNotes.join(' '),/итогового комментария/);
+  assert.match(result.reviewNotes.join(' '),/итоговое резюме/);
 });
 
 test('Wiki agent does not mistake reasoning_content for a final answer', async () => {
