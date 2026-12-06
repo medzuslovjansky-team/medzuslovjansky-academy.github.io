@@ -41,3 +41,8 @@
 - Gitleaks по полной истории Git и проверка HTTP security headers опубликованного сайта.
 
 До этих проверок не называть production релиз завершённым. Не менять production Supabase schema в рамках V4.5.
+
+
+## Pages path correction
+
+Поскольку репозиторий `medzuslovjansky-academy.github.io` принадлежит организации `medzuslovjansky-team`, это project site, а не организация-сайт. Default Pages URL включает имя репозитория: `https://medzuslovjansky-team.github.io/medzuslovjansky-academy.github.io/`. Vite base установлен в `/medzuslovjansky-academy.github.io/`; после merge проверить опубликованный URL и обновить Supabase Auth Site/Redirect URLs.

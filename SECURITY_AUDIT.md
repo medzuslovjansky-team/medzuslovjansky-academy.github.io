@@ -94,7 +94,7 @@ CI в PR выполнил установку зависимостей, `npm audi
 ## Перед production release
 
 1. Подтвердить в GitHub Settings → Pages источник **GitHub Actions**.
-2. Подтвердить Supabase Auth Site URL и Redirect URL: `https://medzuslovjansky-team.github.io/`.
+2. Подтвердить Supabase Auth Site URL и Redirect URL: `https://medzuslovjansky-team.github.io/medzuslovjansky-academy.github.io/`.
 3. Выполнить `gitleaks detect --source . --redact` по полному clone и истории; при найденном живом секрете отозвать его у провайдера.
 4. Проверить response headers и Auth rate limits/CAPTCHA в dashboard.
 5. Проверить два тестовых аккаунта: A не читает/не меняет прогресс B; `anon` не читает прогресс; пользователь не может поменять owner `user_id`.

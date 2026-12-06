@@ -52,3 +52,8 @@ CI выполняет синтаксическую проверку, unit tests,
 
 ## Следующий этап
 После стабилизации 4.5 — версия 4.6: редакторская разметка словаря и источников, расширение тренировок на формы и свободное письмо, тестирование доступности/мобильных браузеров, реальный двухаккаунтный RLS smoke test и история конфликтов синхронизации.
+
+
+## Publication path
+
+Repository owner: `medzuslovjansky-team`; repository: `medzuslovjansky-academy.github.io`. GitHub Pages project-site path is `/medzuslovjansky-academy.github.io/`; Vite base is configured accordingly. Expected URL: `https://medzuslovjansky-team.github.io/medzuslovjansky-academy.github.io/`. If the team later creates an organization-site repository `medzuslovjansky-team.github.io` or configures a custom domain, revisit `base` and Supabase redirect configuration.

@@ -55,9 +55,9 @@ npm run preview
 
 Основной сайт этого репозитория публикуется по адресу:
 
-`https://medzuslovjansky-team.github.io/`
+`https://medzuslovjansky-team.github.io/medzuslovjansky-academy.github.io/`
 
-Vite использует `base: '/'`, так как репозиторий называется `medzuslovjansky-academy.github.io` и публикуется в корне Pages-домена организации. Workflow `.github/workflows/deploy.yml` выполняет `npm install`, аудит пакетов, тесты, проверку TypeScript и `vite build`; PR проверяется без production-деплоя. CI генерирует lockfile `v4-package-lock` как артефакт PR. Сам lockfile пока не закоммичен, поэтому workflow продолжает использовать `npm install`; перед переходом на `npm ci` нужно добавить и проверить lockfile в репозитории. Push в `main` собирает и публикует `dist/` через GitHub Actions.
+Репозиторий называется `medzuslovjansky-academy.github.io`, а владелец — организация `medzuslovjansky-team`. Это GitHub Pages project site, поэтому стандартный URL включает имя репозитория, а Vite использует `base: '/medzuslovjansky-academy.github.io/'`. Workflow `.github/workflows/deploy.yml` выполняет `npm install`, аудит пакетов, тесты, проверку TypeScript и `vite build`; PR проверяется без production-деплоя. CI генерирует lockfile `v4-package-lock` как артефакт PR. Сам lockfile пока не закоммичен, поэтому workflow продолжает использовать `npm install`; перед переходом на `npm ci` нужно добавить и проверить lockfile в репозитории. Push в `main` собирает и публикует `dist/` через GitHub Actions.
 
 В GitHub Settings → Pages → Build and deployment → Source должно быть выбрано **GitHub Actions**. Этот параметр должен быть проверен в настройках репозитория перед первым workflow-деплоем.
 
@@ -69,7 +69,7 @@ Vite использует `base: '/'`, так как репозиторий на
 
 В Supabase Dashboard → Authentication → URL Configuration задай Site URL и Redirect URL:
 
-`https://medzuslovjansky-team.github.io/`
+`https://medzuslovjansky-team.github.io/medzuslovjansky-academy.github.io/`
 
 Облачный аккаунт поддерживает ручной вход, сохранение и восстановление прогресса. Локальный режим продолжает работать без авторизации. Сессия браузера хранится в `sessionStorage` текущей вкладки, а не в постоянном `localStorage`; закрытие вкладки завершает локальную сессию. Это снижает длительность хранения токена в браузере, но не заменяет HttpOnly cookie/BFF и не защищает от уже исполняющегося same-origin XSS.
 

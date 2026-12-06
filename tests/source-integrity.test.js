@@ -87,3 +87,9 @@ test('PWA shell cache is versioned for the V4.5 update', () => {
   assert.match(worker, /medzu-academy-v45-shell/);
   assert.match(worker, /await cache\.put\(req, response\.clone\(\)\)/);
 });
+
+
+test('GitHub Pages project-site base uses the repository path, not organization root', () => {
+  const vite = fs.readFileSync(path.join(root, 'vite.config.js'), 'utf8');
+  assert.match(vite, /base:\s*'\/medzuslovjansky-academy\.github\.io\/'/);
+});
