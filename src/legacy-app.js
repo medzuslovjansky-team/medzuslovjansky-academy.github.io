@@ -425,7 +425,7 @@ async function generateDictionaryWordImage(dbId,word,cyrillic,meaning,button){
  const old=button?.textContent||'Создать рисунок';
  if(button){button.disabled=true;button.textContent='Создаём…';}
  const requestId=crypto.randomUUID();
- const prompt='Создай одну чистую редакционную учебную иллюстрацию для карточки межславянского слова. Слово: '+String(word||'')+' ('+String(cyrillic||')')+'). Значение по-русски: '+String(meaning||'')+'. Изобрази конкретное значение без букв, текста, подписей, логотипов и водяных знаков. Простая выразительная композиция, светлый нейтральный фон, мягкий естественный свет, понятный центральный объект.';
+ const prompt='Создай одну чистую редакционную учебную иллюстрацию для карточки межславянского слова. Слово: '+String(word||'')+' ('+String(cyrillic||'')+'). Значение по-русски: '+String(meaning||'')+'. Изобрази конкретное значение без букв, текста, подписей, логотипов и водяных знаков. Простая выразительная композиция, светлый нейтральный фон, мягкий естественный свет, понятный центральный объект.';
  try{
   const result=await window.medzuCloud.wikiAiGenerateImage({prompt,wordId:id,requestId,idempotencyKey:requestId});
   if(!result?.url)throw new Error('Сервер не вернул иллюстрацию.');
