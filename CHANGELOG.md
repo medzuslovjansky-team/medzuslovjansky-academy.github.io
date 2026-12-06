@@ -1,3 +1,14 @@
+## V4.9.0 — Ultra agent, editorial corpus and Wiki Studio (in validation)
+- Agent tasks now use the requested Pro/Ultra model; Flash requests are safely routed to Pro, while Vision/OCR always uses Pro-VL.
+- Ultra function calling uses NVIDIA Nemotron 3 Ultra's non-empty reasoning template and the selected tier is passed all the way through to the provider.
+- Tool operations reject no-op writes. Identical section/text/metadata replacements are returned as errors and do not count as successful edits.
+- The agent now reads target sections before editing, allows up to six tool calls, records complete before/after content and honestly reports when no changes were necessary.
+- Added a curated reference corpus of 14 published, approved Slovo Wiki articles. The editorial standard is always loaded; up to two more relevant articles are selected by topic and injected into the system context.
+- Redesigned the Wiki editor as a wide editorial workspace: Markdown formatting toolbar, source/preview switch, word/character counter, full-width change plan outside the AI sidebar, larger diffs and clearer apply/save flow.
+- Refined Academy-wide navigation, cards, buttons, forms, focus states and responsive layouts.
+- Added regression tests for no-op rejection, a no-op-then-real-edit agent cycle, Ultra routing, reference-corpus retrieval, reference slugs and full-width diff UI.
+- Database migrations applied for reference flags/ranks and initial approved corpus; all 14 articles have published current revisions and linked sources.
+
 # Changelog
 
 ## V4.8.1 — Persistent dictionary word illustrations (deployed 2026-12-06)
