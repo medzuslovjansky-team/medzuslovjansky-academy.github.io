@@ -33,7 +33,7 @@ export function normalizeProgressState(input, { wordCount, startDate = '2026-12-
   const studyDays = [...new Set((Array.isArray(input.studyDays) ? input.studyDays : []).filter(isDateKey))].slice(-3650);
   const chat = (Array.isArray(input.chat) ? input.chat : []).slice(-40)
     .filter((message) => isRecord(message) && ['user', 'bot'].includes(message.role) && typeof message.text === 'string')
-    .map((message) => ({ role: message.role, provider: ['nvidia', 'local'].includes(message.provider) ? message.provider : 'local', text: message.text.slice(0, 4000) }));
+    .map((message) => ({ role: message.role, provider: ['nvidia','pro'].includes(message.provider) ? 'pro' : ['flash','local'].includes(message.provider) ? message.provider : 'local', text: message.text.slice(0, 4000) }));
   const v45Input = isRecord(input.v45) ? input.v45 : {};
   const validV45Ids = new Set(V45_UNITS.map((unit) => unit.id));
   const validV45Id = (id) => typeof id === 'string' && validV45Ids.has(id);
@@ -58,6 +58,7 @@ export function normalizeProgressState(input, { wordCount, startDate = '2026-12-
       voice: ALLOWED_VOICES.includes(settings.voice) ? settings.voice : 'ru-RU',
     },
     chat,
+    chatOwnerId: typeof input.chatOwnerId === 'string' && (input.chatOwnerId === 'local' || /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(input.chatOwnerId)) ? input.chatOwnerId : (chat.length ? 'local' : null),
     translatorMode: ['ru-isv', 'isv-ru'].includes(input.translatorMode) ? input.translatorMode : 'ru-isv',
     tutorMode: ['all', 'language', 'daily'].includes(input.tutorMode) ? input.tutorMode : 'all',
     v45: { completed: v45Completed, scores: v45Scores },

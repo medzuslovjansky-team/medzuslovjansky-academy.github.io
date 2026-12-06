@@ -56,13 +56,13 @@ test('V4.5 completion and scores survive validation with strict bounds', () => {
 });
 
 
-test('V5 chat provider labels are allowlisted and display-only metadata', () => {
+test('V4.5 maps legacy NVIDIA chat history to Slovo Pro and allowlists provider labels', () => {
   const normalized = normalizeProgressState({ chat: [
     { role: 'bot', provider: 'nvidia', text: 'Tutor reply' },
     { role: 'bot', provider: 'remote-secret', text: 'Imported text' }
   ] }, options);
   assert.deepEqual(normalized.chat, [
-    { role: 'bot', provider: 'nvidia', text: 'Tutor reply' },
+    { role: 'bot', provider: 'pro', text: 'Tutor reply' },
     { role: 'bot', provider: 'local', text: 'Imported text' }
   ]);
 });

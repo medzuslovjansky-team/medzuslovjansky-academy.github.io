@@ -96,6 +96,22 @@ async function dataRequest<T>(path: string, init: RequestInit = {}): Promise<T> 
 }
 
 
+
+async function slovoAiRequest<T>(payload: Record<string, unknown>): Promise<T> {
+  const session = await validSession();
+  const response = await fetch(`${SUPABASE_URL}/functions/v1/medzu-nvidia-tutor`, {
+    method: 'POST',
+    headers: {
+      apikey: SUPABASE_PUBLISHABLE_KEY,
+      Authorization: `Bearer ${session.access_token}`,
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify(payload),
+    signal: AbortSignal.timeout(45000),
+  });
+  return parseResponse<T>(response);
+}
+
 async function dictionaryAdminRequest<T>(payload: Record<string, unknown>): Promise<T> {
   const session = await validSession();
   const response = await fetch(`${SUPABASE_URL}/functions/v1/medzu-dictionary-admin`, {
@@ -156,19 +172,11 @@ export const cloudSync = {
       body: JSON.stringify({ user_id: session.user.id, state, updated_at: new Date().toISOString() }),
     });
   },
-  async askNvidiaTutor(payload: { message: string; history?: Array<{ role: 'user' | 'assistant'; content: string }>; mode?: 'all' | 'language' | 'daily'; lessonContext?: string }): Promise<{ answer: string; used: number; limit: number; resetAt?: string | null; model: string }> {
-    const session = await validSession();
-    const response = await fetch(`${SUPABASE_URL}/functions/v1/medzu-nvidia-tutor`, {
-      method: 'POST',
-      headers: {
-        apikey: SUPABASE_PUBLISHABLE_KEY,
-        Authorization: `Bearer ${session.access_token}`,
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify(payload),
-      signal: AbortSignal.timeout(35000),
-    });
-    return parseResponse<{ answer: string; used: number; limit: number; resetAt?: string | null; model: string }>(response);
+  async getSlovoAiStatus(): Promise<{ accessAllowed: boolean; flashConfigured: boolean; proConfigured: boolean; dailyLimit: number }> {
+    return slovoAiRequest<{ accessAllowed: boolean; flashConfigured: boolean; proConfigured: boolean; dailyLimit: number }>({ action: 'status' });
+  },
+  async askSlovoAi(payload: { tier: 'flash' | 'pro'; message: string; history?: Array<{ role: 'user' | 'assistant'; content: string }>; mode?: 'all' | 'language' | 'daily'; lessonContext?: string; studentContext?: string }): Promise<{ answer: string; tier: 'flash' | 'pro'; used: number; limit: number; resetAt?: string | null; model: string; trainingExamplesUsed: number }> {
+    return slovoAiRequest<{ answer: string; tier: 'flash' | 'pro'; used: number; limit: number; resetAt?: string | null; model: string; trainingExamplesUsed: number }>({ ...payload, action: 'ask' });
   },
   async loadApprovedDictionary(): Promise<{ entries: any[]; overrides: any[] }> {
     return loadApprovedDictionary();
@@ -176,8 +184,17 @@ export const cloudSync = {
   async getDictionaryAdminStatus(): Promise<{ isAdmin: boolean }> {
     return dictionaryAdminRequest<{ isAdmin: boolean }>({ action: 'status' });
   },
-  async listDictionaryAdminChanges(): Promise<{ proposals: any[]; audit: any[] }> {
-    return dictionaryAdminRequest<{ proposals: any[]; audit: any[] }>({ action: 'list' });
+  async listDictionaryAdminChanges(): Promise<{ proposals: any[]; audit: any[]; trainingExamples: any[] }> {
+    return dictionaryAdminRequest<{ proposals: any[]; audit: any[]; trainingExamples: any[] }>({ action: 'list' });
+  },
+  async createSlovoTrainingExample(payload: Record<string, unknown>): Promise<any> {
+    return dictionaryAdminRequest<any>({ ...payload, action: 'training-propose' });
+  },
+  async reviewSlovoTrainingExample(exampleId: string, decision: 'approve' | 'reject'): Promise<any> {
+    return dictionaryAdminRequest<any>({ exampleId, decision, action: 'training-review' });
+  },
+  async exportSlovoTrainingExamples(): Promise<{ examples: any[] }> {
+    return dictionaryAdminRequest<{ examples: any[] }>({ action: 'training-export' });
   },
   async createDictionaryProposal(payload: Record<string, unknown>): Promise<{ proposal: any }> {
     return dictionaryAdminRequest<{ proposal: any }>({ ...payload, action: 'propose' });

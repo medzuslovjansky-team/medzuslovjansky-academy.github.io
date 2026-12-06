@@ -36,6 +36,16 @@ async function restJson(url,secretKey,path,init={}) {
   if(!response.ok)throw new Error(payload.message||payload.details||payload.hint||payload.code||'Ошибка серверного хранилища.');
   return payload;
 }
+async function restRpc(url,secretKey,name,payload) {
+  const response=await fetch(url+'/rest/v1/rpc/'+name,{
+    method:'POST',headers:restHeaders(secretKey),body:JSON.stringify(payload)
+  });
+  const raw=await response.text();let data={};
+  try{data=raw?JSON.parse(raw):{};}catch{data={message:raw};}
+  if(!response.ok)throw new Error(data.message||data.details||data.hint||data.code||'Ошибка RPC сервера.');
+  return data;
+}
+
 async function isAdmin(url,secretKey,userId) {
   const query=new URLSearchParams({select:'user_id',user_id:'eq.'+userId,limit:'1'});
   const rows=await restJson(url,secretKey,'v5_dictionary_admins?'+query.toString());
@@ -94,11 +104,40 @@ Deno.serve(async(req)=>{
     if(action==='status')return jsonResponse(200,{isAdmin:admin},corsHeaders);
     if(!admin)return jsonResponse(403,{error:'admin_only',message:'Редактор словаря доступен только администратору Академии.'},corsHeaders);
     if(action==='list'){
-      const [proposals,audit]=await Promise.all([
+      const [proposals,audit,trainingExamples]=await Promise.all([
         restJson(supabaseUrl,secretKey,'v5_dictionary_proposals?select=id,operation,target_latin,request_text,source_note,proposed_entry,rationale,uncertainties,status,created_at&status=eq.pending&order=created_at.desc&limit=20'),
-        restJson(supabaseUrl,secretKey,'v5_dictionary_audit?select=id,proposal_id,action,entity_type,entity_key,created_at,rolled_back_at&order=created_at.desc&limit=30')
+        restJson(supabaseUrl,secretKey,'v5_dictionary_audit?select=id,proposal_id,action,entity_type,entity_key,created_at,rolled_back_at&order=created_at.desc&limit=30'),
+        restRpc(supabaseUrl,secretKey,'v45_list_slovo_training_examples',{p_admin_id:user.id,p_status:'all',p_limit:100})
       ]);
-      return jsonResponse(200,{proposals,audit},corsHeaders);
+      return jsonResponse(200,{proposals,audit,trainingExamples:Array.isArray(trainingExamples)?trainingExamples:[]},corsHeaders);
+    }
+    if(action==='training-propose'){
+      const prompt=clean(body?.prompt,2000);
+      const expectedAnswer=clean(body?.expectedAnswer,6000);
+      const sourceNote=clean(body?.sourceNote,1200);
+      const targetTier=['all','flash','pro'].includes(body?.targetTier)?body.targetTier:'all';
+      if(prompt.length<3||expectedAnswer.length<10||sourceNote.length<3){
+        return jsonResponse(400,{error:'invalid_training_example',message:'Вопрос, эталонный ответ и источник обязательны.'},corsHeaders);
+      }
+      const result=await restRpc(supabaseUrl,secretKey,'v45_create_slovo_training_example',{
+        p_admin_id:user.id,p_prompt:prompt,p_expected_answer:expectedAnswer,p_source_note:sourceNote,p_target_tier:targetTier
+      });
+      return jsonResponse(200,{example:result},corsHeaders);
+    }
+    if(action==='training-review'){
+      const exampleId=clean(body?.exampleId,64);
+      const decision=body?.decision==='approve'?'approve':body?.decision==='reject'?'reject':'';
+      if(!exampleId||!decision)return jsonResponse(400,{error:'invalid_training_review'},corsHeaders);
+      const result=await restRpc(supabaseUrl,secretKey,'v45_review_slovo_training_example',{
+        p_admin_id:user.id,p_example_id:exampleId,p_decision:decision
+      });
+      return jsonResponse(200,{result},corsHeaders);
+    }
+    if(action==='training-export'){
+      const examples=await restRpc(supabaseUrl,secretKey,'v45_list_slovo_training_examples',{
+        p_admin_id:user.id,p_status:'approved',p_limit:500
+      });
+      return jsonResponse(200,{examples:Array.isArray(examples)?examples:[]},corsHeaders);
     }
     if(action==='propose'){
       const operation=body?.operation==='edit'?'edit':body?.operation==='add'?'add':'';
