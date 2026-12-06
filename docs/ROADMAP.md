@@ -1,3 +1,13 @@
+## V5.1.0 — Shared Slovo Knowledge Engine
+- Added one source-tracked knowledge store shared by Tutor and Slovo Wiki AI.
+- Built PostgreSQL hybrid retrieval: BGE-M3 vectors plus PostgreSQL full-text search; lexical-only mode remains usable when the embedding endpoint is unavailable.
+- Indexed all 2,500 imported dictionary rows with source attribution, English/Russian glosses, POS and explicit provenance notes. Automatic Cyrillic transliteration and absent examples remain clearly marked.
+- Indexed 15 published Wiki articles (31 chunks) and 13 administrator-approved training examples.
+- Tutor and Wiki AI query the same hybrid RPC; indexing is now an explicit administrator action and runs in bounded 120-entry dictionary batches rather than on every learner message.
+- Added progress reporting and tests for trusted-source filtering, lexical fallback and batch indexing.
+
+Status: **database and lexical retrieval deployed; application code and edge functions are being rolled out**. Initial shared store contains 2,544 chunks. BGE-M3 vectorization is optional and is started from the administrator's “Обновить индекс знаний” action; no claim is made that the 2,500 dictionary vectors are already generated. Imported dictionary fields are source-reviewed, not independently re-verified by Academy linguists.
+
 ## V4.9.0 — Ultra Agent & Reference Knowledge Engine
 - Fix server routing so Wiki agent tasks run on the account-selected Ultra tier when allowed, otherwise Pro; Vision/OCR always runs on Pro-VL.
 - Use NVIDIA Nemotron Ultra function-calling reasoning template. No silent fallback to another provider.
