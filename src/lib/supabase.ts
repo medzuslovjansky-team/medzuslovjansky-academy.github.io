@@ -111,12 +111,12 @@ async function wikiRequest<T>(payload: Record<string, unknown>, endpoint: 'medzu
     try { token = (await validSession()).access_token; }
     catch { token = ''; writeSession(null); }
   }
-  const response = await fetch(\`\${SUPABASE_URL}/functions/v1/\${endpoint}\`, {
+  const response = await fetch(SUPABASE_URL + '/functions/v1/' + endpoint, {
     method: 'POST',
     headers: {
       apikey: SUPABASE_PUBLISHABLE_KEY,
       'Content-Type': 'application/json',
-      ...(token ? { Authorization: \`Bearer \${token}\` } : {}),
+      ...(token ? { Authorization: 'Bearer ' + token } : {}),
     },
     body: JSON.stringify(payload),
     signal: AbortSignal.timeout(endpoint === 'medzu-wiki-ai' ? 110000 : 45000),
