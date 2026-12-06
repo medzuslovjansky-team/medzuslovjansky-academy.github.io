@@ -51,10 +51,11 @@ function slugify(title){
     .normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'').slice(0,90);
   return (base||'article')+'-'+crypto.randomUUID().slice(0,8);
 }
-async function pageWithRevision(url,secret,page,preferLatest=false){
+async function pageWithRevision(url,secret,page,preferLatest=false,preferredAuthor=null){
   if(!page?.id)return {page,revision:null,sources:[]};
+  const authorFilter=preferredAuthor?'&created_by=eq.'+encodeURIComponent(preferredAuthor):'';
   const query=preferLatest||!page.current_revision_id
-    ? 'select=id,page_id,revision_no,title,summary,content,change_summary,status,created_at,ai_assisted,ai_model&page_id=eq.'+encodeURIComponent(page.id)+'&order=revision_no.desc&limit=1'
+    ? 'select=id,page_id,revision_no,title,summary,content,change_summary,status,created_at,ai_assisted,ai_model&page_id=eq.'+encodeURIComponent(page.id)+authorFilter+'&order=revision_no.desc&limit=1'
     : 'select=id,page_id,revision_no,title,summary,content,change_summary,status,created_at,ai_assisted,ai_model&id=eq.'+encodeURIComponent(page.current_revision_id)+'&limit=1';
   const revisions=await restJson(url,secret,'wiki_revisions?'+query);
   const revision=Array.isArray(revisions)?revisions[0]||null:null;
@@ -125,7 +126,9 @@ Deno.serve(async(req)=>{
       if(!page)return json(404,{error:'page_not_found'},cors);
       const ownerPreview=Boolean(user&&page.created_by===user.id);
       if(page.status!=='published'&&!ownerPreview&&!admin)return json(404,{error:'page_not_found'},cors);
-      const result=await pageWithRevision(url,secret,page,ownerPreview||admin);
+      let ownProposal=false;
+      if(user&&!ownerPreview&&!admin){const own=await restJson(url,secret,'wiki_revisions?select=id&page_id=eq.'+encodeURIComponent(page.id)+'&created_by=eq.'+encodeURIComponent(user.id)+'&status=in.(draft,pending_review)&limit=1');ownProposal=Array.isArray(own)&&own.length>0;}
+      const result=await pageWithRevision(url,secret,page,ownerPreview||admin||ownProposal,ownProposal?user.id:null);
       if(result.revision?.status!=='approved'&&!ownerPreview&&!admin)return json(404,{error:'revision_not_published'},cors);
       return json(200,result,cors);
     }
@@ -140,7 +143,7 @@ Deno.serve(async(req)=>{
         const extra=await restJson(url,secret,'wiki_pages?select=id,slug,title,summary,category_id,status,current_revision_id,updated_at,created_at&id=in.('+missing.join(',')+')');
         for(const page of (Array.isArray(extra)?extra:[]))byId.set(page.id,page);
       }
-      const pages=[];for(const id of ids){const page=byId.get(id);if(page)pages.push(await pageWithRevision(url,secret,page,true));}
+      const pages=[];for(const id of ids){const page=byId.get(id);if(page)pages.push(await pageWithRevision(url,secret,page,true,user.id));}
       return json(200,{pages},cors);
     }
     if(action==='create'){
@@ -184,7 +187,7 @@ Deno.serve(async(req)=>{
       const slug=clean(body?.slug,120),pageId=clean(body?.pageId,64);
       if(!slug&&!pageId)return json(400,{error:'page_identifier_required'},cors);
       const filter=slug?'slug=eq.'+encodeURIComponent(slug):'id=eq.'+encodeURIComponent(pageId);
-      const rows=await restJson(url,secret,'wiki_pages?select=id,slug,title,status,created_by&'+filter+'&limit=1');
+      const rows=await restJson(url,secret,'wiki_pages?select=id,slug,title,status,created_by,current_revision_id&'+filter+'&limit=1');
       const page=Array.isArray(rows)?rows[0]||null:null;
       if(!page||(page.status!=='published'&&page.created_by!==user?.id&&!admin))return json(404,{error:'page_not_found'},cors);
       const privateHistory=Boolean(admin||(user&&page.created_by===user.id));

@@ -190,7 +190,7 @@ async function showMine(){
   $('page').innerHTML='<div class="wiki-loading"><span class="wiki-spinner"></span><p>Загружаем твои материалы…</p></div>';
   try{const r=await cloud().wikiApi({action:'mine'});const items=r.pages||[];
     $('page').innerHTML='<div class="wiki-shell"><button class="wiki-back" data-wiki-action="home">← Slovo Wiki</button><div class="wiki-section-heading"><div><div class="wiki-eyebrow">AUTHOR DESK</div><h1>Мои материалы</h1></div><button class="wiki-button primary" data-wiki-action="new">＋ Новая статья</button></div>'+
-    (items.length?'<div class="wiki-my-list">'+items.map((x)=>'<div class="wiki-my-card"><div><b>'+esc(x.revision?.title||x.page.title)+'</b><small>'+esc(statusName(x.page.status))+'</small></div><button class="wiki-button" data-wiki-action="edit" data-page-id="'+esc(x.page.id)+'">Открыть</button></div>').join('')+'</div>':'<div class="wiki-empty-inline">Сохранённых материалов пока нет.</div>')+'</div>';
+    (items.length?'<div class="wiki-my-list">'+items.map((x)=>'<div class="wiki-my-card"><div><b>'+esc(x.revision?.title||x.page.title)+'</b><small>'+esc(statusName(x.revision?.status||x.page.status))+'</small></div><button class="wiki-button" data-wiki-action="edit" data-page-id="'+esc(x.page.id)+'">Открыть</button></div>').join('')+'</div>':'<div class="wiki-empty-inline">Сохранённых материалов пока нет.</div>')+'</div>';
   }catch(e){$('page').innerHTML='<section class="wiki-empty"><h2>Ошибка</h2><p>'+esc(e.message)+'</p></section>';}
 }
 async function showQueue(){
