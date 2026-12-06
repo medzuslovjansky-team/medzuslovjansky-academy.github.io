@@ -175,7 +175,7 @@ async function refreshSlovoAiStatus(){
   statusEl.textContent=configured?(slovoAiEnabled()?'Slovo AI '+name+' готов.':'Модель настроена. Нажми «Включить Slovo AI».'):(tier==='flash'?'Slovo AI V1.5 Flash пока не настроен.':'Slovo AI V1.5 Pro пока не настроен.');
   const badge=document.getElementById('slovoAiStatus');if(badge)badge.textContent=configured?(slovoAiEnabled()?'AI включён':'Готов к включению'):'Ожидает настройки';
   const grid=document.querySelector('.slovo-model-grid');
-  if(grid){const existing=grid.querySelector('[data-tier="ultra"]');if(slovoAiStatusCache.ultraConfigured&&!existing)grid.insertAdjacentHTML('beforeend','<button type="button" class="slovo-model-card" data-action="slovo-tier" data-tier="ultra"><span class="slovo-model-name">Slovo V1 Ultra</span><strong>Экспертный режим</strong><small>Nemotron 3 Ultra 550B · только доверенные аккаунты</small></button>');else if(!slovoAiStatusCache.ultraConfigured&&existing)existing.remove();}
+  if(grid){const existing=grid.querySelector('[data-tier="ultra"]');if(slovoAiStatusCache.ultraConfigured&&!existing)grid.insertAdjacentHTML('beforeend','<button type="button" class="slovo-model-card" data-action="slovo-tier" data-tier="ultra"><span class="slovo-model-name">Slovo AI V1 Ultra</span><strong>Экспертный режим</strong><small>Nemotron 3 Ultra 550B · только доверенные аккаунты</small></button>');else if(!slovoAiStatusCache.ultraConfigured&&existing)existing.remove();}
   document.querySelectorAll('.slovo-model-card').forEach(card=>card.classList.toggle('active',card.dataset.tier===selectedSlovoTier()));
  }catch(error){statusEl.textContent='Не удалось проверить подключение: '+String(error.message||error)}
 }
@@ -496,7 +496,7 @@ function nvidiaTutorCard(){
  const session=window.medzuCloud?.getSession?.();const signedIn=Boolean(session?.access_token);
  const tier=selectedSlovoTier(),enabled=slovoAiEnabled();
  const ready=tier==='ultra'?slovoAiStatusCache?.ultraConfigured:tier==='pro'?slovoAiStatusCache?.proConfigured:slovoAiStatusCache?.flashConfigured;
- const ultra=slovoAiStatusCache?.ultraConfigured?'<button type="button" class="slovo-model-card '+(tier==='ultra'?'active':'')+'" data-action="slovo-tier" data-tier="ultra"><span class="slovo-model-name">Slovo V1 Ultra</span><strong>Экспертный режим</strong><small>Nemotron 3 Ultra 550B · только доверенные аккаунты</small></button>':'';
+ const ultra=slovoAiStatusCache?.ultraConfigured?'<button type="button" class="slovo-model-card '+(tier==='ultra'?'active':'')+'" data-action="slovo-tier" data-tier="ultra"><span class="slovo-model-name">Slovo AI V1 Ultra</span><strong>Экспертный режим</strong><small>Nemotron 3 Ultra 550B · только доверенные аккаунты</small></button>':'';
  return '<section class="card pad ai-connect-card" style="margin-top:14px">'+
   '<div class="slovo-ai-heading"><div><b style="font-size:14px">Slovo AI · V1.5 + V1 Ultra</b><p class="tiny muted">V1.5 Flash/Pro — универсальная работа и языковая специализация; V1 Ultra — экспертные многошаговые задачи</p></div><span class="tag" id="slovoAiStatus">'+(ready?(enabled?'AI включён':'Готов к включению'):'Ожидает настройки')+'</span></div>'+
   '<div class="slovo-model-grid">'+
