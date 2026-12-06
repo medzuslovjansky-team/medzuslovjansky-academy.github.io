@@ -14,22 +14,36 @@ type ProgressRow = { state: Record<string, unknown>; updated_at: string };
 const SESSION_KEY = 'medzu_supabase_session_v1';
 const configured = Boolean(SUPABASE_URL && SUPABASE_PUBLISHABLE_KEY);
 
-function readSession(): SupabaseSession | null {
+function parseSession(value: string | null): SupabaseSession | null {
+  if (!value) return null;
   try {
-    const value = localStorage.getItem(SESSION_KEY);
-    if (!value) return null;
     const parsed = JSON.parse(value) as SupabaseSession;
     return parsed?.access_token && parsed?.refresh_token && parsed?.user?.id ? parsed : null;
-  } catch {
-    return null;
-  }
+  } catch { return null; }
+}
+function readSession(): SupabaseSession | null {
+  try {
+    const current = parseSession(sessionStorage.getItem(SESSION_KEY));
+    const legacyValue = localStorage.getItem(SESSION_KEY);
+    if (current) {
+      if (legacyValue !== null) localStorage.removeItem(SESSION_KEY);
+      return current;
+    }
+    const legacy = parseSession(legacyValue);
+    if (legacy) sessionStorage.setItem(SESSION_KEY, JSON.stringify(legacy));
+    if (legacyValue !== null) localStorage.removeItem(SESSION_KEY);
+    return legacy;
+  } catch { return null; }
 }
 function writeSession(session: SupabaseSession | null): void {
-  if (!session) localStorage.removeItem(SESSION_KEY);
-  else {
-    const normalized = { ...session, expires_at: session.expires_at ?? (Date.now() / 1000 + (session.expires_in ?? 3600)) };
-    localStorage.setItem(SESSION_KEY, JSON.stringify(normalized));
+  if (!session) {
+    sessionStorage.removeItem(SESSION_KEY);
+    localStorage.removeItem(SESSION_KEY);
+    return;
   }
+  const normalized = { ...session, expires_at: session.expires_at ?? (Date.now() / 1000 + (session.expires_in ?? 3600)) };
+  sessionStorage.setItem(SESSION_KEY, JSON.stringify(normalized));
+  localStorage.removeItem(SESSION_KEY);
 }
 async function parseResponse<T>(response: Response): Promise<T> {
   const body = await response.text();
