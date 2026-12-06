@@ -175,7 +175,9 @@ async function refreshSlovoAiStatus(){
   statusEl.textContent=configured?(slovoAiEnabled()?'Slovo AI '+name+' готов.':'Модель настроена. Нажми «Включить Slovo AI».'):(tier==='flash'?'Slovo AI V1.5 Flash пока не настроен.':'Slovo AI V1.5 Pro пока не настроен.');
   const knowledgeTools=document.getElementById('slovoKnowledgeAdminTools');
   if(knowledgeTools)knowledgeTools.innerHTML=slovoAiStatusCache.knowledgeSyncAllowed?
-    '<button class="btn btn-light btn-sm" data-action="sync-slovo-knowledge">Индексировать базу знаний</button><small id="slovoKnowledgeSyncStatus" class="tiny muted">Утверждённая Wiki → общая семантическая память Flash, Pro и Ultra.</small>':'';
+    (slovoAiStatusCache.knowledgeConfigured?
+      '<button class="btn btn-light btn-sm" data-action="sync-slovo-knowledge">Индексировать базу знаний</button><small id="slovoKnowledgeSyncStatus" class="tiny muted">Утверждённая Wiki, проверенные словарные записи и примеры → общая память V1.5 Flash, V1.5 Pro и V1 Ultra.</small>':
+      '<small class="tiny muted">Cloudflare embeddings не настроены: проверь серверные переменные SLOVO_WIKI_AI_BASE_URL и SLOVO_WIKI_AI_API_KEY.</small>') : '';
   const badge=document.getElementById('slovoAiStatus');if(badge)badge.textContent=configured?(slovoAiEnabled()?'AI включён':'Готов к включению'):'Ожидает настройки';
   const grid=document.querySelector('.slovo-model-grid');
   if(grid){const existing=grid.querySelector('[data-tier="ultra"]');if(slovoAiStatusCache.ultraConfigured&&!existing)grid.insertAdjacentHTML('beforeend','<button type="button" class="slovo-model-card" data-action="slovo-tier" data-tier="ultra"><span class="slovo-model-name">Slovo AI V1 Ultra</span><strong>Экспертный режим</strong><small>Nemotron 3 Ultra 550B · только доверенные аккаунты</small></button>');else if(!slovoAiStatusCache.ultraConfigured&&existing)existing.remove();}
