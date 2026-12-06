@@ -110,7 +110,7 @@ function parseImageDataUrl(value){
   if(image.length>MAX_IMAGE_CHARS)return '';
   return /^data:image\/(?:jpeg|png|webp);base64,[A-Za-z0-9+/]+={0,2}$/.test(image)?image:'';
 }
-const REFERENCE_ALWAYS_INCLUDE='redaktsionny-standart-slovo-wiki';
+const REFERENCE_ALWAYS_INCLUDE='redakcionnyj-standart-slovo-wiki';
 const REFERENCE_TASKS=new Set(['agent','compose','outline','rewrite','proofread','expand','review']);
 const REFERENCE_STOPWORDS=new Set(['это','как','для','или','что','при','над','под','его','её','они','она','оно','так','если','чтобы','также','может','нужно','статья','статью','раздел','пожалуйста','сделай','поправь','улучши','добавь','проверь','the','and','for','with','from','that','this','into','about']);
 async function loadReferenceContext(url,secret,body){
