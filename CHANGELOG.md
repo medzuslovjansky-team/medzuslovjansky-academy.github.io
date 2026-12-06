@@ -1,3 +1,13 @@
+## V5.2.0 — Safe Wiki Researcher (2026-12-07)
+- Added administrator-only medzu-wiki-research Edge Function and an integrated Researcher screen in Slovo Wiki.
+- Supports free Wikipedia topic search and manually supplied HTTPS sources from a strict host allowlist: Wikipedia, Wikidata, Wiktionary, Interslavic Dictionary and Steen.
+- Added manual redirect validation, same-host redirect requirement, MIME allowlist, 1 MB per-source size limit, up to 8 sources and 15-second per-request timeout.
+- Preserves URL, title, source attribution, license label, access timestamp, reliability status and explicit editor-review notes.
+- Every run creates a private Wiki draft through wiki_create_page and attaches each source to the draft revision; nothing is auto-approved or published.
+- The collector does not call an AI model and does not generate an automatic synthesis, so source gathering alone consumes no NVIDIA inference quota.
+- Added regression tests for admin authorization, allowlist, redirects, size/time bounds, source provenance and draft-only workflow.
+- Edge Function medzu-wiki-research deployed ACTIVE v1; CI and GitHub Pages deployment passed.
+
 ## V5.1.1 — Tutor admin quota parity (2026-12-07)
 - Extended unlimited Academy-side admin quota behavior from Wiki AI to the main Slovo Tutor.
 - `v5_consume_ai_request` now verifies `v5_dictionary_admins`, counts admin requests for telemetry, and never rejects them for the internal daily cap.
