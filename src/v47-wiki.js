@@ -162,7 +162,7 @@ function renderArticle(){
   html+='</div></div>';
   $('page').innerHTML=html;
 }
-function emptyDraft(){return {pageId:'',revisionId:'',title:'',summary:'',categoryId:categories[0]?.id||'',content:'',sources:'',changeSummary:'Первоначальная статья',aiAssisted:false,aiModel:'',tier:'flash',task:'compose',instruction:'',result:'',imageDataUrl:'',imageName:'',generatedImage:null,imagePrompt:'',editorMode:'source',proposal:null,proposalBase:null};}
+function emptyDraft(){return {pageId:'',revisionId:'',title:'',summary:'',categoryId:categories[0]?.id||'',content:'',sources:'',changeSummary:'Первоначальная статья',aiAssisted:false,aiModel:'',tier:'flash',task:'basic',instruction:'',result:'',imageDataUrl:'',imageName:'',generatedImage:null,imagePrompt:'',editorMode:'source',proposal:null,proposalBase:null};}
 async function openEditor(pageId){
   draft=emptyDraft();activate();
   if(pageId){
@@ -208,6 +208,8 @@ function renderEditor(){
   const words=draft.content.trim()?draft.content.trim().split(/\s+/).length:0;
   const chars=draft.content.length;
   const sourceMode=draft.editorMode!=='preview';
+  const previewMode=draft.editorMode!=='source';
+  const splitMode=draft.editorMode==='split';
   let html='<div class="wiki-shell wiki-editor-shell wiki-editor-v49">';
   html+='<div class="wiki-editor-top"><button class="wiki-back" data-wiki-action="home">← Назад к энциклопедии</button><div class="wiki-editor-top-meta"><span class="wiki-draft-state">● Черновик</span><span class="wiki-save-hint">Ничего не публикуется без твоего подтверждения</span></div></div>';
   html+='<header class="wiki-editor-head-v49"><div><div class="wiki-eyebrow">SLOVO WIKI · РЕДАКЦИОННОЕ ПРОСТРАНСТВО</div><h1>'+(draft.pageId?'Редактирование статьи':'Новая статья')+'</h1><p>Пиши в Markdown, проверяй отображение и используй Slovo AI для содержательных правок. Каждое изменение можно проверить до сохранения.</p></div><div class="wiki-editor-head-actions"><button class="wiki-button" data-wiki-action="save">Сохранить черновик</button><button class="wiki-button primary" data-wiki-action="submit">Отправить на проверку</button></div></header>';
@@ -220,7 +222,7 @@ function renderEditor(){
   html+='<button type="button" data-wiki-action="format" data-format="h2">H2</button><button type="button" data-wiki-action="format" data-format="h3">H3</button><span></span><button type="button" data-wiki-action="format" data-format="bold"><b>B</b></button><button type="button" data-wiki-action="format" data-format="italic"><i>I</i></button><button type="button" data-wiki-action="format" data-format="quote">❝</button><button type="button" data-wiki-action="format" data-format="list">• Список</button><button type="button" data-wiki-action="format" data-format="number">1. Список</button><button type="button" data-wiki-action="format" data-format="link">↗ Ссылка</button><button type="button" data-wiki-action="format" data-format="image">▧ Рисунок</button></div>';
   html+='<div class="wiki-content-stats" id="wiki-content-stats">'+words.toLocaleString('ru-RU')+' слов · '+chars.toLocaleString('ru-RU')+' знаков</div></div>';
   html+='<div class="wiki-content-source-wrap" '+(sourceMode?'':'hidden')+'><textarea id="wiki-content" rows="26" spellcheck="true" placeholder="# Название раздела&#10;&#10;Объясни понятие, затем приведи проверенный пример и перевод…">'+esc(draft.content)+'</textarea></div>';
-  html+='<article id="wiki-content-preview" class="wiki-content-preview wiki-prose-v2" '+(sourceMode?'hidden':'')+'>'+(draft.content.trim()?markdown(draft.content):'<div class="wiki-empty-inline">Предпросмотр появится здесь после ввода текста.</div>')+'</article></section>';
+  html+='<article id="wiki-content-preview" class="wiki-content-preview wiki-prose-v2" '+(previewMode?'':'hidden')+'>'+(draft.content.trim()?markdown(draft.content):'<div class="wiki-empty-inline">Предпросмотр появится здесь после ввода текста.</div>')+'</article></section>';
   html+='<div class="wiki-editor-lower-grid"><label class="wiki-field"><span>Источники и литература</span><textarea id="wiki-sources" rows="4" placeholder="https://...">'+esc(draft.sources)+'</textarea><small>Один URL на строку. Источник должен подтверждать конкретный тезис.</small></label>';
   html+='<label class="wiki-field"><span>Комментарий к редакции</span><textarea id="wiki-change" rows="4" maxlength="600" placeholder="Что изменено и почему">'+esc(draft.changeSummary)+'</textarea><small>Этот комментарий будет показан в истории версий.</small></label></div>';
   html+='<div class="wiki-editor-actions wiki-editor-actions-v49"><button class="wiki-button" data-wiki-action="save">Сохранить черновик</button><button class="wiki-button primary" data-wiki-action="submit">Отправить на проверку</button></div>';
@@ -231,20 +233,15 @@ function renderEditor(){
   html+='<button class="wiki-ai-mode '+(draft.tier==='pro'?'active':'')+'" data-wiki-tier="pro" '+(draft.imageDataUrl?'disabled':'')+'><span>Экспертно / Vision</span><b>Pro</b><small>Nemotron 3.5 Super-VL 120B</small></button>';
   html+='<button class="wiki-ai-mode wiki-ai-mode-ultra '+(draft.tier==='ultra'?'active':'')+'" data-wiki-tier="ultra" '+(quota?.ultraAllowed!==true||draft.imageDataUrl?'disabled':'')+'><span>Глубокое мышление</span><b>Ultra</b><small>Nemotron 3 Ultra 550B · function calling</small></button></div>';
   html+='<label class="wiki-field"><span>Режим работы</span><select id="wiki-ai-task">'+
-    '<option value="agent" '+(draft.task==='agent'?'selected':'')+'>Полноценная редактура инструментами</option>'+
-    '<option value="compose" '+(draft.task==='compose'?'selected':'')+'>Написать новую статью</option>'+
-    '<option value="outline" '+(draft.task==='outline'?'selected':'')+'>Составить структуру</option>'+
-    '<option value="rewrite" '+(draft.task==='rewrite'?'selected':'')+'>Переписать выделенное</option>'+
-    '<option value="proofread" '+(draft.task==='proofread'?'selected':'')+'>Исправить и вычитать</option>'+
-    '<option value="expand" '+(draft.task==='expand'?'selected':'')+'>Расширить раздел</option>'+
-    '<option value="review" '+(draft.task==='review'?'selected':'')+'>Проверить статью</option></select></label>';
+    '<option value="agent" '+(draft.task==='agent'?'selected':'')+'>Работа с инструментами</option>'+
+    '<option value="basic" '+(draft.task==='basic'?'selected':'')+'>Базовая работа</option></select></label>';
   html+='<label class="wiki-field"><span>Задание редактору</span><textarea id="wiki-ai-instruction" rows="5" placeholder="Например: найди фактические неточности, проверь формы по эталонным статьям, убери повторы и добавь недостающие объяснения с примерами…">'+esc(draft.instruction)+'</textarea></label>';
-  html+='<div class="wiki-ai-tools-note"><b>Инструменты редактора</b><span>Обзор структуры · поиск · чтение раздела · точечная замена · добавление раздела · обновление метаданных</span><small>Агент может работать на Pro или Ultra. Для OCR и анализа изображений используется Pro.</small></div>';
+  html+='<div class="wiki-ai-tools-note"><b>Инструментальная редактура</b><span>Проверка структуры и эталонных статей · пакет до четырёх правок · точная замена текста и разделов · изменение метаданных.</span><small>До четырёх операций выполняются одним вызовом Ultra/Pro. Пакет применяется только целиком после проверки; квота не списывается при отказе.</small></div>';
   html+='<label class="wiki-field wiki-image-upload"><span>Изображение для OCR и анализа (Pro)</span><input id="wiki-ai-image" type="file" accept="image/*"><small>Браузер уменьшит изображение до 1024 px перед отправкой.</small></label>';
   html+='<div id="wiki-ai-image-preview" class="wiki-ai-image-preview" '+(draft.imageDataUrl?'':'hidden')+'>'+(draft.imageDataUrl?'<img src="'+esc(draft.imageDataUrl)+'" alt="Прикреплённое изображение"><div><b>'+esc(draft.imageName||'Изображение')+'</b><button type="button" class="wiki-button" data-wiki-action="remove-image">Убрать</button></div>':'')+'</div>';
   html+='<section class="wiki-image-generator"><div class="wiki-eyebrow">NVIDIA FLUX · ИЛЛЮСТРАЦИИ</div><b>Создать иллюстрацию для статьи</b><textarea id="wiki-ai-image-prompt" rows="3" placeholder="Опиши конкретный рисунок или схему…">'+esc(draft.imagePrompt||'')+'</textarea><button class="wiki-button" data-wiki-action="generate-image" '+(quota?.imageGenerationReady?'':'disabled')+'>✦ Создать иллюстрацию</button><small>Flash подготовит английское описание, FLUX.1-schnell сохранит готовое изображение в Wiki Media.</small></section>';
   if(draft.generatedImage)html+='<section class="wiki-generated-image"><img src="'+esc(draft.generatedImage.url)+'" alt="Сгенерированная иллюстрация"><div><b>Иллюстрация готова</b><small>Сохранена в Wiki Media · '+esc(draft.generatedImage.seed??'')+'</small><button class="wiki-button primary" data-wiki-action="insert-generated-image">Вставить в статью</button></div></section>';
-  html+='<div class="wiki-ai-selection">Инструментальный режим передаёт всю статью и обращается к эталонному корпусу Wiki. Обычные задачи могут использовать выделенный фрагмент.</div><button class="wiki-button ai-run" data-wiki-action="generate" disabled>✦ Выполнить задачу</button>';
+  html+='<div class="wiki-ai-selection">'+(draft.task==='agent'?'Инструментальный режим анализирует всю статью и эталонный корпус, затем предлагает проверяемый пакет правок.':'Базовый режим готовит предложение по твоей инструкции; исходная статья меняется только после вставки.')+'</div><button class="wiki-button ai-run" data-wiki-action="generate" disabled>✦ Выполнить задачу</button>';
   html+='<div id="wiki-ai-preview" class="wiki-ai-preview" '+(draft.result?'':'hidden')+'><div class="wiki-preview-heading"><b>Предложение Slovo AI</b><span>Не опубликовано</span></div><div class="wiki-preview-text">'+markdown(draft.result)+'</div><div class="wiki-preview-actions"><button class="wiki-button primary" data-wiki-action="insert">Вставить в редактор</button><button class="wiki-button" data-wiki-action="replace">Заменить выделенное</button></div></div>';
   if(!signedIn())html+='<div class="wiki-guest-challenge"><b>Гостевой режим</b><p>Для защиты от автоматических запросов нужна короткая проверка.</p><div id="wiki-turnstile"></div><small>Сохранение и отправка на проверку доступны после входа в аккаунт.</small></div>';
   html+='</aside></div>';
@@ -553,7 +550,7 @@ async function onClick(event){
   if(action==='replace')return applySuggestion(true);
   if(action==='apply-agent')return applyAgentProposal();
   if(action==='discard-agent')return discardAgentProposal();
-  if(action==='editor-mode'){syncDraft();draft.editorMode=node.dataset.mode==='preview'?'preview':'source';renderEditor();return;}
+  if(action==='editor-mode'){syncDraft();draft.editorMode=['source','split','preview'].includes(node.dataset.mode)?node.dataset.mode:'split';renderEditor();return;}
   if(action==='format'){formatWikiContent(node.dataset.format||'');return;}
   if(action==='remove-image'){if(draft){draft.imageDataUrl='';draft.imageName='';renderEditor();}return;}
   if(action==='ultra'&&draft){if(draft.imageDataUrl){toast('Для анализа изображения используется Pro.');return;}if(quota?.ultraAllowed!==true){toast('Ultra не разрешён этому аккаунту.');return;}draft.tier=draft.tier==='ultra'?'pro':'ultra';renderEditor();return;}
@@ -592,7 +589,7 @@ document.addEventListener('input',(event)=>{
     draft.title=value('wiki-title')??draft.title;draft.summary=value('wiki-summary')||'';draft.content=value('wiki-content')??draft.content;
     draft.sources=value('wiki-sources')??draft.sources;draft.changeSummary=value('wiki-change')||'';draft.instruction=value('wiki-ai-instruction')||'';draft.imagePrompt=value('wiki-ai-image-prompt')||'';
     if(event.target.id==='wiki-content')refreshContentStats();
-    if(event.target.id==='wiki-content'&&draft.editorMode==='preview'){$('wiki-content-preview').innerHTML=markdown(draft.content);}
+    if(event.target.id==='wiki-content'&&draft.editorMode!=='source'){$('wiki-content-preview').innerHTML=markdown(draft.content)||'<div class="wiki-empty-inline">Предпросмотр появится здесь после ввода текста.</div>';}
   }
 });
 document.addEventListener('change',async(event)=>{
