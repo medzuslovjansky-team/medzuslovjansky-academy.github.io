@@ -53,11 +53,20 @@ function slugify(title){
 }
 async function pageWithRevision(url,secret,page,preferLatest=false,preferredAuthor=null){
   if(!page?.id)return {page,revision:null,sources:[]};
-  const authorFilter=preferredAuthor?'&created_by=eq.'+encodeURIComponent(preferredAuthor):'';
-  const query=preferLatest||!page.current_revision_id
-    ? 'select=id,page_id,revision_no,title,summary,content,change_summary,status,created_at,ai_assisted,ai_model&page_id=eq.'+encodeURIComponent(page.id)+authorFilter+'&order=revision_no.desc&limit=1'
-    : 'select=id,page_id,revision_no,title,summary,content,change_summary,status,created_at,ai_assisted,ai_model&id=eq.'+encodeURIComponent(page.current_revision_id)+'&limit=1';
-  const revisions=await restJson(url,secret,'wiki_revisions?'+query);
+  const fields='select=id,page_id,revision_no,title,summary,content,change_summary,status,created_at,ai_assisted,ai_model';
+  let revisions=[];
+  if(preferLatest&&preferredAuthor){
+    revisions=await restJson(url,secret,'wiki_revisions?'+fields+'&page_id=eq.'+encodeURIComponent(page.id)+
+      '&created_by=eq.'+encodeURIComponent(preferredAuthor)+'&status=in.(draft,pending_review)&order=revision_no.desc&limit=1');
+  }
+  if(!Array.isArray(revisions)||revisions.length===0){
+    if(page.current_revision_id){
+      revisions=await restJson(url,secret,'wiki_revisions?'+fields+'&id=eq.'+encodeURIComponent(page.current_revision_id)+'&limit=1');
+    }else{
+      const authorFilter=preferredAuthor?'&created_by=eq.'+encodeURIComponent(preferredAuthor):'';
+      revisions=await restJson(url,secret,'wiki_revisions?'+fields+'&page_id=eq.'+encodeURIComponent(page.id)+authorFilter+'&order=revision_no.desc&limit=1');
+    }
+  }
   const revision=Array.isArray(revisions)?revisions[0]||null:null;
   let sources=[];
   if(revision?.id){
