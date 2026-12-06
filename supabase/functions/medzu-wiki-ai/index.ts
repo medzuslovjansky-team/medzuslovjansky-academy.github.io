@@ -13,7 +13,7 @@ const MODELS = Object.freeze({
 const NVIDIA_CHAT_BASE = 'https://integrate.api.nvidia.com/v1';
 const MAX_BODY_CHARS = 6000000;
 const MAX_IMAGE_CHARS = 5200000;
-const TASKS = new Set(['outline','compose','rewrite','proofread','expand','review','agent']);
+const TASKS = new Set(['basic','outline','compose','rewrite','proofread','expand','review','agent']);
 
 function json(status,payload,headers){
   return new Response(JSON.stringify(payload),{status,headers:{...headers,'Content-Type':'application/json','Cache-Control':'no-store'}});
@@ -111,7 +111,7 @@ function parseImageDataUrl(value){
   return /^data:image\/(?:jpeg|png|webp);base64,[A-Za-z0-9+/]+={0,2}$/.test(image)?image:'';
 }
 const REFERENCE_ALWAYS_INCLUDE='redakcionnyj-standart-slovo-wiki';
-const REFERENCE_TASKS=new Set(['agent','compose','outline','rewrite','proofread','expand','review']);
+const REFERENCE_TASKS=new Set(['basic','agent','compose','outline','rewrite','proofread','expand','review']);
 const REFERENCE_STOPWORDS=new Set(['это','как','для','или','что','при','над','под','его','её','они','она','оно','так','если','чтобы','также','может','нужно','статья','статью','раздел','пожалуйста','сделай','поправь','улучши','добавь','проверь','the','and','for','with','from','that','this','into','about']);
 async function loadReferenceContext(url,secret,body){
   if(!REFERENCE_TASKS.has(String(body?.task||'')))return {text:'',count:0,slugs:[]};
@@ -204,6 +204,7 @@ function taskPrompt(task,body){
     proofread:'Исправь грамматику, орфографию, терминологию и структуру. Не меняй смысл без необходимости.',
     expand:'Расширь текст объяснениями и примерами. Не выдумывай источники или факты.',
     review:'Проведи редакторскую проверку: укажи неточности, пробелы, противоречия и места, где нужны источники.',
+    basic:'Выполни задачу автора как универсальный помощник редактора. Если есть текущая статья — работай с её содержимым и выбранным фрагментом; предложи конкретный текст, исправление, объяснение или анализ в соответствии с инструкцией. Не переписывай всю статью без необходимости. Если статья новая — подготовь запрошенный материал в формате Markdown.',
     agent:'Работай как агент-редактор. Изучи структуру существующей статьи, найди проблемные места и внеси точечные изменения инструментами. Не возвращай статью целиком обычным текстом.'
   };
   return [
@@ -259,6 +260,26 @@ async function providerCall(config,messages,tier,maxTokens,options={}){
   if(response.status===429){
     const delay=retryDelay(response.headers.get('retry-after'));
     if(delay>0){await new Promise((resolve)=>setTimeout(resolve,delay));response=await request();}
+  }
+  // NVIDIA NIM may acknowledge long-running generations with HTTP 202.
+  // Treating 202 as a provider error caused false 502 failures in Slovo Wiki.
+  if(response.status===202){
+    let pending={};try{pending=await response.clone().json();}catch{}
+    const requestId=String(pending.requestId||pending.request_id||pending.id||
+      response.headers.get('nvidia-request-id')||response.headers.get('nvcf-reqid')||'').trim();
+    const location=response.headers.get('location')||'';
+    if(!requestId&&!location)return new Response(JSON.stringify({error:'nvidia_pending_without_request_id'}),{status:502,headers:{'Content-Type':'application/json'}});
+    const deadline=Date.now()+Math.min(options.pollTimeoutMs||timeout,115000);
+    const statusUrl=location||(NVIDIA_CHAT_BASE+'/status/'+encodeURIComponent(requestId));
+    while(Date.now()<deadline){
+      await new Promise((resolve)=>setTimeout(resolve,1500));
+      let polled;try{polled=await fetch(statusUrl,{method:'GET',headers:{Authorization:'Bearer '+config.key,Accept:'application/json'},signal:AbortSignal.timeout(10000)});}catch{continue;}
+      if(polled.status===202)continue;
+      if(polled.status===200)return polled;
+      if(polled.status===302){const next=polled.headers.get('location');if(next){try{polled=await fetch(next,{headers:{Authorization:'Bearer '+config.key,Accept:'application/json'},signal:AbortSignal.timeout(10000)});if(polled.status===200)return polled;if(polled.status===202)continue;}catch{continue;}}}
+      return polled;
+    }
+    return new Response(JSON.stringify({error:'nvidia_generation_pending_timeout'}),{status:504,headers:{'Content-Type':'application/json'}});
   }
   return response;
 }
