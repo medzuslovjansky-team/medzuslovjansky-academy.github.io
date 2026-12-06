@@ -1,6 +1,7 @@
 export const SLOVO_AI_MODELS = Object.freeze({
   flash: 'nvidia/nemotron-3.5-bolt-e4b',
   pro: 'nvidia/nemotron-3.5-super-vl-120b-a12b',
+  ultra: 'nvidia/nemotron-3-ultra-550b-a55b',
 });
 export const SLOVO_AI_DAILY_LIMIT = 10;
 export const SLOVO_AI_MAX_MESSAGE_CHARS = 2000;
@@ -10,7 +11,7 @@ export const SLOVO_AI_MAX_LESSON_CONTEXT_CHARS = 1800;
 export const SLOVO_AI_MAX_STUDENT_CONTEXT_CHARS = 2200;
 
 const allowedModes = new Set(['all', 'language', 'daily']);
-const allowedTiers = new Set(['flash', 'pro']);
+const allowedTiers = new Set(['flash', 'pro', 'ultra']);
 
 export function sanitizeSlovoText(value, maxLength) {
   return String(value ?? '')
@@ -52,14 +53,10 @@ export function buildSlovoAiPayload({
   };
 }
 
-export function getSlovoAiStatus({ enabled, signedIn, tier = 'flash', flashConfigured, proConfigured } = {}) {
+export function getSlovoAiStatus({ enabled, signedIn, tier = 'flash', flashConfigured, proConfigured, ultraConfigured } = {}) {
   if (!signedIn) return { state: 'sign-in-required', label: 'Войди в аккаунт, чтобы подключить Slovo AI.' };
-  const configured = tier === 'pro' ? proConfigured === true : flashConfigured === true;
-  if (!configured) return {
-    state: 'waiting-for-key',
-    label: tier === 'pro' ? 'Slovo V1 Pro ещё не настроен.' : 'Slovo V1 Flash ждёт серверный API-ключ.',
-  };
-  return enabled
-    ? { state: 'enabled', label: tier === 'pro' ? 'Slovo V1 Pro включён.' : 'Slovo V1 Flash включён.' }
-    : { state: 'offline', label: 'Slovo Offline · внешняя модель выключена.' };
+  const configured = tier === 'ultra' ? ultraConfigured === true : tier === 'pro' ? proConfigured === true : flashConfigured === true;
+  const modelName = tier === 'ultra' ? 'Ultra' : tier === 'pro' ? 'Pro' : 'Flash';
+  if (!configured) return { state: 'waiting-for-key', label: tier === 'ultra' ? 'Slovo V1 Ultra доступна только доверенным аккаунтам.' : tier === 'pro' ? 'Slovo V1 Pro ещё не настроен.' : 'Slovo V1 Flash ждёт серверный API-ключ.' };
+  return enabled ? { state: 'enabled', label: 'Slovo V1 ' + modelName + ' включён.' } : { state: 'offline', label: 'Slovo Offline · внешняя модель выключена.' };
 }

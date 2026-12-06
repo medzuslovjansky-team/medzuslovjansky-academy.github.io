@@ -1,4 +1,5 @@
 import { SUPABASE_PUBLISHABLE_KEY, SUPABASE_URL } from '../config';
+import { readAuthSession, writeAuthSession } from './auth-session.js';
 
 type SupabaseUser = { id: string; email?: string; [key: string]: unknown };
 type SupabaseSession = {
@@ -14,36 +15,11 @@ type ProgressRow = { state: Record<string, unknown>; updated_at: string };
 const SESSION_KEY = 'medzu_supabase_session_v1';
 const configured = Boolean(SUPABASE_URL && SUPABASE_PUBLISHABLE_KEY);
 
-function parseSession(value: string | null): SupabaseSession | null {
-  if (!value) return null;
-  try {
-    const parsed = JSON.parse(value) as SupabaseSession;
-    return parsed?.access_token && parsed?.refresh_token && parsed?.user?.id ? parsed : null;
-  } catch { return null; }
-}
 function readSession(): SupabaseSession | null {
-  try {
-    const current = parseSession(sessionStorage.getItem(SESSION_KEY));
-    const legacyValue = localStorage.getItem(SESSION_KEY);
-    if (current) {
-      if (legacyValue !== null) localStorage.removeItem(SESSION_KEY);
-      return current;
-    }
-    const legacy = parseSession(legacyValue);
-    if (legacy) sessionStorage.setItem(SESSION_KEY, JSON.stringify(legacy));
-    if (legacyValue !== null) localStorage.removeItem(SESSION_KEY);
-    return legacy;
-  } catch { return null; }
+  return readAuthSession<SupabaseSession>({persistentStorage:localStorage,tabStorage:sessionStorage,storageKey:SESSION_KEY});
 }
 function writeSession(session: SupabaseSession | null): void {
-  if (!session) {
-    sessionStorage.removeItem(SESSION_KEY);
-    localStorage.removeItem(SESSION_KEY);
-    return;
-  }
-  const normalized = { ...session, expires_at: session.expires_at ?? (Date.now() / 1000 + (session.expires_in ?? 3600)) };
-  sessionStorage.setItem(SESSION_KEY, JSON.stringify(normalized));
-  localStorage.removeItem(SESSION_KEY);
+  writeAuthSession(session,{persistentStorage:localStorage,tabStorage:sessionStorage,storageKey:SESSION_KEY});
 }
 async function parseResponse<T>(response: Response): Promise<T> {
   const body = await response.text();
@@ -172,11 +148,11 @@ export const cloudSync = {
       body: JSON.stringify({ user_id: session.user.id, state, updated_at: new Date().toISOString() }),
     });
   },
-  async getSlovoAiStatus(): Promise<{ accessAllowed: boolean; flashConfigured: boolean; proConfigured: boolean; dailyLimit: number }> {
-    return slovoAiRequest<{ accessAllowed: boolean; flashConfigured: boolean; proConfigured: boolean; dailyLimit: number }>({ action: 'status' });
+  async getSlovoAiStatus(): Promise<{ accessAllowed: boolean; flashConfigured: boolean; proConfigured: boolean; ultraConfigured: boolean; dailyLimit: number }> {
+    return slovoAiRequest<{ accessAllowed: boolean; flashConfigured: boolean; proConfigured: boolean; ultraConfigured: boolean; dailyLimit: number }>({ action: 'status' });
   },
-  async askSlovoAi(payload: { tier: 'flash' | 'pro'; message: string; history?: Array<{ role: 'user' | 'assistant'; content: string }>; mode?: 'all' | 'language' | 'daily'; lessonContext?: string; studentContext?: string }): Promise<{ answer: string; tier: 'flash' | 'pro'; used: number; limit: number; resetAt?: string | null; model: string; trainingExamplesUsed: number }> {
-    return slovoAiRequest<{ answer: string; tier: 'flash' | 'pro'; used: number; limit: number; resetAt?: string | null; model: string; trainingExamplesUsed: number }>({ ...payload, action: 'ask' });
+  async askSlovoAi(payload: { tier: 'flash' | 'pro' | 'ultra'; message: string; history?: Array<{ role: 'user' | 'assistant'; content: string }>; mode?: 'all' | 'language' | 'daily'; lessonContext?: string; studentContext?: string }): Promise<{ answer: string; tier: 'flash' | 'pro' | 'ultra'; used: number; limit: number; resetAt?: string | null; model: string; trainingExamplesUsed: number }> {
+    return slovoAiRequest<{ answer: string; tier: 'flash' | 'pro' | 'ultra'; used: number; limit: number; resetAt?: string | null; model: string; trainingExamplesUsed: number }>({ ...payload, action: 'ask' });
   },
   async loadApprovedDictionary(): Promise<{ entries: any[]; overrides: any[] }> {
     return loadApprovedDictionary();
