@@ -39,8 +39,8 @@ Production/enterprise:
 
 - Edge Function: supabase/functions/medzu-nvidia-tutor/index.ts
 - Function config: supabase/config.toml, verify_jwt=false because the function explicitly validates user access tokens via Supabase Auth while this project uses publishable keys.
-- SQL installation script: supabase/sql/v5_ai_usage.sql. It creates a private daily-quota table and a service-role-only atomic counter. It is not executed in this branch.
-- Deployment and secret configuration must be performed after code review. No NVIDIA secret has been added to the repository.
+- Canonical migration: `supabase/migrations/20261206073326_v5_ai_usage.sql`; reference copy: `supabase/sql/v5_ai_usage.sql`.
+- Migration `20261206073326_v5_ai_usage` is applied to production Supabase project `kfepmajcmodnzlskrnym`; Edge Function `medzu-nvidia-tutor` is deployed and ACTIVE (version 1).
 
 ## Verification gates
 
@@ -56,3 +56,13 @@ Production/enterprise:
 - Automatic correction of normative Interslavic or phonetic accuracy.
 - Persistent provider chat logs or server-side conversation storage.
 - Public AI access until the applicable commercial license and quotas are established.
+
+
+## Production backend activation record — 2026-12-06
+
+- Supabase quota migration applied: `20261206073326_v5_ai_usage`.
+- Edge Function `medzu-nvidia-tutor` deployed, ACTIVE version 1.
+- Quota metadata verification: RLS enabled; anon/authenticated cannot SELECT the quota table or EXECUTE the RPC; service_role can EXECUTE the RPC; function is SECURITY INVOKER.
+- Transactional quota smoke test passed (`allowed=true`, `used=1`); the test transaction was rolled back, so no quota usage was retained.
+- Project owner reports that NVIDIA and allowlist secrets were configured in Edge Function Secrets. Secret values were not read back.
+- Authenticated request to NVIDIA still needs a real app-session smoke test. Do not label the AI provider as live until an actual model answer is returned in the app.
