@@ -56,9 +56,9 @@ export function executeWikiTool(doc, name, args) {
     const title=s.headingLine.replace(/^#{1,3}\s+/,'').trim().toLocaleLowerCase();
     const first=proposed.split('\n',1)[0].trim().replace(/^#{1,3}\s+/,'').toLocaleLowerCase();
     const body=first===title?proposed:s.headingLine+'\n\n'+proposed;
+    if(body.trim()===s.text.trim())return {ok:false,error:'Нет изменений: предложенный текст полностью совпадает с текущим разделом. Не засчитывай это как правку; найди реальную проблему или оставь раздел без изменений.'};
     const next=[...s.lines.slice(0,s.start),body,...s.lines.slice(s.end)].join('\n').replace(/\n{3,}/g,'\n\n');
     if(next.length>50000)return {ok:false,error:'Статья превысит допустимый размер.'};
-    if(next===content)return {ok:false,error:'Нет изменений: предложенный текст полностью совпадает с текущим разделом. Не засчитывай это как правку; найди реальную проблему или оставь раздел без изменений.'};
     doc.content=next;
     return {ok:true,operation:{tool:name,target:args.heading,reason:args.reason,before:s.text,after:body,changed:true}};
   }
