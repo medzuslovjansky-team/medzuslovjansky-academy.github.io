@@ -146,6 +146,7 @@ Deno.serve(async(req)=>{
     }
     if(action!=='ask')return jsonResponse(400,{error:'unknown_action'},corsHeaders);
     if(!aiAccess)return jsonResponse(403,{error:'ai_access_not_enabled',message:'AI-доступ не разрешён для этого аккаунта. Проверь серверный режим и allowlist.'},corsHeaders);
+    // Backward compatibility: V5.1 clients omit `tier`; continue routing them to Pro.
     const tier=body?.tier===undefined||body?.tier===null?'pro':body.tier;
     if(!['flash','pro','ultra'].includes(tier))return jsonResponse(400,{error:'invalid_tier',message:'Выбери Slovo V1 Flash, Pro или Ultra.'},corsHeaders);
     if(tier==='ultra'&&!ultraAccessAllowed(user.id))return jsonResponse(403,{error:'ultra_not_allowed',message:'Slovo V1 Ultra доступна только доверенным аккаунтам.'},corsHeaders);
