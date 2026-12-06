@@ -19,7 +19,7 @@ test('Published Wiki listing feeds the complete RPC result into page filtering',
   assert.match(api, /return json\(200,\{pages\},cors\)/);
 });
 
-test('AI input and output limits are returned as server-enforced quota results', () => {
-  assert.match(api, /maxOutput>(tier==='pro'\?131072:32768)/);
-  assert.match(api, /maxOutputTokens:Number\(body\?\.maxOutputTokens\)/);
+test('AI limits accept the output ceilings supported by selected models', () => {
+  assert.ok(api.includes("maxOutput>(tier==='pro'?131072:32768)"));
+  assert.match(api, /const daily=Number\\(body\\?\\.dailyLimit\\).*maxOutput=Number\\(body\\?\\.maxOutputTokens\\)/);
 });
