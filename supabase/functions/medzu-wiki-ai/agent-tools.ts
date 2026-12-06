@@ -105,16 +105,16 @@ export async function runWikiAgent(args: {
   const history=[...messages,{role:'system',content:'Ты — агент-редактор Slovo Wiki. Сначала вызови inspect_article. Затем используй find_in_article/get_section для проверки мест и replace_section/add_section/replace_text/update_metadata для реальных правок. Не пиши целую статью вместо вызова инструментов. Не создавай факты, фонетические примеры, цитаты или источники от себя. Неподтверждённое отмечай в reviewNotes и не выдумывай замену. Не добавляй URL и не объявляй источники проверенными. Максимум пять вызовов инструментов. В конце верни только JSON с полями summary, changeSummary и reviewNotes (массив строк).'}];
   const operations:any[]=[]; let callsUsed=0;
   for(let turn=0;turn<6;turn++){
-    const allow=callsUsed<5,options={tools:allow?WIKI_AGENT_TOOLS:undefined,
+    const allow=callsUsed<4,options={tools:allow?WIKI_AGENT_TOOLS:undefined,
       toolChoice:turn===0?{type:'function',function:{name:'inspect_article'}}:allow?'auto':'none',
-      parallelToolCalls:false,timeoutMs:allow?22000:30000};
+      parallelToolCalls:false,timeoutMs:allow?16000:25000};
     const response=await callModel(history,allow?Math.min(maxTokens,1800):maxTokens,options);
     if(!response.ok)throw new Error('Модель не смогла выполнить инструментальную операцию (HTTP '+response.status+').');
     const result=await response.json(),message=result?.choices?.[0]?.message,calls=Array.isArray(message?.tool_calls)?message.tool_calls:[];
     if(calls.length&&allow){
       history.push({role:'assistant',content:message.content??null,tool_calls:calls});
       for(const call of calls){
-        if(callsUsed>=5){history.push({role:'tool',tool_call_id:call.id,content:JSON.stringify({ok:false,error:'Лимит инструментальных шагов достигнут.'})});continue;}
+        if(callsUsed>=4){history.push({role:'tool',tool_call_id:call.id,content:JSON.stringify({ok:false,error:'Лимит инструментальных шагов достигнут.'})});continue;}
         const name=call?.function?.name||''; let parsed:any={};
         try{parsed=JSON.parse(call?.function?.arguments||'{}');}catch{}
         const result=executeWikiTool(document,name,parsed);
