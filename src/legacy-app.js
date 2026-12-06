@@ -52,7 +52,7 @@ const RAW_WORDS=[
 const BASE_WORDS=RAW_WORDS.map((r,i)=>({id:i,lat:r[0],cy:r[1],ru:r[2],pos:r[3],example:r[4],exampleRu:r[5]}));
 const BASE_WORD_KEYS=new Set(BASE_WORDS.map(w=>String(w.lat||'').normalize('NFC').trim().toLowerCase()));
 const V5_WORDS=V5_DICTIONARY.filter(row=>!BASE_WORD_KEYS.has(String(row.latin||'').normalize('NFC').trim().toLowerCase())).map((row,i)=>({
- id:-Math.abs(Number(row.sourceEntryId||row.id||i+1)),dbId:Number(row.sourceEntryId||row.id||0),
+ id:BASE_WORDS.length+i,dbId:Number(row.sourceEntryId||row.id||0),
  lat:String(row.latin||''),cy:String(row.cyrillic||''),ru:String(row.russian||''),
  pos:String(row.partOfSpeech||''),example:'',exampleRu:'',english:String(row.english||''),
  frequency:Number(row.frequency)||0,sourceUrl:String(row.sourceUrl||''),
