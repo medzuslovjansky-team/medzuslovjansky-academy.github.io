@@ -588,20 +588,32 @@ async function toggleSlovoAI(){
 async function syncSlovoKnowledge(){
  const button=document.querySelector('[data-action="sync-slovo-knowledge"]');
  const status=document.getElementById('slovoKnowledgeSyncStatus');
- if(button){button.disabled=true;button.textContent='Индексируем утверждённые материалы…';}
- if(status)status.textContent='Cloudflare BGE-M3 строит поисковые векторы для опубликованных редакций Wiki.';
+ if(button){button.disabled=true;button.textContent='Индексируем материалы…';}
+ if(status)status.textContent='Подготавливаем общий индекс: 2 500 словарных записей, опубликованные статьи Wiki и одобренные учебные примеры.';
  try{
-  const result=await window.medzuCloud.syncSlovoKnowledge();
-  const message='В базе '+String(result.indexed||0)+' фрагментов; добавлено или обновлено сейчас: '+String(result.synced||0)+'.';
+  const result=await window.medzuCloud.syncSlovoKnowledge(progress=>{
+   if(status){
+    const vectorNote=progress.semanticAvailable?' · векторные представления BGE-M3':' · полнотекстовый индекс';
+    status.textContent='Словарь: '+String(progress.dictionaryProcessed||0)+' / '+String(progress.dictionaryTotal||0)+
+      ' · Wiki: '+String(progress.wikiSynced||0)+' обновлено · учебные примеры: '+String(progress.trainingSynced||0)+' обновлено'+vectorNote;
+   }
+   if(button&&progress.semanticAvailable&&progress.dictionaryRemaining>0){
+    button.textContent='Индексируем словарь '+String(progress.dictionaryProcessed||0)+'/'+String(progress.dictionaryTotal||0);
+   }
+  });
+  const mode=result.semanticAvailable?'семантический + полнотекстовый':'полнотекстовый (без внешней модели)';
+  const message='В базе '+String(result.indexed||0)+' фрагментов знаний; словарь обработан: '+
+    String(result.dictionaryProcessed||0)+' / '+String(result.dictionaryTotal||0)+'. Режим поиска: '+mode+'.';
   if(status)status.textContent=message;
-  toast('Индексация Slovo AI завершена. '+message);
+  toast('Индекс Slovo обновлён. '+message);
  }catch(error){
-  if(status)status.textContent='Индексация не завершена: '+String(error?.message||error);
-  toast('Не удалось индексировать знания: '+String(error?.message||error));
+  if(status)status.textContent='Индексация остановлена: '+String(error?.message||error)+'. Полнотекстовый индекс продолжает работать.';
+  toast('Не удалось завершить векторную индексацию: '+String(error?.message||error));
  }finally{
   if(button){button.disabled=false;button.textContent='Обновить индекс знаний';}
  }
 }
+
 function selectSlovoTier(tier){
  if(!['flash','pro','ultra'].includes(tier))return;
  const session=window.medzuCloud?.getSession?.();if(!session?.user?.id){toast('Войди в аккаунт, чтобы выбрать модель.');return}
