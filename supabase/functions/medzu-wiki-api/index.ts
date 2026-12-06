@@ -1,0 +1,196 @@
+const allowedOrigins = new Set([
+  'https://medzuslovjansky-team.github.io',
+  'http://localhost:5173',
+  'http://127.0.0.1:5173'
+]);
+const MAX_BODY_CHARS = 140000;
+
+function json(status, payload, headers) {
+  return new Response(JSON.stringify(payload), { status, headers: { ...headers, 'Content-Type':'application/json', 'Cache-Control':'no-store' } });
+}
+function clean(value, max) { return String(value ?? '').replace(/\u0000/g,'').trim().slice(0,max); }
+function parseKey(raw, fallback) {
+  if (!raw) return fallback || '';
+  try { const keys = JSON.parse(raw); return keys?.default || fallback || ''; } catch { return fallback || ''; }
+}
+function credentials() {
+  const url = Deno.env.get('SUPABASE_URL') || '';
+  const publishable = parseKey(Deno.env.get('SUPABASE_PUBLISHABLE_KEYS'), Deno.env.get('SUPABASE_PUBLISHABLE_KEY') || Deno.env.get('SUPABASE_ANON_KEY'));
+  const secret = parseKey(Deno.env.get('SUPABASE_SECRET_KEYS'), Deno.env.get('SUPABASE_SECRET_KEY') || Deno.env.get('SUPABASE_SERVICE_ROLE_KEY'));
+  return { url, publishable, secret };
+}
+async function authenticate(url, publishable, token) {
+  if (!token) return null;
+  const response = await fetch(url + '/auth/v1/user', { headers: { apikey:publishable, Authorization:'Bearer ' + token } });
+  if (!response.ok) return null;
+  const user = await response.json();
+  return typeof user?.id === 'string' ? user : null;
+}
+async function restJson(url, secret, path, init = {}) {
+  const response = await fetch(url + '/rest/v1/' + path, {
+    ...init,
+    headers: { apikey:secret, 'Content-Type':'application/json', ...(init.headers || {}) }
+  });
+  const raw = await response.text();
+  let payload = {};
+  try { payload = raw ? JSON.parse(raw) : {}; } catch { payload = { message:raw }; }
+  if (!response.ok) throw new Error(payload.message || payload.details || payload.hint || payload.code || 'Wiki database request failed.');
+  return payload;
+}
+async function rpc(url, secret, name, args) {
+  const response = await fetch(url + '/rest/v1/rpc/' + name, {
+    method:'POST', headers:{ apikey:secret, 'Content-Type':'application/json' }, body:JSON.stringify(args)
+  });
+  const raw = await response.text();
+  let payload = {};
+  try { payload = raw ? JSON.parse(raw) : {}; } catch { payload = { message:raw }; }
+  if (!response.ok) throw new Error(payload.message || payload.details || payload.hint || payload.code || 'Wiki database operation failed.');
+  return Array.isArray(payload) ? payload[0] : payload;
+}
+async function isAdmin(url, secret, userId) {
+  const rows = await restJson(url, secret, 'v5_dictionary_admins?select=user_id&user_id=eq.' + encodeURIComponent(userId) + '&limit=1');
+  return Array.isArray(rows) && rows.some((row) => row.user_id === userId);
+}
+async function isContributor(url, secret, userId) {
+  const rows = await restJson(url, secret, 'wiki_contributors?select=user_id&user_id=eq.' + encodeURIComponent(userId) + '&limit=1');
+  return Array.isArray(rows) && rows.some((row) => row.user_id === userId);
+}
+function requireUser(user) {
+  if (!user) throw Object.assign(new Error('Войди в аккаунт, чтобы сохранить статью.'), { status:401, code:'sign_in_required' });
+}
+function slugify(title) {
+  const base = clean(title, 160).toLocaleLowerCase()
+    .replace(/[а-яё]/g, (char) => ({а:'a',б:'b',в:'v',г:'g',д:'d',е:'e',ё:'yo',ж:'zh',з:'z',и:'i',й:'j',к:'k',л:'l',м:'m',н:'n',о:'o',п:'p',р:'r',с:'s',т:'t',у:'u',ф:'f',х:'h',ц:'c',ч:'ch',ш:'sh',щ:'shch',ъ:'',ы:'y',ь:'',э:'e',ю:'yu',я:'ya'})[char] || '')
+    .normalize('NFD').replace(/[\u0300-\u036f]/g,'')
+    .replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'').slice(0,90);
+  return (base || 'article') + '-' + crypto.randomUUID().slice(0,8);
+}
+async function pageWithRevision(url, secret, page) {
+  if (!page?.id) return { page, revision:null, sources:[] };
+  let revision = null;
+  if (page.current_revision_id) {
+    const rows = await restJson(url,secret,'wiki_revisions?select=id,page_id,revision_no,title,summary,content,change_summary,status,created_at,ai_assisted,ai_model&id=eq.'+encodeURIComponent(page.current_revision_id)+'&limit=1');
+    revision = Array.isArray(rows) ? rows[0] || null : null;
+  } else {
+    const rows = await restJson(url,secret,'wiki_revisions?select=id,page_id,revision_no,title,summary,content,change_summary,status,created_at,ai_assisted,ai_model&page_id=eq.'+encodeURIComponent(page.id)+'&order=revision_no.desc&limit=1');
+    revision = Array.isArray(rows) ? rows[0] || null : null;
+  }
+  let sources = [];
+  if (revision?.id) {
+    const links = await restJson(url,secret,'wiki_revision_sources?select=note,wiki_sources(id,title,url,author,publisher,source_type,license_label,reliability)&revision_id=eq.'+encodeURIComponent(revision.id));
+    sources = Array.isArray(links) ? links : [];
+  }
+  return { page, revision, sources };
+}
+
+Deno.serve(async (req) => {
+  const origin = req.headers.get('origin') || '';
+  if (!allowedOrigins.has(origin)) return new Response('Origin not allowed', { status:403 });
+  const cors = { 'Access-Control-Allow-Origin':origin, 'Access-Control-Allow-Headers':'authorization, apikey, content-type, x-client-info', 'Access-Control-Allow-Methods':'POST, OPTIONS', 'Vary':'Origin' };
+  if (req.method === 'OPTIONS') return new Response('ok',{headers:cors});
+  if (req.method !== 'POST') return json(405,{error:'method_not_allowed'},cors);
+  try {
+    const raw = await req.text();
+    if (raw.length > MAX_BODY_CHARS) return json(413,{error:'request_too_large',message:'Запрос слишком большой.'},cors);
+    let body;
+    try { body = JSON.parse(raw); } catch { return json(400,{error:'invalid_json'},cors); }
+    const action = clean(body?.action,32);
+    const authHeader = req.headers.get('authorization') || '';
+    const token = authHeader.replace(/^Bearer\s+/i,'').trim();
+    const {url,publishable,secret} = credentials();
+    if (!url || !publishable || !secret) return json(503,{error:'backend_not_configured'},cors);
+    const user = token ? await authenticate(url,publishable,token) : null;
+    if (token && !user) return json(401,{error:'invalid_session',message:'Сессия истекла. Войди снова.'},cors);
+    const admin = user ? await isAdmin(url,secret,user.id) : false;
+
+    if (action === 'status') return json(200,{signedIn:Boolean(user),isAdmin:admin,canCreate:Boolean(user)},cors);
+    if (action === 'categories') {
+      const categories = await restJson(url,secret,'wiki_categories?select=id,slug,title,description,parent_id,sort_order&order=sort_order.asc,title.asc');
+      return json(200,{categories:Array.isArray(categories)?categories:[]},cors);
+    }
+    if (action === 'list') {
+      const query = clean(body?.query,300);
+      const categoryId = clean(body?.categoryId,64);
+      const rows = await rpc(url,secret,'wiki_search_published',{p_query:query,p_limit:60});
+      const categories = await restJson(url,secret,'wiki_categories?select=id,title,slug');
+      const categoryMap = new Map((Array.isArray(categories)?categories:[]).map((item)=>[item.id,item]));
+      const pages = (Array.isArray(rows)?rows:[]).filter((row)=>!categoryId || row.category_id===categoryId)
+        .map((row)=>({...row,category:categoryMap.get(row.category_id)||null}));
+      return json(200,{pages},cors);
+    }
+    if (action === 'get') {
+      const slug = clean(body?.slug,120);
+      const pageId = clean(body?.pageId,64);
+      let query = 'select=id,slug,title,summary,category_id,status,current_revision_id,created_by,updated_at,created_at,published_at';
+      query += slug ? '&slug=eq.'+encodeURIComponent(slug) : '&id=eq.'+encodeURIComponent(pageId);
+      query += '&limit=1';
+      const rows = await restJson(url,secret,'wiki_pages?'+query);
+      const page = Array.isArray(rows) ? rows[0] || null : null;
+      if (!page) return json(404,{error:'page_not_found'},cors);
+      const ownerPreview = Boolean(user && page.created_by===user.id);
+      if (page.status!=='published' && !ownerPreview && !admin) return json(404,{error:'page_not_found'},cors);
+      const result = await pageWithRevision(url,secret,page);
+      if (result.revision?.status!=='approved' && !ownerPreview && !admin) return json(404,{error:'revision_not_published'},cors);
+      return json(200,result,cors);
+    }
+    if (action === 'mine') {
+      requireUser(user);
+      const rows = await restJson(url,secret,'wiki_pages?select=id,slug,title,summary,category_id,status,current_revision_id,updated_at,created_at&created_by=eq.'+encodeURIComponent(user.id)+'&order=updated_at.desc&limit=100');
+      const pages = [];
+      for (const page of (Array.isArray(rows)?rows:[])) pages.push(await pageWithRevision(url,secret,page));
+      return json(200,{pages},cors);
+    }
+    if (action === 'create') {
+      requireUser(user);
+      const title = clean(body?.title,180), summary = clean(body?.summary,600), content = String(body?.content ?? '').replace(/\u0000/g,'').trim();
+      const categoryId = clean(body?.categoryId,64) || null;
+      if (title.length<2 || !content || content.length>100000) return json(400,{error:'invalid_article',message:'Укажи название и текст статьи.'},cors);
+      const result = await rpc(url,secret,'wiki_create_page',{
+        p_user_id:user.id,p_slug:slugify(title),p_title:title,p_summary:summary,p_category_id:categoryId,
+        p_content:content,p_ai_assisted:body?.aiAssisted===true,p_ai_model:clean(body?.aiModel,120)
+      });
+      return json(200,{page:result},cors);
+    }
+    if (action === 'save') {
+      requireUser(user);
+      const pageId = clean(body?.pageId,64), title = clean(body?.title,180), summary = clean(body?.summary,600);
+      const content = String(body?.content ?? '').replace(/\u0000/g,'').trim();
+      if (!pageId || title.length<2 || !content || content.length>100000) return json(400,{error:'invalid_revision',message:'Проверь название и текст.'},cors);
+      const result = await rpc(url,secret,'wiki_save_revision',{
+        p_user_id:user.id,p_page_id:pageId,p_title:title,p_summary:summary,p_content:content,
+        p_change_summary:clean(body?.changeSummary,600),p_ai_assisted:body?.aiAssisted===true,p_ai_model:clean(body?.aiModel,120)
+      });
+      return json(200,{revision:result},cors);
+    }
+    if (action === 'submit') {
+      requireUser(user);
+      const revisionId = clean(body?.revisionId,64);
+      if (!revisionId) return json(400,{error:'revision_required'},cors);
+      const result = await rpc(url,secret,'wiki_submit_revision',{p_user_id:user.id,p_revision_id:revisionId});
+      return json(200,{result},cors);
+    }
+    if (action === 'review-queue') {
+      if (!admin) return json(403,{error:'admin_only'},cors);
+      const revisions = await restJson(url,secret,'wiki_revisions?select=id,page_id,revision_no,title,summary,content,change_summary,created_by,created_at,ai_assisted,ai_model&status=eq.pending_review&order=created_at.asc&limit=100');
+      const pageIds = [...new Set((Array.isArray(revisions)?revisions:[]).map((r)=>r.page_id))];
+      let pages = [];
+      if (pageIds.length) pages = await restJson(url,secret,'wiki_pages?select=id,slug,title,summary,category_id,status,created_by&id=in.('+pageIds.join(',')+')');
+      const pageMap = new Map((Array.isArray(pages)?pages:[]).map((p)=>[p.id,p]));
+      return json(200,{queue:(Array.isArray(revisions)?revisions:[]).map((r)=>({...r,page:pageMap.get(r.page_id)||null}))},cors);
+    }
+    if (action === 'review') {
+      if (!admin) return json(403,{error:'admin_only'},cors);
+      const revisionId = clean(body?.revisionId,64);
+      const decision = ['approve','reject','return'].includes(body?.decision) ? body.decision : '';
+      if (!revisionId || !decision) return json(400,{error:'invalid_review'},cors);
+      const result = await rpc(url,secret,'wiki_review_revision',{
+        p_admin_id:user.id,p_revision_id:revisionId,p_decision:decision,p_note:clean(body?.note,1200)
+      });
+      return json(200,{result},cors);
+    }
+    return json(400,{error:'unknown_action'},cors);
+  } catch (error) {
+    const status = Number(error?.status) || 502;
+    return json(status,{error:error?.code || 'wiki_api_failed',message:error instanceof Error?error.message:'Не удалось обработать Wiki-запрос.'},cors);
+  }
+});
