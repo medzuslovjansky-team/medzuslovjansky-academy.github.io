@@ -402,3 +402,8 @@
 @media(prefers-reduced-motion:reduce){
   .wiki-editor-head-v49,.wiki-agent-preview-v49,.wiki-content-workspace{scroll-behavior:auto}
 }
+
+/* V5 Wiki quota clarity */
+.wiki-admin-unlimited{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 14px;border:1px solid #dfe8d4;border-radius:12px;background:#f2f7eb;color:#40563d;font-size:12px}
+.wiki-admin-unlimited b{font-size:13px;font-weight:800}
+.wiki-limit-card input[type=number]{font-variant-numeric:tabular-nums}
