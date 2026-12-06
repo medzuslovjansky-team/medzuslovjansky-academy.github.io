@@ -214,7 +214,7 @@ export const V45_UNITS = [
       { isv: 'Ja jesm iz Jakutska.', cy: 'Ја јесм из Якутска.', ru: 'Я из Якутска.' }
     ],
     exercises: [
-      { prompt: 'Какое слово спрашивает о месте «где»?', options: ['kde', 'kuda', 'kogda'], answer: 'kde', explain: 'Kde — где.', wordLat: 'kde' },
+      { prompt: 'Какое слово спрашивает о месте «где»?', options: ['kde', 'kuda', 'kogda'], answer: 'kde', explain: 'Kde спрашивает о месте: «где?»', wordLat: 'kde' },
       { prompt: 'Что означает «kuda»?', options: ['Куда', 'Откуда', 'Когда'], answer: 'Куда', explain: 'Kuda — куда.', wordLat: 'kuda' }
     ]
   },
