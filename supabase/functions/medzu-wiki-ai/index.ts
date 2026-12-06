@@ -13,7 +13,7 @@ const MODELS = Object.freeze({
 const NVIDIA_CHAT_BASE = 'https://integrate.api.nvidia.com/v1';
 const MAX_BODY_CHARS = 6000000;
 const MAX_IMAGE_CHARS = 5200000;
-const TASKS = new Set(['outline','compose','rewrite','proofread','expand','review','agent']);
+const TASKS = new Set(['basic','agent']);
 
 function json(status,payload,headers){
   return new Response(JSON.stringify(payload),{status,headers:{...headers,'Content-Type':'application/json','Cache-Control':'no-store'}});
@@ -111,7 +111,7 @@ function parseImageDataUrl(value){
   return /^data:image\/(?:jpeg|png|webp);base64,[A-Za-z0-9+/]+={0,2}$/.test(image)?image:'';
 }
 const REFERENCE_ALWAYS_INCLUDE='redakcionnyj-standart-slovo-wiki';
-const REFERENCE_TASKS=new Set(['agent','compose','outline','rewrite','proofread','expand','review']);
+const REFERENCE_TASKS=new Set(['agent','basic']);
 const REFERENCE_STOPWORDS=new Set(['это','как','для','или','что','при','над','под','его','её','они','она','оно','так','если','чтобы','также','может','нужно','статья','статью','раздел','пожалуйста','сделай','поправь','улучши','добавь','проверь','the','and','for','with','from','that','this','into','about']);
 async function loadReferenceContext(url,secret,body){
   if(!REFERENCE_TASKS.has(String(body?.task||'')))return {text:'',count:0,slugs:[]};
@@ -198,13 +198,8 @@ async function quotaLimits(url,secret,role,userId){
 }
 function taskPrompt(task,body){
   const instructions={
-    outline:'Составь логичное оглавление и структуру статьи. Не заполняй неподтверждённые факты.',
-    compose:'Создай черновик энциклопедической статьи по теме. Используй ясные заголовки Markdown и отмечай неподтверждённые утверждения.',
-    rewrite:'Перепиши выделенный фрагмент, сохраняя исходный смысл и проверяемые утверждения.',
-    proofread:'Исправь грамматику, орфографию, терминологию и структуру. Не меняй смысл без необходимости.',
-    expand:'Расширь текст объяснениями и примерами. Не выдумывай источники или факты.',
-    review:'Проведи редакторскую проверку: укажи неточности, пробелы, противоречия и места, где нужны источники.',
-    agent:'Работай как агент-редактор. Изучи структуру существующей статьи, найди проблемные места и внеси точечные изменения инструментами. Не возвращай статью целиком обычным текстом.'
+    basic:'Выполни базовую редакторскую задачу по инструкции автора. В зависимости от запроса создай, объясни, проверь, переведи, расширь или перепиши указанный текст. Сохраняй проверяемые факты, терминологию и структуру; не выдумывай источники. Если передан выделенный фрагмент, работай прежде всего с ним. Верни готовый результат для предпросмотра, не изменяя исходную статью напрямую.',
+    agent:'Работай как инструментальный редактор. Изучи локальную диагностику и эталонный корпус, затем вызови один подходящий инструмент изменения статьи. Не возвращай статью целиком обычным текстом.'
   };
   return [
     'Задача: '+instructions[task],
@@ -241,14 +236,14 @@ async function providerCall(config,messages,tier,maxTokens,options={}){
       body.reasoning_effort='none';
       body.chat_template_kwargs={enable_thinking:false};
     }else if(tier==='ultra'&&options.agentMode){
-      body.chat_template_kwargs={enable_thinking:true,force_nonempty_content:true};
+      body.chat_template_kwargs={enable_thinking:true,force_nonempty_content:true,medium_effort:true};
     }else{
       body.reasoning_effort='medium';
     }
   }else if(config.model==='@cf/zai-org/glm-4.7-flash'){
     body.chat_template_kwargs={enable_thinking:false};
   }
-  const timeout=options.timeoutMs||(tier==='ultra'?90000:tier==='pro'?60000:35000);
+  const timeout=options.timeoutMs||(options.agentMode?(tier==='ultra'?55000:35000):(tier==='ultra'?90000:tier==='pro'?60000:35000));
   const request=()=>fetch(config.base+'/chat/completions',{
     method:'POST',
     headers:{Authorization:'Bearer '+config.key,'Content-Type':'application/json'},
@@ -508,6 +503,12 @@ Deno.serve(async(req)=>{
       proposal.tier=effectiveTier;
       proposal.referenceCount=references.count;
       proposal.referenceSlugs=references.slugs;
+      if(proposal.ok!==true){
+        const reason=String(proposal.error||'agent_no_change');
+        await finish(url,secret,requestId,false,config.model,null,reason);reservationId='';
+        return json(503,{...proposal,agent:true,tier:effectiveTier,requestedTier,model:config.model,
+          quotaCharged:false,used:reserve.used,limit:reserve.limit,resetAt:reserve.reset_at},cors);
+      }
       const stored=JSON.stringify(proposal);
       await finish(url,secret,requestId,true,config.model,stored,'');reservationId='';
       return json(200,{...proposal,agent:true,tier:effectiveTier,requestedTier,model:config.model,used:reserve.used,limit:reserve.limit,resetAt:reserve.reset_at,promptVersion:prompt.prompt_version,imageIncluded:Boolean(imageInput),referenceCount:references.count,referenceSlugs:references.slugs},cors);
@@ -543,8 +544,11 @@ Deno.serve(async(req)=>{
     return json(200,{text:answer,tier:effectiveTier,requestedTier,model:config.model,used:reserve.used,limit:reserve.limit,resetAt:reserve.reset_at,promptVersion:prompt.prompt_version,imageIncluded:Boolean(imageInput),referenceCount:references.count,referenceSlugs:references.slugs},cors);
   }catch(error){
     if(reservationId){try{await finish(dbUrl,dbSecret,reservationId,false,'',null,'request_failed');}catch{}}
-    const timeout=error instanceof Error&&(error.name==='AbortError'||error.name==='TimeoutError');
+    const errorObject=error&&typeof error==='object'?error:{};
+    const errorName=String(errorObject.name||'');
+    const errorMessage=String(errorObject.message||error||'');
+    const timeout=/timeout|timed out|abort|deadline/i.test(errorName+' '+errorMessage);
     const headers={'Access-Control-Allow-Origin':req.headers.get('origin')||'','Content-Type':'application/json','Cache-Control':'no-store'};
-    return json(502,{error:timeout?'provider_timeout':'wiki_ai_failed',message:timeout?'Модель отвечает слишком долго. Квота не списана.':error instanceof Error?error.message:'Не удалось выполнить AI-операцию.'},headers);
+    return json(timeout?504:502,{error:timeout?'provider_timeout':'wiki_ai_failed',message:timeout?'Модель отвечает слишком долго. Квота не списана.':errorMessage||'Не удалось выполнить AI-операцию.'},headers);
   }
 });
