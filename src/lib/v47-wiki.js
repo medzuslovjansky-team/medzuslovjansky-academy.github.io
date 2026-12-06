@@ -55,7 +55,9 @@ export function buildWikiAiPayload({ tier = 'flash', task = 'compose', title = '
 
 export function formatWikiQuota(used, limit) {
   const safeUsed = Math.max(0, Number(used) || 0);
-  const safeLimit = Math.max(0, Number(limit) || 0);
+  const numericLimit = Number(limit);
+  if (numericLimit === -1 || String(limit).toLowerCase() === 'unlimited') return String(safeUsed) + ' / ∞';
+  const safeLimit = Math.max(0, numericLimit || 0);
   if (!safeLimit) return 'Недоступно';
   return String(Math.min(safeUsed, safeLimit)) + ' / ' + String(safeLimit);
 }
