@@ -190,8 +190,8 @@ test('Wiki editor keeps the AI proposal outside the editor/assistant grid', () =
   assert.match(source,/class="wiki-editor-grid wiki-editor-grid-v49"/);
   assert.match(source,/<div id="wiki-agent-preview-root">/);
   assert.ok(source.includes('function renderAgentProposal(){'));
-  assert.match(css,/\\.wiki-editor-grid-v49\\{display:grid;grid-template-columns:minmax\\(0,1fr\\)/);
-  assert.match(css,/\\.wiki-agent-preview-v49\\{width:100%;max-width:none/);
+  assert.ok(css.includes('.wiki-editor-grid-v49{display:grid;grid-template-columns:minmax(0,1fr)'));
+  assert.ok(css.includes('.wiki-agent-preview-v49{width:100%;max-width:none'));
 });
 
 test('A cached agent proposal preserves Ultra model and selected reference articles', () => {
