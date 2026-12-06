@@ -32,11 +32,15 @@ async function restJson(url,secret,path,init={}){
   if(!response.ok)throw new Error(data.message||data.details||data.hint||data.code||'Wiki database request failed.');
   return data;
 }
-async function rpc(url,secret,name,args){
+export function normaliseRpcResult(data,preserveArray=false){
+  if(preserveArray)return Array.isArray(data)?data:[];
+  return Array.isArray(data)?data[0]:data;
+}
+async function rpc(url,secret,name,args,preserveArray=false){
   const response=await fetch(url+'/rest/v1/rpc/'+name,{method:'POST',headers:{apikey:secret,'Content-Type':'application/json'},body:JSON.stringify(args)});
   const raw=await response.text();let data={};try{data=raw?JSON.parse(raw):{};}catch{data={message:raw};}
   if(!response.ok)throw new Error(data.message||data.details||data.hint||data.code||'Wiki database operation failed.');
-  return Array.isArray(data)?data[0]:data;
+  return normaliseRpcResult(data,preserveArray);
 }
 async function isAdmin(url,secret,userId){
   const rows=await restJson(url,secret,'v5_dictionary_admins?select=user_id&user_id=eq.'+encodeURIComponent(userId)+'&limit=1');
@@ -117,7 +121,7 @@ Deno.serve(async(req)=>{
       return json(200,{categories:Array.isArray(rows)?rows:[]},cors);
     }
     if(action==='list'){
-      const result=await rpc(url,secret,'wiki_search_published',{p_query:clean(body?.query,300),p_limit:60});
+      const result=await rpc(url,secret,'wiki_search_published',{p_query:clean(body?.query,300),p_limit:60},true);
       const cats=await restJson(url,secret,'wiki_categories?select=id,title,slug');
       const map=new Map((Array.isArray(cats)?cats:[]).map((x)=>[x.id,x]));
       const categoryId=clean(body?.categoryId,64);
