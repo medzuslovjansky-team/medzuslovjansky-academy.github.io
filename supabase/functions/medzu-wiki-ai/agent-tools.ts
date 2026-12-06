@@ -127,7 +127,7 @@ export async function runWikiAgent(args) {
   let callsUsed=0;
   let lastFinishReason='';
   let lastMessageKeys=[];
-  for(let turn=0;turn<3;turn++){
+  for(let turn=0;turn<5;turn++){
     const allow=callsUsed<4;
     const options={
       tools:allow?WIKI_AGENT_TOOLS:undefined,
@@ -135,7 +135,7 @@ export async function runWikiAgent(args) {
         ?{type:'function',function:{name:'inspect_article'}}
         :allow?'auto':'none',
       parallelToolCalls:false,
-      timeoutMs:allow?36000:24000,pollTimeoutMs:allow?36000:24000
+      timeoutMs:allow?26000:18000,pollTimeoutMs:allow?26000:18000
     };
     const response=await callModel(history,allow?Math.min(maxTokens,tier==='ultra'?5600:4200):Math.min(maxTokens,1400),options);
     if(!response.ok)throw new Error('NVIDIA не приняла запрос редактора (HTTP '+response.status+').');
