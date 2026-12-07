@@ -1,3 +1,11 @@
+## V5.3.0 — Knowledge index pagination and scale
+- Fix PostgREST max_rows truncation: paginate reviewed dictionary entries and existing vectors with stable Range windows.
+- Use exact server-side counts for indexed chunks, reviewed dictionary rows and BGE-M3 vectors.
+- Remove the frontend's fixed 24-batch stop; continue while progress is measurable and stop safely on provider failure/no progress.
+- Keep 120-entry bounded embedding batches; no automatic paid provider upgrade and no increase to external provider quota.
+
+Status: implementation prepared on a dedicated branch. Production audit found 2,500 reviewed dictionary rows and only 1,000 BGE-M3 vectors. CI and production re-index verification are pending.
+
 ## V5.2.0 — Safe Wiki Researcher
 - Added administrator-only source collection from Wikipedia search or explicitly supplied links.
 - HTTPS host allowlist covers Wikipedia, Wikidata, Wiktionary, InterSlavic Dictionary and Steen only.
