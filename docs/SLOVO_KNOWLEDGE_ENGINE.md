@@ -90,9 +90,9 @@ This means the imported dictionary is useful as a lexical lookup baseline, but i
 
 ## Initial gold benchmark
 
-`tests/fixtures/slovo-dictionary-gold.json` contains 12 dictionary translation checks sampled across the reviewed lexicon. Expected translations and parts of speech are copied from the production dictionary rows, with source URL and CC BY-SA attribution preserved. Cyrillic is explicitly marked unverified and is not scored as ground truth.
+`tests/fixtures/slovo-dictionary-gold.json` contains 200 dictionary translation checks sampled from production reviewed rows, with 20 items in each of ten categories: masculine, feminine and neuter nouns, adverbs, adjectives, verbs, prepositions, pronouns, conjunctions and numerals. Expected translations and parts of speech are copied from the production dictionary rows, with source URL and CC BY-SA attribution preserved. Cyrillic is explicitly marked unverified and is not scored as ground truth.
 
-This is only a lexical baseline. It does not cover declension, conjugation, syntax, derivation, or free-form translation. Those sets must be authored/reviewed against approved grammar sources before they are added to the gold benchmark.
+This is a corpus-derived lexical retrieval baseline, not an independent linguistic gold standard, because the expected answers come from the same dictionary that Slovo retrieves. It does not cover declension, conjugation, syntax, derivation, or free-form translation. Those sets must be authored/reviewed against approved grammar sources before they are added to the gold benchmark.
 
 ## Corpus quality gates
 
