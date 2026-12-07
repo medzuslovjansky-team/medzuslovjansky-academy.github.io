@@ -590,7 +590,7 @@ async function syncSlovoKnowledge(){
  const button=document.querySelector('[data-action="sync-slovo-knowledge"]');
  const status=document.getElementById('slovoKnowledgeSyncStatus');
  if(button){button.disabled=true;button.textContent='Индексируем материалы…';}
- if(status)status.textContent='Подготавливаем общий индекс: 2 500 словарных записей, опубликованные статьи Wiki и одобренные учебные примеры.';
+ if(status)status.textContent='Подготавливаем общий индекс: все проверенные словарные записи, опубликованные статьи Wiki и одобренные учебные примеры.';
  try{
   const result=await window.medzuCloud.syncSlovoKnowledge(progress=>{
    if(status){
