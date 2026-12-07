@@ -46,6 +46,10 @@ test('admin knowledge sync refreshes Wiki, approved training and dictionary in b
   assert.match(tutor,/syncApprovedTrainingKnowledge\(supabaseUrl,secretKey\)/);
   assert.match(tutor,/syncReviewedDictionaryEntries\(supabaseUrl,secretKey\)/);
   assert.match(tutor,/changed\.slice\(0,120\)/);
+  assert.match(tutor,/wikiIndexed/);
+  assert.match(tutor,/trainingIndexed/);
+  assert.match(tutor,/source_kind=eq\.wiki_article&embedding=not\.is\.null/);
+  assert.match(tutor,/source_kind=eq\.training_example&embedding=not\.is\.null/);
   assert.match(tutor,/dictionaryRemaining/);
   assert.match(tutor,/async function restGetPaged/);
   assert.match(tutor,/Range:offset\+'-'\+\(offset\+pageSize-1\)/);
@@ -90,5 +94,7 @@ test('Tutor quota display does not falsely show the daily limit for administrato
   const legacy=fs.readFileSync('src/legacy-app.js','utf8');
   assert.match(legacy,/status\.adminUnlimited===true/);
   assert.match(legacy,/result\.unlimited===true\|\|result\.limit===-1/);
+  assert.match(legacy,/Wiki в базе:/);
+  assert.match(legacy,/учебные примеры:/);
   assert.doesNotMatch(legacy,/Общий лимит — до 10 запросов в день/);
 });
