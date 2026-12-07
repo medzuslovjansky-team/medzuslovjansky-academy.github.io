@@ -17,3 +17,12 @@ export function writeAuthSession(session,{persistentStorage,tabStorage,storageKe
  if(safeSet(persistentStorage,storageKey,serialized))safeRemove(tabStorage,storageKey);else safeSet(tabStorage,storageKey,serialized);
  return normalized;
 }
+
+export function accountPresentation(user) {
+ const email=typeof user?.email==='string'?user.email.trim():'';
+ return {
+  label:user?.id?'Аккаунт':'Войти',
+  initials:email?Array.from(email.slice(0,2)).join('').toLocaleUpperCase('ru'):'IS',
+  title:email||'Локальный профиль'
+ };
+}

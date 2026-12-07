@@ -1,6 +1,7 @@
 import { normalizeProgressState } from './lib/progress-state.js';
 import { buildSlovoAiPayload } from './lib/v4-ai.js';
 import { renderTutorMarkdown } from './lib/tutor-format.js';
+import { accountPresentation } from './lib/auth-session.js';
 
 'use strict';
 // Собственные SVG-иконки приложения — без системных эмодзи и внешних библиотек.
@@ -400,7 +401,7 @@ function updateTop(){document.getElementById('xpTop').textContent=state.xp+' XP'
 function toast(msg){const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');clearTimeout(toast.timer);toast.timer=setTimeout(()=>t.classList.remove('show'),2500)}
 function setView(v){currentView=v;lessonSession=null;render()}
 const viewNames={home:'ОБЗОР',learn:'МОЙ КУРС',dictionary:'СЛОВАРЬ',translator:'ПЕРЕВОДЧИК',speak:'ПРОИЗНОШЕНИЕ',tutor:'УМНЫЙ НАСТАВНИК',progress:'ПРОГРЕСС',account:'АККАУНТ'};
-function render(){document.getElementById('crumb').textContent='АКАДЕМИЯ / '+(viewNames[currentView]||'ОБЗОР');updateTop();document.querySelectorAll('[data-view]').forEach(b=>b.classList.toggle('active',b.dataset.view===currentView));const page=document.getElementById('page');page.innerHTML=({home:homePage,learn:learnPage,dictionary:dictionaryPage,translator:translatorPage,speak:speakPage,tutor:tutorPage,progress:progressPage,account:accountPage}[currentView]||homePage)();window.scrollTo({top:0,behavior:'instant'});if(currentView==='tutor'){void refreshAdminDictionaryPanel();void refreshSlovoAiStatus();}}
+function render(){const account=accountPresentation(window.medzuCloud?.getSession?.()?.user);document.querySelectorAll('[data-view="account"]').forEach(button=>{const labelNode=Array.from(button.childNodes).find(node=>node.nodeType===3);if(labelNode)labelNode.textContent=account.label});const avatar=document.querySelector('.topbar .avatar');if(avatar){avatar.textContent=account.initials;avatar.title=account.title;avatar.setAttribute('aria-label',account.title)}document.getElementById('crumb').textContent='АКАДЕМИЯ / '+(viewNames[currentView]||'ОБЗОР');updateTop();document.querySelectorAll('[data-view]').forEach(b=>b.classList.toggle('active',b.dataset.view===currentView));const page=document.getElementById('page');page.innerHTML=({home:homePage,learn:learnPage,dictionary:dictionaryPage,translator:translatorPage,speak:speakPage,tutor:tutorPage,progress:progressPage,account:accountPage}[currentView]||homePage)();window.scrollTo({top:0,behavior:'instant'});if(currentView==='tutor'){void refreshAdminDictionaryPanel();void refreshSlovoAiStatus();}}
 function footer(){return '<div class="footer-note">Medžuslovjansky Academy · Локально по умолчанию · Облако по твоему выбору · Версия V5.4.0</div>'}
 function homePage(){return `
 <section class="public-hero">
