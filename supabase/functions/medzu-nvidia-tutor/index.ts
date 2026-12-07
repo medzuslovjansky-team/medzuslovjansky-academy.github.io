@@ -108,6 +108,37 @@ async function restGet(supabaseUrl,secretKey,path) {
   if(!response.ok)throw new Error('knowledge_database_unavailable');
   return Array.isArray(data)?data:[];
 }
+// PostgREST applies the project's max_rows cap even when a larger limit is requested.
+// Walk stable, ordered ranges so the knowledge sync never mistakes the first 1,000 rows for the full corpus.
+async function restGetPaged(supabaseUrl,secretKey,path,pageSize=500) {
+  const rows=[];
+  for(let offset=0;;offset+=pageSize){
+    const response=await fetch(supabaseUrl+'/rest/v1/'+path,{
+      headers:{
+        apikey:secretKey,Authorization:'Bearer '+secretKey,
+        Range:offset+'-'+(offset+pageSize-1),'Range-Unit':'items'
+      }
+    });
+    const raw=await response.text();let data=[];
+    try{data=raw?JSON.parse(raw):[];}catch{throw new Error('knowledge_database_response_invalid');}
+    if(!response.ok)throw new Error('knowledge_database_unavailable');
+    if(!Array.isArray(data))break;
+    rows.push(...data);
+    if(data.length<pageSize)break;
+  }
+  return rows;
+}
+async function restCount(supabaseUrl,secretKey,path) {
+  const response=await fetch(supabaseUrl+'/rest/v1/'+path,{
+    method:'HEAD',
+    headers:{apikey:secretKey,Authorization:'Bearer '+secretKey,Prefer:'count=exact'}
+  });
+  if(!response.ok)throw new Error('knowledge_database_count_unavailable');
+  const contentRange=response.headers.get('content-range')||'';
+  const total=Number(contentRange.split('/').pop());
+  if(!Number.isSafeInteger(total)||total<0)throw new Error('knowledge_database_count_invalid');
+  return total;
+}
 async function cloudflareEmbeddings(inputs) {
   const base=(Deno.env.get('SLOVO_WIKI_AI_BASE_URL')||'').replace(/\/+$/,'');
   const key=Deno.env.get('SLOVO_WIKI_AI_API_KEY')||'';
@@ -270,10 +301,10 @@ async function syncReviewedDictionaryEntries(supabaseUrl,secretKey) {
   const base=(Deno.env.get('SLOVO_WIKI_AI_BASE_URL')||'').replace(/\/+$/,'');
   const key=Deno.env.get('SLOVO_WIKI_AI_API_KEY')||'';
   if(!base||!key)return {configured:false,indexed:0,synced:0};
-  const entries=await restGet(supabaseUrl,secretKey,
-    'dictionary_entries?select=id,latin,cyrillic,russian,part_of_speech,example_isv,example_ru,english_gloss,source_url,source_attribution,source_entry_id&source_status=eq.reviewed&order=latin.asc&limit=5000');
-  const existing=await restGet(supabaseUrl,secretKey,
-    'slovo_knowledge_chunks?select=source_key,content_hash,embedding_model&source_kind=eq.dictionary_entry&embedding=not.is.null&limit=6000');
+  const entries=await restGetPaged(supabaseUrl,secretKey,
+    'dictionary_entries?select=id,latin,cyrillic,russian,part_of_speech,example_isv,example_ru,english_gloss,source_url,source_attribution,source_entry_id,cyrillic_note&source_status=eq.reviewed&order=latin.asc,id.asc');
+  const existing=await restGetPaged(supabaseUrl,secretKey,
+    'slovo_knowledge_chunks?select=source_key,content_hash,embedding_model&source_kind=eq.dictionary_entry&embedding=not.is.null&order=source_key.asc');
   const existingMap=new Map(existing.map(x=>[x.source_key,{hash:x.content_hash,model:x.embedding_model}]));
   const changed=[];
   for(const entry of entries){
@@ -431,14 +462,15 @@ Deno.serve(async(req)=>{
       const wikiSync=await syncPublishedWikiKnowledge(supabaseUrl,secretKey);
       const trainingSync=await syncApprovedTrainingKnowledge(supabaseUrl,secretKey);
       const dictionarySync=await syncReviewedDictionaryEntries(supabaseUrl,secretKey);
-      const rows=await restGet(supabaseUrl,secretKey,'slovo_knowledge_chunks?select=id&limit=6000');
-      const dictionaryTotalRows=await restGet(supabaseUrl,secretKey,'slovo_knowledge_chunks?select=id&source_kind=eq.dictionary_entry&limit=6000');
-      const dictionaryVectorRows=await restGet(supabaseUrl,secretKey,'slovo_knowledge_chunks?select=id&source_kind=eq.dictionary_entry&embedding=not.is.null&embedding_model=eq.'+encodeURIComponent(KNOWLEDGE_MODEL)+'&limit=6000');
+      const [indexed,dictionaryTotal,dictionaryVectorized]=await Promise.all([
+        restCount(supabaseUrl,secretKey,'slovo_knowledge_chunks?select=id'),
+        restCount(supabaseUrl,secretKey,'dictionary_entries?select=id&source_status=eq.reviewed'),
+        restCount(supabaseUrl,secretKey,'slovo_knowledge_chunks?select=id&source_kind=eq.dictionary_entry&embedding=not.is.null&embedding_model=eq.'+encodeURIComponent(KNOWLEDGE_MODEL))
+      ]);
       const semanticAvailable=Boolean(Deno.env.get('SLOVO_WIKI_AI_BASE_URL')&&Deno.env.get('SLOVO_WIKI_AI_API_KEY'));
-      const dictionaryTotal=Number(dictionarySync.total)||Number(dictionaryTotalRows.length)||0;
-      const dictionaryRemaining=Math.max(0,dictionaryTotal-Number(dictionaryVectorRows.length||0));
+      const dictionaryRemaining=Math.max(0,dictionaryTotal-dictionaryVectorized);
       return jsonResponse(200,{
-        indexed:Array.isArray(rows)?rows.length:0,
+        indexed,
         synced:(Number(wikiSync.synced)||0)+(Number(trainingSync.synced)||0)+(Number(dictionarySync.synced)||0),
         wikiSynced:Number(wikiSync.synced)||0,
         trainingSynced:Number(trainingSync.synced)||0,

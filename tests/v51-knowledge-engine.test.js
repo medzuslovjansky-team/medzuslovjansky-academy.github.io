@@ -47,6 +47,12 @@ test('admin knowledge sync refreshes Wiki, approved training and dictionary in b
   assert.match(tutor,/syncReviewedDictionaryEntries\(supabaseUrl,secretKey\)/);
   assert.match(tutor,/changed\.slice\(0,120\)/);
   assert.match(tutor,/dictionaryRemaining/);
+  assert.match(tutor,/async function restGetPaged/);
+  assert.match(tutor,/Range:offset\+'-'\+\(offset\+pageSize-1\)/);
+  assert.match(tutor,/async function restCount/);
+  assert.match(tutor,/Prefer:'count=exact'/);
+  assert.match(tutor,/restGetPaged\(supabaseUrl,secretKey,[\s\S]*dictionary_entries/);
+  assert.match(tutor,/restCount\(supabaseUrl,secretKey,[\s\S]*dictionary_entries/);
 });
 
 test('Wiki AI uses the same hybrid RPC and can retrieve without embeddings',()=>{
@@ -62,7 +68,9 @@ test('Wiki AI uses the same hybrid RPC and can retrieve without embeddings',()=>
 
 test('admin indexing UI can run multiple batches and report progress',()=>{
   assert.match(client,/async syncSlovoKnowledge\(onProgress\?/);
-  assert.match(client,/batch < 24/);
+  assert.match(client,/while \(true\)/);
+  assert.doesNotMatch(client,/batch < 24/);
+  assert.match(client,/latest\.dictionarySynced === 0/);
   assert.match(client,/onProgress\?\.\(latest\)/);
   assert.ok(client.includes('if (latest.complete'));
 });
