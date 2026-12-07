@@ -44,7 +44,11 @@ function aiAccessAllowed(userId) {
   if(mode==='enterprise')return Deno.env.get('NVIDIA_AI_ENTERPRISE_LICENSED')==='true';
   return false;
 }
-function ultraAccessAllowed(userId) {
+function ultraAccessAllowed(userId,adminUnlimited=false) {
+  // Academy administrators already have unlimited, explicitly authenticated AI access.
+  // Keep the per-user allowlist for non-admin accounts, but do not require admins
+  // to be duplicated in a deployment secret just to expose the Ultra tier.
+  if(adminUnlimited)return true;
   const trusted=(Deno.env.get('SLOVO_ULTRA_ALLOWED_USER_IDS')||'').split(',').map(value=>value.trim()).filter(Boolean);
   return aiAccessAllowed(userId)&&trusted.includes(userId);
 }
@@ -454,7 +458,7 @@ Deno.serve(async(req)=>{
         knowledgeSyncAllowed:adminUnlimited,
         adminUnlimited,
         proConfigured:aiAccess&&Boolean(Deno.env.get('NVIDIA_API_KEY')),
-        ultraConfigured:ultraAccessAllowed(user.id)&&Boolean(Deno.env.get('NVIDIA_API_KEY')),
+        ultraConfigured:ultraAccessAllowed(user.id,adminUnlimited)&&Boolean(Deno.env.get('NVIDIA_API_KEY')),
         dailyLimit:adminUnlimited?-1:DAILY_LIMIT
       },corsHeaders);
     }
@@ -499,7 +503,7 @@ Deno.serve(async(req)=>{
     // Backward compatibility: V5.1 clients omit `tier`; continue routing them to Pro.
     const tier=body?.tier===undefined||body?.tier===null?'pro':body.tier;
     if(!['flash','pro','ultra'].includes(tier))return jsonResponse(400,{error:'invalid_tier',message:'Выбери Slovo V1 Flash, Pro или Ultra.'},corsHeaders);
-    if(tier==='ultra'&&!ultraAccessAllowed(user.id))return jsonResponse(403,{error:'ultra_not_allowed',message:'Slovo V1 Ultra доступна только доверенным аккаунтам.'},corsHeaders);
+    if(tier==='ultra'&&!ultraAccessAllowed(user.id,adminUnlimited))return jsonResponse(403,{error:'ultra_not_allowed',message:'Slovo V1 Ultra доступна администраторам и аккаунтам с индивидуальным разрешением.'},corsHeaders);
     const apiKey=tier==='flash'?Deno.env.get('SLOVO_FLASH_API_KEY')||Deno.env.get('NVIDIA_API_KEY')||'':Deno.env.get('NVIDIA_API_KEY')||'';
     const model=tier==='flash'?MODELS.flash:tier==='ultra'?MODELS.ultra:Deno.env.get('NVIDIA_MODEL_ID')||MODELS.pro;
     if(!apiKey)return jsonResponse(503,{error:'model_key_missing',message:tier==='flash'?'Slovo V1 Flash пока ждёт серверный ключ SLOVO_FLASH_API_KEY.':'Модели NVIDIA пока ждут серверный ключ NVIDIA_API_KEY.'},corsHeaders);
