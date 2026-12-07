@@ -444,7 +444,7 @@ Deno.serve(async(req)=>{
     const user=await authenticateUser(supabaseUrl,publishableKey,accessToken);
     if(!user)return jsonResponse(401,{error:'invalid_session',message:'Сессия истекла. Войди снова.'},corsHeaders);
     const adminUnlimited=await isAcademyAdmin(supabaseUrl,secretKey,user.id);
-    const aiAccess=aiAccessAllowed(user.id);
+    const aiAccess=aiAccessAllowed(user.id)||adminUnlimited;
 
     const rawBody=await req.text();
     if(rawBody.length>MAX_REQUEST_CHARS)return jsonResponse(413,{error:'request_too_large',message:'Запрос слишком большой.'},corsHeaders);
