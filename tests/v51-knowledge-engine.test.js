@@ -46,13 +46,14 @@ test('admin knowledge sync refreshes Wiki, approved training and dictionary in b
   assert.match(tutor,/syncPublishedWikiKnowledge\(supabaseUrl,secretKey\)/);
   assert.match(tutor,/syncApprovedTrainingKnowledge\(supabaseUrl,secretKey\)/);
   assert.match(tutor,/syncReviewedDictionaryEntries\(supabaseUrl,secretKey\)/);
-  assert.match(tutor,/changed\.slice\(0,120\)/);
+  assert.match(tutor,/slovo_next_unembedded_dictionary_entries/);
+  assert.match(tutor,/p_limit:120/);
   assert.match(tutor,/dictionaryRemaining/);
   assert.match(tutor,/async function restGetPaged/);
   assert.match(tutor,/Range:offset\+'-'\+\(offset\+pageSize-1\)/);
   assert.match(tutor,/async function restCount/);
   assert.match(tutor,/Prefer:'count=exact'/);
-  assert.match(tutor,/restGetPaged\(supabaseUrl,secretKey,[\s\S]*dictionary_entries/);
+  assert.match(tutor,/restRpc\(supabaseUrl,secretKey,'slovo_next_unembedded_dictionary_entries'/);
   assert.match(tutor,/restCount\(supabaseUrl,secretKey,[\s\S]*dictionary_entries/);
 });
 
