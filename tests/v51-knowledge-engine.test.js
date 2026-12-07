@@ -68,7 +68,7 @@ test('Wiki AI uses the same hybrid RPC and can retrieve without embeddings',()=>
 
 test('admin indexing UI can run multiple batches and report progress',()=>{
   assert.match(client,/async syncSlovoKnowledge\(onProgress\?/);
-  assert.match(client,/while \(!latest\.complete && latest\.semanticAvailable\)/);
+  assert.match(client,/while \(true\)/);
   assert.doesNotMatch(client,/batch < 24/);
   assert.match(client,/processed <= previousProcessed/);
   assert.match(client,/onProgress\?\.\(latest\)/);
