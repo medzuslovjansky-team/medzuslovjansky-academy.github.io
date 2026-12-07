@@ -1,12 +1,14 @@
 # Medžuslovjansky Academy — V5.2.0 release status
 
-## V5.3.0 — Knowledge index pagination fix (in development)
+## V5.3.0 — Knowledge index pagination fix (code deployed; re-index verification pending)
 - Production SQL audit found 2,500 reviewed dictionary entries, 2,500 dictionary knowledge chunks, 1,000 BGE-M3 vectors and 1,500 missing vectors.
 - Root cause: PostgREST's configured maximum row count silently capped server-side REST reads at 1,000 despite larger URL limit parameters. The old sync status also counted only the truncated response, so it could report completion prematurely.
 - Added stable Range-based pagination for dictionary entries and existing vector rows, plus exact HEAD counts for total chunks, reviewed entries and current-model vectors.
 - Removed the browser's fixed 24-request batch ceiling; it now continues until the server reports completion or no measurable progress.
 - This is a retrieval/transport correction, not a change to model weights or a provider quota increase. Remaining vectorization still depends on the configured Cloudflare Workers AI account and its available quota.
-- Pending CI, PR review, deployment and production re-count before declaring the 2,500/2,500 vector index complete.
+- PR #18 merged after CI passed: dependency audit, 70 tests, TypeScript and production build all succeeded.
+- Tutor Edge Function deployed ACTIVE v19; GitHub Pages deployment completed successfully.
+- Production still reports 1,000/2,500 vectors until an administrator runs the updated “Обновить индекс знаний” action. The index must be re-counted after that run; do not claim completion beforehand.
 
 
 **Release:** V5.2.0  
