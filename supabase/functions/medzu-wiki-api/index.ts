@@ -98,8 +98,10 @@ async function attachSources(url,secret,userId,revisionId,rawSources){
 }
 Deno.serve(async(req)=>{
   const origin=req.headers.get('origin')||'';
-  if(!allowedOrigins.has(origin))return new Response('Origin not allowed',{status:403});
-  const cors={'Access-Control-Allow-Origin':origin,'Access-Control-Allow-Headers':'authorization, apikey, content-type, x-client-info','Access-Control-Allow-Methods':'POST, OPTIONS','Vary':'Origin'};
+  // Enforce the allowlist when a browser Origin is supplied. Origin-less server-side
+  // requests remain valid; authorization and action-level checks still protect writes.
+  if(origin&&!allowedOrigins.has(origin))return new Response('Origin not allowed',{status:403});
+  const cors={...(origin?{'Access-Control-Allow-Origin':origin}:{}),'Access-Control-Allow-Headers':'authorization, apikey, content-type, x-client-info','Access-Control-Allow-Methods':'POST, OPTIONS','Vary':'Origin'};
   if(req.method==='OPTIONS')return new Response('ok',{headers:cors});
   if(req.method!=='POST')return json(405,{error:'method_not_allowed'},cors);
   try{
