@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 
 const migration=fs.readFileSync('supabase/migrations/20261207200000_v501_slovo_hybrid_knowledge_engine.sql','utf8');
+const migration530=fs.readFileSync('supabase/migrations/20261207220000_v530_resumable_dictionary_index.sql','utf8');
 const tutor=fs.readFileSync('supabase/functions/medzu-nvidia-tutor/index.ts','utf8');
 const wiki=fs.readFileSync('supabase/functions/medzu-wiki-ai/index.ts','utf8');
 const client=fs.readFileSync('src/lib/supabase.ts','utf8');
@@ -91,4 +92,14 @@ test('Tutor quota display does not falsely show the daily limit for administrato
   assert.match(legacy,/status\.adminUnlimited===true/);
   assert.match(legacy,/result\.unlimited===true\|\|result\.limit===-1/);
   assert.doesNotMatch(legacy,/Общий лимит — до 10 запросов в день/);
+});
+
+test('V5.3 selects missing dictionary vectors directly in Postgres and exposes an exact remaining count',()=>{
+  assert.match(migration530,/slovo_next_unembedded_dictionary_entries/);
+  assert.match(migration530,/not exists/);
+  assert.match(migration530,/embedding_model = '@cf\/baai\/bge-m3'/);
+  assert.match(migration530,/limit least\(greatest\(coalesce\(p_limit, 120\), 1\), 120\)/);
+  assert.match(migration530,/slovo_count_missing_dictionary_embeddings/);
+  assert.match(migration530,/to service_role/);
+  assert.match(tutor,/dictionary_index_stalled_missing_candidates/);
 });
