@@ -76,6 +76,16 @@
 - Training lexical retrieval: query `проверенный учебный пример межславянский` returned an approved `training_example`.
 - These are routing/smoke checks only; they do not measure linguistic correctness or answer quality.
 
+## Dictionary quality audit (production, 2026-12-07)
+
+- Reviewed rows: 2,500.
+- Rows with an Interslavic example sentence: 0.
+- Rows with a Russian example translation: 0.
+- Rows whose Cyrillic field is marked as automatic transliteration: 2,500.
+- Rows with source URL and attribution: 2,500 each.
+
+This means the imported dictionary is useful as a lexical lookup baseline, but it is not yet a fully editor-verified teaching corpus. Do not generate or label example sentences as source-backed until they are added and reviewed.
+
 ## Corpus quality gates
 
 - Keep imported dictionary text and editor-verified linguistic facts distinct.
