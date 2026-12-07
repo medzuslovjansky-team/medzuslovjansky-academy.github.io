@@ -177,29 +177,37 @@ export const cloudSync = {
     indexed: number; synced: number; provider: string;
     dictionaryTotal: number; dictionaryProcessed: number; dictionaryRemaining: number;
     dictionarySynced: number; wikiSynced: number; trainingSynced: number;
+    wikiIndexed: number; trainingIndexed: number; dictionaryVectorized: number;
     semanticAvailable: boolean; complete: boolean;
   }) => void): Promise<{
     indexed: number; synced: number; provider: string;
     dictionaryTotal: number; dictionaryProcessed: number; dictionaryRemaining: number;
     dictionarySynced: number; wikiSynced: number; trainingSynced: number;
+    wikiIndexed: number; trainingIndexed: number; dictionaryVectorized: number;
     semanticAvailable: boolean; complete: boolean;
   }> {
     let latest: {
       indexed: number; synced: number; provider: string;
       dictionaryTotal: number; dictionaryProcessed: number; dictionaryRemaining: number;
       dictionarySynced: number; wikiSynced: number; trainingSynced: number;
+      wikiIndexed: number; trainingIndexed: number; dictionaryVectorized: number;
       semanticAvailable: boolean; complete: boolean;
     } = {
       indexed: 0, synced: 0, provider: 'PostgreSQL full-text only',
       dictionaryTotal: 0, dictionaryProcessed: 0, dictionaryRemaining: 0,
       dictionarySynced: 0, wikiSynced: 0, trainingSynced: 0,
+      wikiIndexed: 0, trainingIndexed: 0, dictionaryVectorized: 0,
       semanticAvailable: false, complete: true
     };
-    while (true) {
-      latest = await slovoAiRequest<typeof latest>({ action: 'knowledge-sync' });
-      onProgress?.(latest);
-      if (latest.complete || !latest.semanticAvailable || latest.dictionaryRemaining <= 0) break;
-      if (latest.dictionarySynced === 0) break;
+    for (const source of ['wiki', 'training', 'dictionary'] as const) {
+      while (true) {
+        latest = await slovoAiRequest<typeof latest>({ action: 'knowledge-sync', source });
+        onProgress?.(latest);
+        if (source !== 'dictionary' || latest.complete || !latest.semanticAvailable || latest.dictionaryRemaining <= 0) break;
+        if (latest.dictionarySynced === 0) {
+          throw new Error('Индексация словаря остановилась без прогресса. Проверьте диагностику индекса; повторный запуск безопасен.');
+        }
+      }
     }
     return latest;
   },

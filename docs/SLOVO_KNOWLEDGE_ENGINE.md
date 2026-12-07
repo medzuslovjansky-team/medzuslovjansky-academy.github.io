@@ -49,8 +49,8 @@
 - Счётчики полноты используют HEAD + Prefer: count=exact, а не длину потенциально усечённой REST-выдачи.
 - Выборки сортируются по стабильному ключу перед пагинацией, чтобы смещения не пропускали и не дублировали строки.
 - Векторная индексация не запускается на каждом пользовательском вопросе.
-- Все reviewed записи обрабатываются партиями; запись считается векторизованной только при наличии embedding_model=`@cf/baai/bge-m3`.
-- Production-аудит 2026-12-07 выявил 1 000/2 500 векторов: прежние REST-чтения ошибочно принимали лимит PostgREST в 1 000 строк за полный набор. V5.3 исправляет пагинацию и точные счётчики; после выкладки требуется повторная индексация оставшихся записей.
+- Все reviewed записи обрабатываются партиями до 120; запись считается векторизованной только при наличии embedding_model=`@cf/baai/bge-m3`. Отсутствующие строки выбираются SQL-функцией `slovo_next_unembedded_dictionary_entries`, а остаток проверяется `slovo_count_missing_dictionary_embeddings`.
+- Production-аудит 2026-12-07 выявил 1 200/2 500 векторов и 1 300 существующих строк без embedding. Попытки sync возвращали HTTP 200, но не продвигали этот остаток. Исправление V5.3 выбирает именно отсутствующие векторы на стороне БД и завершает запуск ошибкой, если БД сообщает остаток, но не выдаёт кандидатов.
 - Ошибка Cloudflare не удаляет лексический индекс. Повторный запуск продолжает с отсутствующих/устаревших векторов.
 
 Если Cloudflare Workers AI не настроен или бесплатная суточная квота исчерпана, лексический поиск остаётся доступен. Workers Free имеет ограниченный дневной лимит Neurons; нельзя включать Workers Paid ради этого шага без явного согласования расходов.
@@ -68,3 +68,36 @@
 3. Сравнить retrieval и ответы Flash/Pro/Ultra на одинаковых контрольных вопросах, измерить ложную уверенность и источники.
 4. Подключить Slovo Web/Researcher с разрешённым web retrieval и обязательным источником/датой/лицензией.
 5. Только при наличии измеримого преимущества исследовать SFT/LoRA. Hosted NVIDIA API key не запускает обучение модели.
+
+## Production retrieval smoke checks (2026-12-07)
+
+- Dictionary lexical retrieval: query `adres` returned `adres — адрес` from `dictionary_entry`.
+- Wiki lexical retrieval: query `Slovo Wiki` returned approved Wiki chunks.
+- Training lexical retrieval: query `проверенный учебный пример межславянский` returned an approved `training_example`.
+- These are routing/smoke checks only; they do not measure linguistic correctness or answer quality.
+- The V5.3 database migration is applied in production. RPC smoke check returned 1,300 missing rows and a 120-row next batch.
+- Tutor Edge Function is ACTIVE v20 with the database-driven candidate queue. The remaining vectors still require an authenticated administrator sync run.
+
+## Dictionary quality audit (production, 2026-12-07)
+
+- Reviewed rows: 2,500.
+- Rows with an Interslavic example sentence: 0.
+- Rows with a Russian example translation: 0.
+- Rows whose Cyrillic field is marked as automatic transliteration: 2,500.
+- Rows with source URL and attribution: 2,500 each.
+
+This means the imported dictionary is useful as a lexical lookup baseline, but it is not yet a fully editor-verified teaching corpus. Do not generate or label example sentences as source-backed until they are added and reviewed.
+
+## Initial gold benchmark
+
+`tests/fixtures/slovo-dictionary-gold.json` contains 12 dictionary translation checks sampled across the reviewed lexicon. Expected translations and parts of speech are copied from the production dictionary rows, with source URL and CC BY-SA attribution preserved. Cyrillic is explicitly marked unverified and is not scored as ground truth.
+
+This is only a lexical baseline. It does not cover declension, conjugation, syntax, derivation, or free-form translation. Those sets must be authored/reviewed against approved grammar sources before they are added to the gold benchmark.
+
+## Corpus quality gates
+
+- Keep imported dictionary text and editor-verified linguistic facts distinct.
+- Preserve source URL, attribution and licence on every imported/derived entry.
+- Never mark automatic Cyrillic transliteration as independently verified.
+- Add example sentences only with a traceable source or an editor approval.
+- Build a versioned gold benchmark before claiming model quality improvements: include expected answer, accepted variants, source citation, difficulty and scoring rubric. Benchmark examples are evaluation data, not training data unless separately approved.

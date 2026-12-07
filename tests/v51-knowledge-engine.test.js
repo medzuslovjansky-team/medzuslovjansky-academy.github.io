@@ -3,6 +3,8 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 
 const migration=fs.readFileSync('supabase/migrations/20261207200000_v501_slovo_hybrid_knowledge_engine.sql','utf8');
+const migration530=fs.readFileSync('supabase/migrations/20261207220000_v530_resumable_dictionary_index.sql','utf8');
+const dictionaryGold=JSON.parse(fs.readFileSync('tests/fixtures/slovo-dictionary-gold.json','utf8'));
 const tutor=fs.readFileSync('supabase/functions/medzu-nvidia-tutor/index.ts','utf8');
 const wiki=fs.readFileSync('supabase/functions/medzu-wiki-ai/index.ts','utf8');
 const client=fs.readFileSync('src/lib/supabase.ts','utf8');
@@ -45,13 +47,14 @@ test('admin knowledge sync refreshes Wiki, approved training and dictionary in b
   assert.match(tutor,/syncPublishedWikiKnowledge\(supabaseUrl,secretKey\)/);
   assert.match(tutor,/syncApprovedTrainingKnowledge\(supabaseUrl,secretKey\)/);
   assert.match(tutor,/syncReviewedDictionaryEntries\(supabaseUrl,secretKey\)/);
-  assert.match(tutor,/changed\.slice\(0,120\)/);
+  assert.match(tutor,/slovo_next_unembedded_dictionary_entries/);
+  assert.match(tutor,/p_limit:120/);
   assert.match(tutor,/dictionaryRemaining/);
   assert.match(tutor,/async function restGetPaged/);
   assert.match(tutor,/Range:offset\+'-'\+\(offset\+pageSize-1\)/);
   assert.match(tutor,/async function restCount/);
   assert.match(tutor,/Prefer:'count=exact'/);
-  assert.match(tutor,/restGetPaged\(supabaseUrl,secretKey,[\s\S]*dictionary_entries/);
+  assert.match(tutor,/restRpc\(supabaseUrl,secretKey,'slovo_next_unembedded_dictionary_entries'/);
   assert.match(tutor,/restCount\(supabaseUrl,secretKey,[\s\S]*dictionary_entries/);
 });
 
@@ -91,4 +94,42 @@ test('Tutor quota display does not falsely show the daily limit for administrato
   assert.match(legacy,/status\.adminUnlimited===true/);
   assert.match(legacy,/result\.unlimited===true\|\|result\.limit===-1/);
   assert.doesNotMatch(legacy,/Общий лимит — до 10 запросов в день/);
+});
+
+test('V5.3 selects missing dictionary vectors directly in Postgres and exposes an exact remaining count',()=>{
+  assert.match(migration530,/slovo_next_unembedded_dictionary_entries/);
+  assert.match(migration530,/not exists/);
+  assert.match(migration530,/embedding_model = '@cf\/baai\/bge-m3'/);
+  assert.match(migration530,/limit least\(greatest\(coalesce\(p_limit, 120\), 1\), 120\)/);
+  assert.match(migration530,/slovo_count_missing_dictionary_embeddings/);
+  assert.match(migration530,/to service_role/);
+  assert.match(tutor,/dictionary_index_stalled_missing_candidates/);
+});
+
+test('knowledge sync is split into explicit Wiki, training and dictionary stages',()=>{
+  assert.match(tutor,/syncSource=\['wiki','training','dictionary','all'\]/);
+  assert.match(tutor,/syncSource==='wiki'/);
+  assert.match(tutor,/syncSource==='training'/);
+  assert.match(tutor,/syncSource==='dictionary'/);
+  assert.match(client,/for \(const source of \['wiki', 'training', 'dictionary'\] as const\)/);
+  assert.match(client,/source !== 'dictionary'/);
+});
+
+test('dictionary gold benchmark is source-grounded and labels unverified Cyrillic separately',()=>{
+  assert.equal(dictionaryGold.length,12);
+  for(const item of dictionaryGold){
+    assert.ok(item.id&&item.prompt&&item.expected_answer&&item.part_of_speech);
+    assert.equal(item.source_url,'https://interslavic-dictionary.com/');
+    assert.match(item.source_attribution,/CC BY-SA 4\\.0/);
+    assert.equal(item.cyrillic_status,'automatic_transliteration_unverified');
+  }
+});
+
+test('indexing UI distinguishes total indexed Wiki and training chunks from newly synced rows',()=>{
+  const legacy=fs.readFileSync('src/legacy-app.js','utf8');
+  assert.match(legacy,/Wiki в базе:/);
+  assert.match(legacy,/wikiIndexed/);
+  assert.match(legacy,/trainingIndexed/);
+  assert.match(client,/wikiIndexed: number/);
+  assert.match(client,/trainingIndexed: number/);
 });

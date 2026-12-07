@@ -300,13 +300,18 @@ async function syncApprovedTrainingKnowledge(supabaseUrl,secretKey) {
 async function syncReviewedDictionaryEntries(supabaseUrl,secretKey) {
   const base=(Deno.env.get('SLOVO_WIKI_AI_BASE_URL')||'').replace(/\/+$/,'');
   const key=Deno.env.get('SLOVO_WIKI_AI_API_KEY')||'';
-  if(!base||!key)return {configured:false,indexed:0,synced:0};
-  const entries=await restGetPaged(supabaseUrl,secretKey,
-    'dictionary_entries?select=id,latin,cyrillic,russian,part_of_speech,example_isv,example_ru,english_gloss,source_url,source_attribution,source_entry_id,cyrillic_note&source_status=eq.reviewed&order=latin.asc,id.asc');
-  const existing=await restGetPaged(supabaseUrl,secretKey,
-    'slovo_knowledge_chunks?select=source_key,content_hash,embedding_model&source_kind=eq.dictionary_entry&embedding=not.is.null&order=source_key.asc');
-  const existingMap=new Map(existing.map(x=>[x.source_key,{hash:x.content_hash,model:x.embedding_model}]));
-  const changed=[];
+  if(!base||!key)return {configured:false,indexed:0,synced:0,total:0,remaining:0};
+  // Ask Postgres for the next missing batch. This avoids loading the entire
+  // dictionary into Edge Function memory and cannot mistake a truncated REST
+  // page for a complete corpus.
+  const entries=await restRpc(supabaseUrl,secretKey,'slovo_next_unembedded_dictionary_entries',{p_limit:120});
+  if(!Array.isArray(entries))throw new Error('dictionary_index_candidate_query_invalid');
+  const total=Number(await restRpc(supabaseUrl,secretKey,'slovo_count_missing_dictionary_embeddings',{}))||0;
+  if(!entries.length){
+    if(total>0)throw new Error('dictionary_index_stalled_missing_candidates');
+    return {configured:true,indexed:0,synced:0,total:2500,remaining:0};
+  }
+  const rows=[];
   for(const entry of entries){
     const latin=String(entry.latin||'').trim();
     if(!latin)continue;
@@ -323,12 +328,9 @@ async function syncReviewedDictionaryEntries(supabaseUrl,secretKey) {
       'Источник: '+String(entry.source_url||'https://interslavic-dictionary.com/')
     ].join('\n');
     if(content.length<35||content.length>12000)continue;
-    const sourceKey='dictionary:'+String(entry.id);
     const contentHash=await hashKnowledgeText(content);
-    const indexed=existingMap.get(sourceKey);
-    if(indexed?.hash===contentHash&&indexed?.model===KNOWLEDGE_MODEL)continue;
-    changed.push({
-      source_key:sourceKey,source_kind:'dictionary_entry',domain:'interslavic',language:'multi',
+    rows.push({
+      source_key:'dictionary:'+String(entry.id),source_kind:'dictionary_entry',domain:'interslavic',language:'multi',
       title:latin+' — '+String(entry.russian||''),source_slug:'reviewed-dictionary',
       source_revision_id:null,source_label:'Interslavic community dictionary · official-isv.csv · '+latin,
       source_url:String(entry.source_url||'').slice(0,2048),license_label:'CC BY-SA 4.0',
@@ -336,16 +338,15 @@ async function syncReviewedDictionaryEntries(supabaseUrl,secretKey) {
       metadata:{dictionary_entry_id:entry.id,source_entry_id:entry.source_entry_id||null,source_attribution:entry.source_attribution||'',cyrillic_verified:!String(entry.cyrillic_note||'').includes('автоматически транслитерирована'),examples_present:Boolean(entry.example_isv&&entry.example_ru)}
     });
   }
-  if(!changed.length)return {configured:true,indexed:existing.length,synced:0,total:entries.length,remaining:0};
-  const batchRows=changed.slice(0,120);
+  if(!rows.length)throw new Error('dictionary_index_batch_has_no_valid_rows');
   const vectors=[];
-  for(let offset=0;offset<batchRows.length;offset+=12){
-    const batch=batchRows.slice(offset,offset+12);
+  for(let offset=0;offset<rows.length;offset+=12){
+    const batch=rows.slice(offset,offset+12);
     const embedded=await cloudflareEmbeddings(batch.map(x=>x.content));
     if(!embedded)throw new Error('knowledge_embedding_provider_unavailable');
     vectors.push(...embedded);
   }
-  const payload=batchRows.map((item,i)=>({...item,embedding:'['+vectors[i].join(',')+']',embedding_model:KNOWLEDGE_MODEL}));
+  const payload=rows.map((item,i)=>({...item,embedding:'['+vectors[i].join(',')+']',embedding_model:KNOWLEDGE_MODEL}));
   for(let offset=0;offset<payload.length;offset+=40){
     const response=await fetch(supabaseUrl+'/rest/v1/slovo_knowledge_chunks?on_conflict=source_key',{
       method:'POST',
@@ -354,10 +355,9 @@ async function syncReviewedDictionaryEntries(supabaseUrl,secretKey) {
     });
     if(!response.ok)throw new Error('dictionary_knowledge_write_failed');
   }
-  return {
-    configured:true,indexed:existing.length+payload.length,synced:payload.length,
-    total:entries.length,remaining:Math.max(0,changed.length-payload.length)
-  };
+  const remaining=Number(await restRpc(supabaseUrl,secretKey,'slovo_count_missing_dictionary_embeddings',{}))||0;
+  const indexed=Number(await restCount(supabaseUrl,secretKey,'slovo_knowledge_chunks?select=id&source_kind=eq.dictionary_entry&embedding=not.is.null&embedding_model=eq.'+encodeURIComponent(KNOWLEDGE_MODEL)))||0;
+  return {configured:true,indexed,synced:payload.length,total:indexed+remaining,remaining};
 }
 
 async function retrieveSemanticKnowledge(supabaseUrl,secretKey,message,mode) {
@@ -459,22 +459,31 @@ Deno.serve(async(req)=>{
     if(action==='knowledge-sync'){
       if(!adminUnlimited)
         return jsonResponse(403,{error:'admin_only',message:'Индексация общей базы доступна только администратору Академии.'},corsHeaders);
-      const wikiSync=await syncPublishedWikiKnowledge(supabaseUrl,secretKey);
-      const trainingSync=await syncApprovedTrainingKnowledge(supabaseUrl,secretKey);
-      const dictionarySync=await syncReviewedDictionaryEntries(supabaseUrl,secretKey);
-      const [indexed,dictionaryTotal,dictionaryVectorized]=await Promise.all([
+      const syncSource=['wiki','training','dictionary','all'].includes(body?.source)?body.source:'all';
+      const wikiSync=(syncSource==='all'||syncSource==='wiki')
+        ?await syncPublishedWikiKnowledge(supabaseUrl,secretKey):{synced:0};
+      const trainingSync=(syncSource==='all'||syncSource==='training')
+        ?await syncApprovedTrainingKnowledge(supabaseUrl,secretKey):{synced:0};
+      const dictionarySync=(syncSource==='all'||syncSource==='dictionary')
+        ?await syncReviewedDictionaryEntries(supabaseUrl,secretKey):{synced:0};
+      const [indexed,dictionaryTotal,dictionaryVectorized,wikiIndexed,trainingIndexed]=await Promise.all([
         restCount(supabaseUrl,secretKey,'slovo_knowledge_chunks?select=id'),
         restCount(supabaseUrl,secretKey,'dictionary_entries?select=id&source_status=eq.reviewed'),
-        restCount(supabaseUrl,secretKey,'slovo_knowledge_chunks?select=id&source_kind=eq.dictionary_entry&embedding=not.is.null&embedding_model=eq.'+encodeURIComponent(KNOWLEDGE_MODEL))
+        restCount(supabaseUrl,secretKey,'slovo_knowledge_chunks?select=id&source_kind=eq.dictionary_entry&embedding=not.is.null&embedding_model=eq.'+encodeURIComponent(KNOWLEDGE_MODEL)),
+        restCount(supabaseUrl,secretKey,'slovo_knowledge_chunks?select=id&source_kind=eq.wiki_article&embedding=not.is.null&embedding_model=eq.'+encodeURIComponent(KNOWLEDGE_MODEL)),
+        restCount(supabaseUrl,secretKey,'slovo_knowledge_chunks?select=id&source_kind=eq.training_example&embedding=not.is.null&embedding_model=eq.'+encodeURIComponent(KNOWLEDGE_MODEL))
       ]);
       const semanticAvailable=Boolean(Deno.env.get('SLOVO_WIKI_AI_BASE_URL')&&Deno.env.get('SLOVO_WIKI_AI_API_KEY'));
-      const dictionaryRemaining=Math.max(0,dictionaryTotal-dictionaryVectorized);
+      const dictionaryRemaining=Math.max(0,Number(await restRpc(supabaseUrl,secretKey,'slovo_count_missing_dictionary_embeddings',{}))||0);
       return jsonResponse(200,{
         indexed,
         synced:(Number(wikiSync.synced)||0)+(Number(trainingSync.synced)||0)+(Number(dictionarySync.synced)||0),
         wikiSynced:Number(wikiSync.synced)||0,
         trainingSynced:Number(trainingSync.synced)||0,
+        wikiIndexed,
+        trainingIndexed,
         dictionarySynced:Number(dictionarySync.synced)||0,
+        dictionaryVectorized,
         dictionaryTotal,
         dictionaryProcessed:Math.max(0,dictionaryTotal-dictionaryRemaining),
         dictionaryRemaining,
