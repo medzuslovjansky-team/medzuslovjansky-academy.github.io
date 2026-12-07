@@ -88,6 +88,12 @@
 
 This means the imported dictionary is useful as a lexical lookup baseline, but it is not yet a fully editor-verified teaching corpus. Do not generate or label example sentences as source-backed until they are added and reviewed.
 
+## Initial gold benchmark
+
+`tests/fixtures/slovo-dictionary-gold.json` contains 12 dictionary translation checks sampled across the reviewed lexicon. Expected translations and parts of speech are copied from the production dictionary rows, with source URL and CC BY-SA attribution preserved. Cyrillic is explicitly marked unverified and is not scored as ground truth.
+
+This is only a lexical baseline. It does not cover declension, conjugation, syntax, derivation, or free-form translation. Those sets must be authored/reviewed against approved grammar sources before they are added to the gold benchmark.
+
 ## Corpus quality gates
 
 - Keep imported dictionary text and editor-verified linguistic facts distinct.
