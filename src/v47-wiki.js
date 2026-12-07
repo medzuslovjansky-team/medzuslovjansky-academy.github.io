@@ -307,8 +307,8 @@ async function saveDraft(){
 }
 async function submitDraft(){
   syncDraft();
-  const wordCount=(draft.content.match(/[\\p{L}\\p{N}]+/gu)||[]).length;
-  const headings=(draft.content.match(/^#{1,3}\\s+.+$/gm)||[]).length;
+  const wordCount=(draft.content.match(/[\p{L}\p{N}]+/gu)||[]).length;
+  const headings=(draft.content.match(/^#{1,3}\s+.+$/gm)||[]).length;
   const sources=parseWikiSourceLines(draft.sources);
   const checks=[['Краткое описание',draft.summary.trim().length>=30],['Объём текста (не менее 120 слов)',wordCount>=120],['Структура (не менее двух заголовков)',headings>=2],['Источники (желательно два и более)',sources.length>=2]];
   const failed=checks.filter(([,ok])=>!ok).map(([label])=>label);
