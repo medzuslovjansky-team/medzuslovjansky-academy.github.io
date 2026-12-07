@@ -124,3 +124,12 @@ test('dictionary gold benchmark is source-grounded and labels unverified Cyrilli
     assert.equal(item.cyrillic_status,'automatic_transliteration_unverified');
   }
 });
+
+test('indexing UI distinguishes total indexed Wiki and training chunks from newly synced rows',()=>{
+  const legacy=fs.readFileSync('src/legacy-app.js','utf8');
+  assert.match(legacy,/Wiki в базе:/);
+  assert.match(legacy,/wikiIndexed/);
+  assert.match(legacy,/trainingIndexed/);
+  assert.match(client,/wikiIndexed: number/);
+  assert.match(client,/trainingIndexed: number/);
+});
