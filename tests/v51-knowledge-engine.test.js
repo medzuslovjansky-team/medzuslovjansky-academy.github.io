@@ -116,13 +116,21 @@ test('knowledge sync is split into explicit Wiki, training and dictionary stages
 });
 
 test('dictionary gold benchmark is source-grounded and labels unverified Cyrillic separately',()=>{
-  assert.equal(dictionaryGold.length,12);
-  for(const item of dictionaryGold){
-    assert.ok(item.id&&item.prompt&&item.expected_answer&&item.part_of_speech);
+  assert.equal(dictionaryGold.items.length,200);
+  assert.equal(dictionaryGold.scope,'dictionary lookup and Russian gloss retrieval only; not an independent linguistic gold standard');
+  const categories=new Map();
+  const ids=new Set();
+  for(const item of dictionaryGold.items){
+    assert.ok(item.id&&item.source_id&&item.prompt&&item.lemma&&item.expected_answer&&item.part_of_speech);
+    assert.ok(!ids.has(item.source_id));
+    ids.add(item.source_id);
+    categories.set(item.category,(categories.get(item.category)||0)+1);
     assert.equal(item.source_url,'https://interslavic-dictionary.com/');
     assert.match(item.source_attribution,/CC BY-SA 4\.0/);
     assert.equal(item.cyrillic_status,'automatic_transliteration_unverified');
   }
+  assert.equal(categories.size,10);
+  for(const count of categories.values()) assert.equal(count,20);
 });
 
 test('indexing UI distinguishes total indexed Wiki and training chunks from newly synced rows',()=>{
