@@ -1,0 +1,424 @@
+{
+  "corpus": "Slovo grammar reference corpus",
+  "version": 1,
+  "provenance": "Curated from the current published, reference-marked Slovo Wiki revisions in production on 2026-12-07. Each rule is a concise extraction/paraphrase, not a new linguistic claim.",
+  "editorial_status": "source-derived; requires independent editor review before being treated as an authoritative grammar",
+  "sources": [
+    {
+      "slug": "sushchestvitelnye-rod-chislo-i-padezh",
+      "title": "Существительные: род, число и падеж",
+      "status": "published reference"
+    },
+    {
+      "slug": "prilagatelnye-i-soglasovanie",
+      "title": "Прилагательные и согласование",
+      "status": "published reference"
+    },
+    {
+      "slug": "glagoly-vid-i-vremya",
+      "title": "Глаголы: вид и время",
+      "status": "published reference"
+    },
+    {
+      "slug": "predlogi-i-upravlenie-padezhom",
+      "title": "Предлоги и управление падежом",
+      "status": "published reference"
+    },
+    {
+      "slug": "poryadok-slov-i-voprosy",
+      "title": "Порядок слов и вопросы",
+      "status": "published reference"
+    },
+    {
+      "slug": "mestoimeniya-i-obrashchenie",
+      "title": "Местоимения и обращение",
+      "status": "published reference"
+    },
+    {
+      "slug": "alfavit-i-dve-pismennosti",
+      "title": "Алфавит и две письменности",
+      "status": "published reference"
+    }
+  ],
+  "rules": [
+    {
+      "id": "noun.cases.count",
+      "claim": "В грамматическом описании перечисляются семь падежных форм.",
+      "source_slug": "sushchestvitelnye-rod-chislo-i-padezh",
+      "required_terms": [
+        "семь падеж",
+        "именительный",
+        "винительный",
+        "родительный",
+        "дательный",
+        "творительный",
+        "местный",
+        "звательный"
+      ]
+    },
+    {
+      "id": "noun.cases.functions",
+      "claim": "Именительный связан с подлежащим и называнием; винительный — с прямым дополнением и направлением; родительный — с принадлежностью, отсутствием, количеством и рядом управлений.",
+      "source_slug": "sushchestvitelnye-rod-chislo-i-padezh",
+      "required_terms": [
+        "именительный",
+        "подлежащ",
+        "винительный",
+        "прямое дополнение",
+        "родительный",
+        "принадлежность",
+        "отсутствие",
+        "количество"
+      ]
+    },
+    {
+      "id": "noun.gender",
+      "claim": "Существительные распределяются по мужскому, женскому и среднему грамматическому роду; род не всегда совпадает с естественным полом.",
+      "source_slug": "sushchestvitelnye-rod-chislo-i-padezh",
+      "required_terms": [
+        "мужск",
+        "женск",
+        "средн",
+        "грамматическ",
+        "естественн"
+      ]
+    },
+    {
+      "id": "noun.animate.accusative",
+      "claim": "У мужских одушевлённых существительных винительный единственного числа совпадает с родительным; у неодушевлённых — с именительным.",
+      "source_slug": "sushchestvitelnye-rod-chislo-i-padezh",
+      "required_terms": [
+        "одушевл",
+        "винительн",
+        "родительн",
+        "неодушевл",
+        "именительн"
+      ]
+    },
+    {
+      "id": "noun.paradigm.woman",
+      "claim": "Для žena в статье приведена парадигма: žena, ženu, ženy, žen, ženě, ženam, ženoju, ženami, ženah, ženo.",
+      "source_slug": "sushchestvitelnye-rod-chislo-i-padezh",
+      "required_terms": [
+        "žena",
+        "ženu",
+        "ženy",
+        "žen",
+        "ženě",
+        "ženam",
+        "ženoju",
+        "ženami",
+        "ženah",
+        "ženo"
+      ]
+    },
+    {
+      "id": "noun.stem",
+      "claim": "Окончание именительного падежа помогает определить модель, но мягкие основы, слова на согласный и отдельные группы требуют отдельной проверки.",
+      "source_slug": "sushchestvitelnye-rod-chislo-i-padezh",
+      "required_terms": [
+        "мягк",
+        "основ",
+        "согласн",
+        "модель",
+        "провер"
+      ]
+    },
+    {
+      "id": "adjective.agreement",
+      "claim": "Прилагательное обычно согласуется с существительным по роду, числу и падежу.",
+      "source_slug": "prilagatelnye-i-soglasovanie",
+      "required_terms": [
+        "соглас",
+        "род",
+        "числ",
+        "падеж"
+      ]
+    },
+    {
+      "id": "adjective.dobry",
+      "claim": "Для твёрдого прилагательного dobry в именительном падеже указаны формы dobry (муж.), dobro (сред.), dobra (жен.).",
+      "source_slug": "prilagatelnye-i-soglasovanie",
+      "required_terms": [
+        "dobry",
+        "dobro",
+        "dobra",
+        "муж",
+        "сред",
+        "жен",
+        "именительн"
+      ]
+    },
+    {
+      "id": "adjective.animacy",
+      "claim": "Винительный мужского рода учитывает одушевлённость; это отражается и на форме согласуемого прилагательного.",
+      "source_slug": "prilagatelnye-i-soglasovanie",
+      "required_terms": [
+        "винительн",
+        "мужск",
+        "одушевл",
+        "прилагательн"
+      ]
+    },
+    {
+      "id": "adjective.stem",
+      "claim": "В описании выделяются твёрдые и мягкие модели прилагательных; нельзя переносить окончания одной модели на другую без проверки.",
+      "source_slug": "prilagatelnye-i-soglasovanie",
+      "required_terms": [
+        "твёрд",
+        "мягк",
+        "модел",
+        "окончан"
+      ]
+    },
+    {
+      "id": "adjective.short",
+      "claim": "Краткая форма встречается у части прилагательных и не образуется свободно от каждого слова.",
+      "source_slug": "prilagatelnye-i-soglasovanie",
+      "required_terms": [
+        "кратк",
+        "не образуется",
+        "кажд"
+      ]
+    },
+    {
+      "id": "verb.aspect",
+      "claim": "Несовершенный вид описывает процесс, повторяемость или привычное действие; совершенный — целостное завершённое событие или достижение результата.",
+      "source_slug": "glagoly-vid-i-vremya",
+      "required_terms": [
+        "несовершенн",
+        "процесс",
+        "повтор",
+        "совершенн",
+        "заверш",
+        "результат"
+      ]
+    },
+    {
+      "id": "verb.pairs",
+      "claim": "Не следует автоматически создавать видовую пару добавлением любой приставки; пару проверяют как целое.",
+      "source_slug": "glagoly-vid-i-vremya",
+      "required_terms": [
+        "видов",
+        "приставк",
+        "не следует",
+        "провер"
+      ]
+    },
+    {
+      "id": "verb.examples",
+      "claim": "В статье приведены пары dělati → sdělati и pisati → napisati как примеры образования совершенного вида, но не как универсальное правило.",
+      "source_slug": "glagoly-vid-i-vremya",
+      "required_terms": [
+        "dělati",
+        "sdělati",
+        "pisati",
+        "napisati",
+        "не означают",
+        "любому"
+      ]
+    },
+    {
+      "id": "verb.present",
+      "claim": "При выборе настоящего времени сначала определяют основу и тип спряжения; существуют изменения основы и нерегулярные формы.",
+      "source_slug": "glagoly-vid-i-vremya",
+      "required_terms": [
+        "настоящ",
+        "основ",
+        "спряжен",
+        "нерегуляр"
+      ]
+    },
+    {
+      "id": "verb.future",
+      "claim": "Для несовершенного вида будущее может строиться формой byti и инфинитивом смыслового глагола; статья приводит budu dělati как пример.",
+      "source_slug": "glagoly-vid-i-vremya",
+      "required_terms": [
+        "несовершенн",
+        "byti",
+        "инфинитив",
+        "budu dělati"
+      ]
+    },
+    {
+      "id": "prep.case.meaning",
+      "claim": "Падеж после предлога зависит от значения конструкции, а не только от русского перевода предлога.",
+      "source_slug": "predlogi-i-upravlenie-padezhom",
+      "required_terms": [
+        "падеж",
+        "значен",
+        "конструкц",
+        "русск",
+        "перевод"
+      ]
+    },
+    {
+      "id": "prep.static_motion",
+      "claim": "Для ряда предлогов под, над, перед, между, за инструментальный описывает стабильное положение, а винительный — движение к месту.",
+      "source_slug": "predlogi-i-upravlenie-padezhom",
+      "required_terms": [
+        "инструментальн",
+        "стабильн",
+        "винительн",
+        "движен"
+      ]
+    },
+    {
+      "id": "prep.v_na",
+      "claim": "Для v/vo и na статья описывает местный при стабильном положении и винительный при движении внутрь или на поверхность.",
+      "source_slug": "predlogi-i-upravlenie-padezhom",
+      "required_terms": [
+        "v/vo",
+        "na",
+        "местн",
+        "стабильн",
+        "винительн",
+        "движен"
+      ]
+    },
+    {
+      "id": "prep.not_all_genitive",
+      "claim": "Нельзя заключать, что любой предлог места управляет родительным падежом; модель проверяется по конкретному значению.",
+      "source_slug": "predlogi-i-upravlenie-padezhom",
+      "required_terms": [
+        "не",
+        "любой",
+        "предлог",
+        "родительн",
+        "значен"
+      ]
+    },
+    {
+      "id": "word_order.svo",
+      "claim": "Нейтральный порядок слов обычно описывается как SVO: подлежащее — сказуемое — дополнение.",
+      "source_slug": "poryadok-slov-i-voprosy",
+      "required_terms": [
+        "svo",
+        "подлежащ",
+        "сказуем",
+        "дополнен"
+      ]
+    },
+    {
+      "id": "word_order.flexible",
+      "claim": "Порядок слов гибкий, но перестановка часто меняет информационный акцент; это не означает, что любые варианты одинаково естественны.",
+      "source_slug": "poryadok-slov-i-voprosy",
+      "required_terms": [
+        "гибк",
+        "акцент",
+        "не означает",
+        "одинаково естествен"
+      ]
+    },
+    {
+      "id": "word_order.modifiers",
+      "claim": "Модификаторы обычно ставятся перед определяемым существительным.",
+      "source_slug": "poryadok-slov-i-voprosy",
+      "required_terms": [
+        "модификатор",
+        "перед",
+        "существительн"
+      ]
+    },
+    {
+      "id": "question.yesno",
+      "claim": "Общие вопросы да/нет могут выражаться интонацией, частицей či в начале или li после фокусной части, часто после глагола.",
+      "source_slug": "poryadok-slov-i-voprosy",
+      "required_terms": [
+        "интонац",
+        "či",
+        "li",
+        "глагол"
+      ]
+    },
+    {
+      "id": "pronoun.vy",
+      "claim": "Vy используется для единственного и множественного числа и подходит для нейтрального или вежливого обращения; ty — для друзей, родственников и детей.",
+      "source_slug": "mestoimeniya-i-obrashchenie",
+      "required_terms": [
+        "vy",
+        "единственн",
+        "множественн",
+        "вежлив",
+        "ty",
+        "друз",
+        "родственник"
+      ]
+    },
+    {
+      "id": "pronoun.gender",
+      "claim": "Местоимение третьего лица согласуется с грамматическим родом существительного, а не обязательно с естественным полом.",
+      "source_slug": "mestoimeniya-i-obrashchenie",
+      "required_terms": [
+        "третьего лица",
+        "грамматическ",
+        "род",
+        "естественн",
+        "пол"
+      ]
+    },
+    {
+      "id": "pronoun.reflexive",
+      "claim": "Возвратное se относится к субъекту действия; в некоторых позициях встречается se или si в зависимости от падежа и конструкции.",
+      "source_slug": "mestoimeniya-i-obrashchenie",
+      "required_terms": [
+        "возвратн",
+        "se",
+        "si",
+        "субъект",
+        "падеж",
+        "конструкц"
+      ]
+    },
+    {
+      "id": "alphabet.scripts",
+      "claim": "Латиница и кириллица являются двумя равноправными стандартными письменностями межславянского.",
+      "source_slug": "alfavit-i-dve-pismennosti",
+      "required_terms": [
+        "латиниц",
+        "кириллиц",
+        "равноправн",
+        "стандартн"
+      ]
+    },
+    {
+      "id": "alphabet.diacritics",
+      "claim": "Буквы c/č, s/š и z/ž обозначают разные звуковые единицы; удаление диакритики может сделать запись двусмысленной.",
+      "source_slug": "alfavit-i-dve-pismennosti",
+      "required_terms": [
+        "c",
+        "č",
+        "s",
+        "š",
+        "z",
+        "ž",
+        "диакрит",
+        "двусмыслен"
+      ]
+    },
+    {
+      "id": "alphabet.digraphs",
+      "claim": "Стандартная латиница включает сочетания dž, lj, nj; в кириллице им соответствуют дж, љ, њ.",
+      "source_slug": "alfavit-i-dve-pismennosti",
+      "required_terms": [
+        "dž",
+        "lj",
+        "nj",
+        "дж",
+        "љ",
+        "њ"
+      ]
+    },
+    {
+      "id": "alphabet.etymological",
+      "claim": "Этимологические расширения не нужны в обычном сообщении и не должны считаться более правильным базовым стандартом.",
+      "source_slug": "alfavit-i-dve-pismennosti",
+      "required_terms": [
+        "этимологическ",
+        "обычн",
+        "не",
+        "более правильн"
+      ]
+    }
+  ]
+}
