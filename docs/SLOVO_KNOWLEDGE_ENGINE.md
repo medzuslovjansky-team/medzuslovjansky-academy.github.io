@@ -75,6 +75,8 @@
 - Wiki lexical retrieval: query `Slovo Wiki` returned approved Wiki chunks.
 - Training lexical retrieval: query `проверенный учебный пример межславянский` returned an approved `training_example`.
 - These are routing/smoke checks only; they do not measure linguistic correctness or answer quality.
+- The V5.3 database migration is applied in production. RPC smoke check returned 1,300 missing rows and a 120-row next batch.
+- Tutor Edge Function is ACTIVE v20 with the database-driven candidate queue. The remaining vectors still require an authenticated administrator sync run.
 
 ## Dictionary quality audit (production, 2026-12-07)
 
