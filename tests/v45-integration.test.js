@@ -83,7 +83,7 @@ test('The app presents itself as V5.4.0 with consistent release metadata', () =>
   const pkg = JSON.parse(read('package.json'));
   const manifest = read('public/manifest.webmanifest');
   const index = read('index.html');
-  assert.equal(pkg.version, '5.3.1');
+  assert.equal(pkg.version, '5.4.0');
   assert.ok(manifest.includes('V5.4.0'));
   assert.ok(index.includes('Medžuslovjansky Academy · V5.4.0'));
 });
