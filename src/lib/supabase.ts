@@ -195,10 +195,14 @@ export const cloudSync = {
       dictionarySynced: 0, wikiSynced: 0, trainingSynced: 0,
       semanticAvailable: false, complete: true
     };
-    for (let batch = 0; batch < 24; batch += 1) {
+    let previousProcessed = -1;
+    while (!latest.complete && latest.semanticAvailable) {
       latest = await slovoAiRequest<typeof latest>({ action: 'knowledge-sync' });
       onProgress?.(latest);
-      if (latest.complete || latest.dictionarySynced === 0 || !latest.semanticAvailable) break;
+      if (latest.complete || latest.dictionaryRemaining <= 0) break;
+      const processed = Number(latest.dictionaryProcessed) || 0;
+      if (latest.dictionarySynced === 0 || processed <= previousProcessed) break;
+      previousProcessed = processed;
     }
     return latest;
   },
