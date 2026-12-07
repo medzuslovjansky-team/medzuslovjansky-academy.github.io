@@ -285,7 +285,18 @@ Deno.serve(async(req)=>{
         topic,
         instructions||'Собрать исходные материалы и подготовить основу для энциклопедической статьи.',
         '',
-        '## Материалы и краткие выдержки',
+        '## План исследования и критерии сопоставления',
+        '- Сопоставляй утверждения только там, где источники действительно описывают один и тот же вопрос.',
+        '- Различай первичные нормативные описания, справочные страницы и пользовательские/вторичные материалы.',
+        '- Отмечай расхождения и пробелы; не усредняй разные нормы.',
+        '- Ни один источник пока не прошёл редакторскую оценку: статус всех источников остаётся unverified.',
+        '',
+        '## Матрица источников',
+        '| ID | Домен | Лицензия | Проверка |',
+        '|---|---|---|---|',
+        ...manifest.map(item=>'| ['+item.id+'] '+item.title+' | '+item.domain+' | '+item.license+' | не оценено |'),
+        '',
+        '## Материалы и выдержки для проверки',
         ...sources.map((source,i)=>'### [S'+(i+1)+'] '+source.title+'\n'+
           'Источник: '+source.url+'\nЛицензия: '+source.license+' · автор/атрибуция: '+source.attribution+
           '\nПолучено: '+source.accessedAt+'\nКраткая выдержка (не более 24 слов): «'+words(source.text,24)+'»'),
@@ -318,8 +329,8 @@ Deno.serve(async(req)=>{
       return json(200,{
         jobId,jobStatus:'drafted',draftPageId:page.page_id,draftSlug:page.slug,
         sourceCount:sources.length,sourceManifest:manifest,summary,
-        warnings:errors,aiSynthesis:false,
-        note:'Создан черновик с источниками. Сводка AI не выполнялась; можно открыть черновик и запустить Wiki AI редактора отдельно.'
+        warnings:errors,aiSynthesis:false,evidenceMatrix:true,independentDomains:[...new Set(sources.map(source=>source.host))].length,
+        note:'Создан черновик с матрицей источников и выдержками до 80 слов. AI-синтез не выполнялся; редактор должен проверить независимость, качество и расхождения источников.'
       },cors);
     }catch(error){
       await updateJob(url,secret,jobId,{

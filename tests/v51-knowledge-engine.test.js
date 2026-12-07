@@ -152,3 +152,9 @@ test('release metadata and offline cache are aligned to V5.3.1',()=>{
   assert.match(legacy,/V5\.3\.1/);
   assert.match(sw,/medzu-academy-v531-resumable-knowledge-index/);
 });
+
+test('Tutor attaches stable evidence markers to retrieved knowledge and requires source discipline',()=>{
+  assert.ok(tutor.includes("const sourceMarker='[K'"));
+  assert.match(tutor,/ставь соответствующий маркер непосредственно после каждого утверждения/);
+  assert.match(tutor,/Не придумывай маркеры, заголовки, URL или источники/);
+});

@@ -48,6 +48,6 @@ The production SQL audit confirms all 2,544 knowledge chunks have a non-null BGE
 - V5.1 shared hybrid retrieval: PostgreSQL full-text plus BGE-M3 vectors, restricted to approved/reviewed sources.
 - Tutor admin bypass applies only to Academy's internal daily cap; it does not bypass NVIDIA/provider quotas or billing limits.
 
-## Next gate
+## V5.4 quality work (branch implementation pending CI)\n\n- Added a 31-rule structured grammar corpus sourced from seven published reference Wiki articles.\n- Added 30 grammar/orthography prompts and a per-model JSONL evaluation CLI, separate from dictionary lookup checks.\n- Tutor context now labels retrieved evidence [K1], [K2], etc.; prompt asks models to cite only provided markers.\n- Researcher creates a source comparison matrix with provenance and bounded excerpts; no automatic synthesis or publishing.\n- Wiki editor warns about summary, length, structure and source coverage before submission.\n\n## Next gate
 
 Build and editorially review a 200–300 item held-out benchmark. Expand from lexical lookups to morphology, syntax, orthography, translation, and citation faithfulness before claiming model-quality improvements.

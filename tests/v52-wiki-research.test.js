@@ -69,3 +69,11 @@ test('Client Researcher request is authenticated and has a long but bounded time
 test('CI syntax-checks the Researcher function',()=>{
   assert.match(packageJson.scripts.check,/medzu-wiki-research\/index\.ts/);
 });
+
+test('Researcher produces a source comparison matrix with bounded excerpts and explicit unverified status',()=>{
+  assert.match(researcher,/## Матрица источников/);
+  assert.match(researcher,/не более 24 слов/);
+  assert.match(researcher,/independentDomains/);
+  assert.match(researcher,/trust_status:'unverified'/);
+  assert.match(researcher,/не усредняй разные нормы/);
+});

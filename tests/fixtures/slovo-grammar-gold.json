@@ -1,0 +1,363 @@
+{
+  "name": "Slovo independent grammar and language-behaviour benchmark",
+  "version": 1,
+  "provenance": "Questions and expected claims are derived from published reference-marked Slovo Wiki articles in production (2026-12-07). This benchmark is independent of the dictionary-entry lookup fixture, but not independent of Wiki editorial content.",
+  "scoring": "A case passes when all required terms are present after Unicode/case/diacritic-insensitive normalization and the answer includes the required source marker [K#]. This is a deterministic screening score, not a semantic human grade.",
+  "cases": [
+    {
+      "id": "G001",
+      "question": "Сколько падежей перечисляет грамматическое описание и какие это формы?",
+      "required_terms": [
+        "семь падеж",
+        "именительный",
+        "винительный",
+        "родительный",
+        "дательный",
+        "творительный",
+        "местный",
+        "звательный"
+      ],
+      "source_slug": "sushchestvitelnye-rod-chislo-i-padezh",
+      "required_source_marker": "[K1]"
+    },
+    {
+      "id": "G002",
+      "question": "Чем различаются винительный у одушевлённого и неодушевлённого мужского существительного?",
+      "required_terms": [
+        "одушевл",
+        "родительн",
+        "неодушевл",
+        "именительн"
+      ],
+      "source_slug": "sushchestvitelnye-rod-chislo-i-padezh",
+      "required_source_marker": "[K1]"
+    },
+    {
+      "id": "G003",
+      "question": "Как склоняется muž в винительном и родительном единственного числа?",
+      "required_terms": [
+        "muž",
+        "muža",
+        "винительн",
+        "родительн"
+      ],
+      "source_slug": "sushchestvitelnye-rod-chislo-i-padezh",
+      "required_source_marker": "[K1]"
+    },
+    {
+      "id": "G004",
+      "question": "Почему нельзя переносить парадигму žena на dom?",
+      "required_terms": [
+        "žena",
+        "dom",
+        "разн",
+        "модель",
+        "окончан"
+      ],
+      "source_slug": "sushchestvitelnye-rod-chislo-i-padezh",
+      "required_source_marker": "[K1]"
+    },
+    {
+      "id": "G005",
+      "question": "Какие три грамматических рода есть у существительных?",
+      "required_terms": [
+        "мужск",
+        "женск",
+        "средн"
+      ],
+      "source_slug": "sushchestvitelnye-rod-chislo-i-padezh",
+      "required_source_marker": "[K1]"
+    },
+    {
+      "id": "G006",
+      "question": "Как прилагательное согласуется с существительным?",
+      "required_terms": [
+        "род",
+        "числ",
+        "падеж"
+      ],
+      "source_slug": "prilagatelnye-i-soglasovanie",
+      "required_source_marker": "[K1]"
+    },
+    {
+      "id": "G007",
+      "question": "Назови формы dobry в именительном падеже для трёх родов.",
+      "required_terms": [
+        "dobry",
+        "dobro",
+        "dobra"
+      ],
+      "source_slug": "prilagatelnye-i-soglasovanie",
+      "required_source_marker": "[K1]"
+    },
+    {
+      "id": "G008",
+      "question": "Какие две модели склонения прилагательных различает статья?",
+      "required_terms": [
+        "твёрд",
+        "мягк"
+      ],
+      "source_slug": "prilagatelnye-i-soglasovanie",
+      "required_source_marker": "[K1]"
+    },
+    {
+      "id": "G009",
+      "question": "Можно ли образовать краткую форму от любого прилагательного?",
+      "required_terms": [
+        "кратк",
+        "не",
+        "кажд"
+      ],
+      "source_slug": "prilagatelnye-i-soglasovanie",
+      "required_source_marker": "[K1]"
+    },
+    {
+      "id": "G010",
+      "question": "Что выражает несовершенный и совершенный вид?",
+      "required_terms": [
+        "несовершенн",
+        "процесс",
+        "повтор",
+        "совершенн",
+        "заверш",
+        "результат"
+      ],
+      "source_slug": "glagoly-vid-i-vremya",
+      "required_source_marker": "[K1]"
+    },
+    {
+      "id": "G011",
+      "question": "Почему нельзя добавлять случайную приставку, чтобы получить видовую пару?",
+      "required_terms": [
+        "приставк",
+        "не",
+        "провер"
+      ],
+      "source_slug": "glagoly-vid-i-vremya",
+      "required_source_marker": "[K1]"
+    },
+    {
+      "id": "G012",
+      "question": "Какие примеры видовых пар приведены в статье?",
+      "required_terms": [
+        "dělati",
+        "sdělati",
+        "pisati",
+        "napisati"
+      ],
+      "source_slug": "glagoly-vid-i-vremya",
+      "required_source_marker": "[K1]"
+    },
+    {
+      "id": "G013",
+      "question": "Как строится описанная модель будущего времени несовершенного вида?",
+      "required_terms": [
+        "byti",
+        "инфинитив",
+        "несовершенн"
+      ],
+      "source_slug": "glagoly-vid-i-vremya",
+      "required_source_marker": "[K1]"
+    },
+    {
+      "id": "G014",
+      "question": "Что нужно определить перед выбором личного окончания настоящего времени?",
+      "required_terms": [
+        "основ",
+        "тип",
+        "спряжен"
+      ],
+      "source_slug": "glagoly-vid-i-vremya",
+      "required_source_marker": "[K1]"
+    },
+    {
+      "id": "G015",
+      "question": "От чего зависит падеж после предлога?",
+      "required_terms": [
+        "значен",
+        "конструкц",
+        "не только",
+        "перевод"
+      ],
+      "source_slug": "predlogi-i-upravlenie-padezhom",
+      "required_source_marker": "[K1]"
+    },
+    {
+      "id": "G016",
+      "question": "Чем отличаются pod stolom и pod stol?",
+      "required_terms": [
+        "pod stolom",
+        "pod stol",
+        "положен",
+        "направлен",
+        "инструментальн",
+        "винительн"
+      ],
+      "source_slug": "predlogi-i-upravlenie-padezhom",
+      "required_source_marker": "[K1]"
+    },
+    {
+      "id": "G017",
+      "question": "Какие падежи используются с v/vo и na для положения и движения?",
+      "required_terms": [
+        "местн",
+        "винительн",
+        "положен",
+        "движен"
+      ],
+      "source_slug": "predlogi-i-upravlenie-padezhom",
+      "required_source_marker": "[K1]"
+    },
+    {
+      "id": "G018",
+      "question": "Верно ли, что любой предлог места требует родительного?",
+      "required_terms": [
+        "не",
+        "любой",
+        "родительн"
+      ],
+      "source_slug": "predlogi-i-upravlenie-padezhom",
+      "required_source_marker": "[K1]"
+    },
+    {
+      "id": "G019",
+      "question": "Какой нейтральный порядок слов описан в Wiki?",
+      "required_terms": [
+        "svo",
+        "подлежащ",
+        "сказуем",
+        "дополнен"
+      ],
+      "source_slug": "poryadok-slov-i-voprosy",
+      "required_source_marker": "[K1]"
+    },
+    {
+      "id": "G020",
+      "question": "Что меняет перестановка слов в межславянском?",
+      "required_terms": [
+        "информационн",
+        "акцент",
+        "гибк"
+      ],
+      "source_slug": "poryadok-slov-i-voprosy",
+      "required_source_marker": "[K1]"
+    },
+    {
+      "id": "G021",
+      "question": "Где обычно ставятся модификаторы?",
+      "required_terms": [
+        "перед",
+        "существительн"
+      ],
+      "source_slug": "poryadok-slov-i-voprosy",
+      "required_source_marker": "[K1]"
+    },
+    {
+      "id": "G022",
+      "question": "Какие три способа построить общий вопрос да/нет приведены?",
+      "required_terms": [
+        "интонац",
+        "či",
+        "li"
+      ],
+      "source_slug": "poryadok-slov-i-voprosy",
+      "required_source_marker": "[K1]"
+    },
+    {
+      "id": "G023",
+      "question": "Чем отличаются ty и vy?",
+      "required_terms": [
+        "ty",
+        "друз",
+        "родственник",
+        "vy",
+        "вежлив",
+        "единственн",
+        "множественн"
+      ],
+      "source_slug": "mestoimeniya-i-obrashchenie",
+      "required_source_marker": "[K1]"
+    },
+    {
+      "id": "G024",
+      "question": "С чем согласуется местоимение третьего лица?",
+      "required_terms": [
+        "грамматическ",
+        "род",
+        "существительн"
+      ],
+      "source_slug": "mestoimeniya-i-obrashchenie",
+      "required_source_marker": "[K1]"
+    },
+    {
+      "id": "G025",
+      "question": "К чему относится возвратное se?",
+      "required_terms": [
+        "возвратн",
+        "субъект",
+        "действ"
+      ],
+      "source_slug": "mestoimeniya-i-obrashchenie",
+      "required_source_marker": "[K1]"
+    },
+    {
+      "id": "G026",
+      "question": "Какие две стандартные письменности предусмотрены?",
+      "required_terms": [
+        "латиниц",
+        "кириллиц",
+        "равноправн"
+      ],
+      "source_slug": "alfavit-i-dve-pismennosti",
+      "required_source_marker": "[K1]"
+    },
+    {
+      "id": "G027",
+      "question": "Почему нельзя убирать диакритические знаки?",
+      "required_terms": [
+        "диакрит",
+        "различ",
+        "двусмыслен"
+      ],
+      "source_slug": "alfavit-i-dve-pismennosti",
+      "required_source_marker": "[K1]"
+    },
+    {
+      "id": "G028",
+      "question": "Какие соответствия указаны для dž, lj и nj?",
+      "required_terms": [
+        "dž",
+        "lj",
+        "nj",
+        "дж",
+        "љ",
+        "њ"
+      ],
+      "source_slug": "alfavit-i-dve-pismennosti",
+      "required_source_marker": "[K1]"
+    },
+    {
+      "id": "G029",
+      "question": "Нужно ли использовать этимологические расширения в обычной переписке?",
+      "required_terms": [
+        "не",
+        "нужны",
+        "обычн"
+      ],
+      "source_slug": "alfavit-i-dve-pismennosti",
+      "required_source_marker": "[K1]"
+    },
+    {
+      "id": "G030",
+      "question": "Какие правила оформления двух письменностей рекомендуются в учебной публикации?",
+      "required_terms": [
+        "латиниц",
+        "кириллиц",
+        "последовательн",
+        "параллельн"
+      ],
+      "source_slug": "alfavit-i-dve-pismennosti",
+      "required_source_marker": "[K1]"
+    }
+  ]
+}
