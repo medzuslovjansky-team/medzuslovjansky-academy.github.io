@@ -5,7 +5,8 @@
 - Split sync into explicit Wiki, training and dictionary stages.
 - Edge Function now fails visibly if the database reports remaining rows but cannot provide candidates; no false success on a zero-progress response.
 - Added regression coverage and documented production lexical retrieval smoke checks for dictionary, Wiki and approved training material.
-- Next gate: CI, apply the database migration, deploy the Edge Function and verify the vector count rises to 2,500/2,500. Retrieval smoke checks do not substitute for the linguistic gold benchmark.
+- Production migration applied; SQL RPC returns 1,300 missing rows and a 120-row next batch. Tutor Edge Function ACTIVE v20. Existing client remains compatible with the new default "all" sync mode.
+- PR #20 remains open. GitHub reports no workflow runs/status checks for its head commit, so CI has not been verified. Next gate: validate PR checks, publish the client stage split, run authenticated admin indexing and verify 2,500/2,500 vectors. Retrieval smoke checks do not substitute for the linguistic gold benchmark.
 
 ## V5.3.0 — Knowledge index pagination and scale
 - Fix PostgREST max_rows truncation: paginate reviewed dictionary entries and existing vectors with stable Range windows.
