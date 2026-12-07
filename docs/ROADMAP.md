@@ -16,9 +16,9 @@ Release numbering uses Vx.x1.x2: major generation, minor capability release, pat
 - Wiki: 31/31 BGE-M3 vectors.
 - Approved training examples: 13/13 BGE-M3 vectors.
 - Total knowledge chunks: 2,544; all 2,544 have BGE-M3 vectors.
-- Lexical retrieval smoke tests returned a dictionary entry, Wiki article chunks, and an approved training example.
+- Lexical retrieval smoke tests returned a dictionary entry, Wiki article chunks, and an approved training example. Stored-vector RPC probes ranked the exact dictionary source first (similarity 1.0) and returned the corresponding Wiki/training chunks.
 - Tutor Edge Function: ACTIVE v20.
-- GitHub Actions run #47804233668: dependency audit, source/tests, TypeScript, Vite build, Pages artifact upload and deployment all successful.
+- GitHub Actions run #47810878466: 75 automated tests, dependency audit, TypeScript, Vite build, Pages artifact upload and deployment all successful.
 
 **Known limitations:** vector coverage is complete, but this is not proof of answer quality. The imported dictionary has no example sentences; its Cyrillic field is automatic and not independently verified. The current source-derived benchmark has 200 lexical cases and does not cover grammar, inflection, syntax, or free translation.
 
