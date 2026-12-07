@@ -5,7 +5,7 @@ const $ = (id) => document.getElementById(id);
 const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const signedIn = () => Boolean(cloud()?.getSession?.()?.user?.id);
 const toast = (message) => { const node=$('toast'); if(!node){console.info(message);return;} node.textContent=String(message??''); node.classList.add('show'); clearTimeout(toast.timer); toast.timer=setTimeout(()=>node.classList.remove('show'),2800); };
-let categories=[], pages=[], article=null, draft=null, quota=null, admin=false, busy=false, searchDelay=null, captchaId=null, captchaToken='', categoryFilter='';
+let categories=[], pages=[], article=null, draft=null, quota=null, quotaError='', quotaLoading=false, admin=false, busy=false, searchDelay=null, captchaId=null, captchaToken='', categoryFilter='';
 
 function headingSlug(value){
   const base=String(value||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLocaleLowerCase()
@@ -176,20 +176,34 @@ async function openEditor(pageId){
     }catch(e){toast(e.message);return loadHome();}
   }
   renderEditor();
-  cloud().wikiAiStatus().then((q)=>{
-    quota=q;
+  await loadWikiAiStatus();
+}
+async function loadWikiAiStatus(){
+  quotaLoading=true;quotaError='';refreshQuota();
+  try{
+    const q=await cloud().wikiAiStatus();
+    quota=q;quotaLoading=false;
     if(draft?.task==='agent'&&!draft.imageDataUrl&&q.ultraAllowed&&draft.tier!=='ultra'){
-      draft.tier='ultra';renderEditor();
-    }else refreshQuota();
-  }).catch(()=>{quota=null;refreshQuota();});
+      draft.tier='ultra';renderEditor();return;
+    }
+    refreshQuota();
+  }catch(error){
+    quota=null;quotaLoading=false;
+    quotaError=String(error?.message||'Не удалось проверить подключение к Slovo AI.').slice(0,240);
+    refreshQuota();
+  }
 }
 function quotaText(tier){
-  const row=quota?.tiers?.find((x)=>x.tier===tier);if(!row)return 'Лимит загружается';
+  const row=quota?.tiers?.find((x)=>x.tier===tier);
+  if(!row)return quotaError?'Ошибка проверки':quotaLoading?'Проверяем…':'Нет данных';
   return formatWikiQuota(row.used?.daily,row.limit?.daily_limit)+' сегодня · '+formatWikiQuota(row.used?.monthly,row.limit?.monthly_limit)+' за месяц';
 }
 function refreshQuota(){
   const node=$('wiki-ai-status');if(!node)return;
-  node.innerHTML='<div class="wiki-ai-status-head"><span class="wiki-ai-spark">✦</span><strong>Slovo AI</strong><span class="wiki-ai-separate">Отдельные лимиты</span></div><div class="wiki-quota-list"><div><b>Flash</b><span>'+esc(quotaText('flash'))+'</span></div><div><b>Pro</b><span>'+esc(quotaText('pro'))+'</span></div><div><b>Ultra</b><span>'+esc(quotaText('ultra'))+'</span></div></div><div class="wiki-provider-note '+(quota?.providerReady?'ready':'pending')+'">'+(quota?.providerReady?'Модельный шлюз подключён.':'AI-шлюз ожидает production-провайдера.')+'</div><div class="wiki-ultra-access-note">'+(quota?.ultraAllowed?'Ultra разрешён этому аккаунту.':'Ultra доступен администраторам и по индивидуальному разрешению.')+'</div>';
+  const providerClass=quotaError?'pending':quota?.providerReady?'ready':'pending';
+  const providerMessage=quotaLoading?'Проверяем модельный шлюз…':quotaError?'Не удалось проверить статус: '+esc(quotaError):quota?.providerReady?'Модельный шлюз подключён.':'AI-шлюз ожидает production-провайдера.';
+  const imageMessage=quotaLoading?'проверяется':quotaError?'не проверено':quota?.imageGenerationReady?'провайдер настроен; для генерации нужен вход в аккаунт':'провайдер не настроен';
+  node.innerHTML='<div class="wiki-ai-status-head"><span class="wiki-ai-spark">✦</span><strong>Slovo AI</strong><span class="wiki-ai-separate">Отдельные лимиты</span></div><div class="wiki-quota-list"><div><b>Flash</b><span>'+esc(quotaText('flash'))+'</span></div><div><b>Pro</b><span>'+esc(quotaText('pro'))+'</span></div><div><b>Ultra</b><span>'+esc(quotaText('ultra'))+'</span></div></div><div class="wiki-provider-note '+providerClass+'">'+providerMessage+'</div><div class="wiki-ultra-access-note">'+(quota?.ultraAllowed?'Ultra разрешён этому аккаунту.':'Ultra доступен администраторам и по индивидуальному разрешению.')+'</div><div class="wiki-ultra-access-note">Генерация иллюстраций: '+imageMessage+'.</div>'+(quotaError?'<button class="wiki-button" data-wiki-action="refresh-ai-status">Повторить проверку</button>':'');
   const ultraButton=document.querySelector('[data-wiki-tier="ultra"]');
   if(ultraButton){ultraButton.disabled=quota?.ultraAllowed!==true||Boolean(draft?.imageDataUrl);ultraButton.title=ultraButton.disabled?'Ultra требует индивидуального разрешения и не принимает изображения.':'';}
   const generateButton=document.querySelector('[data-wiki-action="generate"]');
@@ -590,6 +604,7 @@ async function onClick(event){
   const node=event.target.closest('[data-wiki-action]');
   if(!node||!$('page')?.contains(node))return;
   const action=node.dataset.wikiAction;
+  if(action==='refresh-ai-status')return loadWikiAiStatus();
   if(action==='home'||action==='reload')return loadHome();
   if(action==='new')return openEditor('');
   if(action==='mine')return showMine();
