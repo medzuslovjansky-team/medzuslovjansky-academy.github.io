@@ -462,10 +462,12 @@ Deno.serve(async(req)=>{
       const wikiSync=await syncPublishedWikiKnowledge(supabaseUrl,secretKey);
       const trainingSync=await syncApprovedTrainingKnowledge(supabaseUrl,secretKey);
       const dictionarySync=await syncReviewedDictionaryEntries(supabaseUrl,secretKey);
-      const [indexed,dictionaryTotal,dictionaryVectorized]=await Promise.all([
+      const [indexed,dictionaryTotal,dictionaryVectorized,wikiIndexed,trainingIndexed]=await Promise.all([
         restCount(supabaseUrl,secretKey,'slovo_knowledge_chunks?select=id'),
         restCount(supabaseUrl,secretKey,'dictionary_entries?select=id&source_status=eq.reviewed'),
-        restCount(supabaseUrl,secretKey,'slovo_knowledge_chunks?select=id&source_kind=eq.dictionary_entry&embedding=not.is.null&embedding_model=eq.'+encodeURIComponent(KNOWLEDGE_MODEL))
+        restCount(supabaseUrl,secretKey,'slovo_knowledge_chunks?select=id&source_kind=eq.dictionary_entry&embedding=not.is.null&embedding_model=eq.'+encodeURIComponent(KNOWLEDGE_MODEL)),
+        restCount(supabaseUrl,secretKey,'slovo_knowledge_chunks?select=id&source_kind=eq.wiki_article&embedding=not.is.null&embedding_model=eq.'+encodeURIComponent(KNOWLEDGE_MODEL)),
+        restCount(supabaseUrl,secretKey,'slovo_knowledge_chunks?select=id&source_kind=eq.training_example&embedding=not.is.null&embedding_model=eq.'+encodeURIComponent(KNOWLEDGE_MODEL))
       ]);
       const semanticAvailable=Boolean(Deno.env.get('SLOVO_WIKI_AI_BASE_URL')&&Deno.env.get('SLOVO_WIKI_AI_API_KEY'));
       const dictionaryRemaining=Math.max(0,dictionaryTotal-dictionaryVectorized);
@@ -473,7 +475,9 @@ Deno.serve(async(req)=>{
         indexed,
         synced:(Number(wikiSync.synced)||0)+(Number(trainingSync.synced)||0)+(Number(dictionarySync.synced)||0),
         wikiSynced:Number(wikiSync.synced)||0,
+        wikiIndexed,
         trainingSynced:Number(trainingSync.synced)||0,
+        trainingIndexed,
         dictionarySynced:Number(dictionarySync.synced)||0,
         dictionaryTotal,
         dictionaryProcessed:Math.max(0,dictionaryTotal-dictionaryRemaining),
