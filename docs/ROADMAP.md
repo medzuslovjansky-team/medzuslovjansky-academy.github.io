@@ -7,7 +7,7 @@ Release numbering uses Vx.x1.x2: major generation, minor capability release, pat
 - Replaced the fragile dictionary backfill with a Postgres-driven queue of missing BGE-M3 vectors (batches capped at 120).
 - Split Wiki, approved training and dictionary sync into explicit source stages.
 - Made a no-progress condition visible instead of silently reporting success.
-- Added exact database counts, regression tests and an initial 12-item source-grounded dictionary benchmark.
+- Added exact database counts, regression tests and an initial 200-item stratified source-derived lexical benchmark.
 - Fixed two stale regression assertions that had caused the Pages build to fail after the indexing change.
 - Aligned package metadata, visible UI version, and service-worker cache key to V5.3.1.
 
@@ -20,7 +20,7 @@ Release numbering uses Vx.x1.x2: major generation, minor capability release, pat
 - Tutor Edge Function: ACTIVE v20.
 - GitHub Actions run #47804233668: dependency audit, source/tests, TypeScript, Vite build, Pages artifact upload and deployment all successful.
 
-**Known limitations:** vector coverage is complete, but this is not proof of answer quality. The imported dictionary has no example sentences; its Cyrillic field is automatic and not independently verified. The current gold benchmark has only 12 lexical cases and does not cover grammar, inflection, syntax, or free translation.
+**Known limitations:** vector coverage is complete, but this is not proof of answer quality. The imported dictionary has no example sentences; its Cyrillic field is automatic and not independently verified. The current source-derived benchmark has 200 lexical cases and does not cover grammar, inflection, syntax, or free translation.
 
 ## V5.2.0 — Safe Wiki Researcher
 
