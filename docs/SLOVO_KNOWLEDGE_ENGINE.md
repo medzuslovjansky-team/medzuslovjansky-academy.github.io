@@ -49,8 +49,8 @@
 - Счётчики полноты используют HEAD + Prefer: count=exact, а не длину потенциально усечённой REST-выдачи.
 - Выборки сортируются по стабильному ключу перед пагинацией, чтобы смещения не пропускали и не дублировали строки.
 - Векторная индексация не запускается на каждом пользовательском вопросе.
-- Все reviewed записи обрабатываются партиями; запись считается векторизованной только при наличии embedding_model=`@cf/baai/bge-m3`.
-- Production-аудит 2026-12-07 выявил 1 000/2 500 векторов: прежние REST-чтения ошибочно принимали лимит PostgREST в 1 000 строк за полный набор. V5.3 исправляет пагинацию и точные счётчики; после выкладки требуется повторная индексация оставшихся записей.
+- Все reviewed записи обрабатываются партиями до 120; запись считается векторизованной только при наличии embedding_model=`@cf/baai/bge-m3`. Отсутствующие строки выбираются SQL-функцией `slovo_next_unembedded_dictionary_entries`, а остаток проверяется `slovo_count_missing_dictionary_embeddings`.
+- Production-аудит 2026-12-07 выявил 1 200/2 500 векторов и 1 300 существующих строк без embedding. Попытки sync возвращали HTTP 200, но не продвигали этот остаток. Исправление V5.3 выбирает именно отсутствующие векторы на стороне БД и завершает запуск ошибкой, если БД сообщает остаток, но не выдаёт кандидатов.
 - Ошибка Cloudflare не удаляет лексический индекс. Повторный запуск продолжает с отсутствующих/устаревших векторов.
 
 Если Cloudflare Workers AI не настроен или бесплатная суточная квота исчерпана, лексический поиск остаётся доступен. Workers Free имеет ограниченный дневной лимит Neurons; нельзя включать Workers Paid ради этого шага без явного согласования расходов.
@@ -68,3 +68,18 @@
 3. Сравнить retrieval и ответы Flash/Pro/Ultra на одинаковых контрольных вопросах, измерить ложную уверенность и источники.
 4. Подключить Slovo Web/Researcher с разрешённым web retrieval и обязательным источником/датой/лицензией.
 5. Только при наличии измеримого преимущества исследовать SFT/LoRA. Hosted NVIDIA API key не запускает обучение модели.
+
+## Production retrieval smoke checks (2026-12-07)
+
+- Dictionary lexical retrieval: query `adres` returned `adres — адрес` from `dictionary_entry`.
+- Wiki lexical retrieval: query `Slovo Wiki` returned approved Wiki chunks.
+- Training lexical retrieval: query `проверенный учебный пример межславянский` returned an approved `training_example`.
+- These are routing/smoke checks only; they do not measure linguistic correctness or answer quality.
+
+## Corpus quality gates
+
+- Keep imported dictionary text and editor-verified linguistic facts distinct.
+- Preserve source URL, attribution and licence on every imported/derived entry.
+- Never mark automatic Cyrillic transliteration as independently verified.
+- Add example sentences only with a traceable source or an editor approval.
+- Build a versioned gold benchmark before claiming model quality improvements: include expected answer, accepted variants, source citation, difficulty and scoring rubric. Benchmark examples are evaluation data, not training data unless separately approved.
