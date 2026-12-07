@@ -459,9 +459,13 @@ Deno.serve(async(req)=>{
     if(action==='knowledge-sync'){
       if(!adminUnlimited)
         return jsonResponse(403,{error:'admin_only',message:'Индексация общей базы доступна только администратору Академии.'},corsHeaders);
-      const wikiSync=await syncPublishedWikiKnowledge(supabaseUrl,secretKey);
-      const trainingSync=await syncApprovedTrainingKnowledge(supabaseUrl,secretKey);
-      const dictionarySync=await syncReviewedDictionaryEntries(supabaseUrl,secretKey);
+      const syncSource=['wiki','training','dictionary','all'].includes(body?.source)?body.source:'all';
+      const wikiSync=(syncSource==='all'||syncSource==='wiki')
+        ?await syncPublishedWikiKnowledge(supabaseUrl,secretKey):{synced:0};
+      const trainingSync=(syncSource==='all'||syncSource==='training')
+        ?await syncApprovedTrainingKnowledge(supabaseUrl,secretKey):{synced:0};
+      const dictionarySync=(syncSource==='all'||syncSource==='dictionary')
+        ?await syncReviewedDictionaryEntries(supabaseUrl,secretKey):{synced:0};
       const [indexed,dictionaryTotal,dictionaryVectorized,wikiIndexed,trainingIndexed]=await Promise.all([
         restCount(supabaseUrl,secretKey,'slovo_knowledge_chunks?select=id'),
         restCount(supabaseUrl,secretKey,'dictionary_entries?select=id&source_status=eq.reviewed'),
