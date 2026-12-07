@@ -306,6 +306,13 @@ async function saveDraft(){
   }catch(e){toast(e.message);return false;}
 }
 async function submitDraft(){
+  syncDraft();
+  const wordCount=(draft.content.match(/[\\p{L}\\p{N}]+/gu)||[]).length;
+  const headings=(draft.content.match(/^#{1,3}\\s+.+$/gm)||[]).length;
+  const sources=parseWikiSourceLines(draft.sources);
+  const checks=[['Краткое описание',draft.summary.trim().length>=30],['Объём текста (не менее 120 слов)',wordCount>=120],['Структура (не менее двух заголовков)',headings>=2],['Источники (желательно два и более)',sources.length>=2]];
+  const failed=checks.filter(([,ok])=>!ok).map(([label])=>label);
+  if(failed.length&&!confirm('Перед отправкой стоит проверить:\\n• '+failed.join('\\n• ')+'\\n\\nОтправить материал на редакционную проверку всё равно?'))return;
   if(!await saveDraft())return;
   try{await cloud().wikiApi({action:'submit',revisionId:draft.revisionId});toast('Материал отправлен на проверку.');resetCaptcha();await loadHome();}
   catch(e){toast(e.message);}
