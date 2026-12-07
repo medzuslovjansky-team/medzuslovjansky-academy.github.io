@@ -148,8 +148,8 @@ test('release metadata and offline cache are aligned to V5.4.0',()=>{
   const legacy=fs.readFileSync('src/legacy-app.js','utf8');
   const sw=fs.readFileSync('public/sw.js','utf8');
   assert.equal(pkg.version,'5.4.0');
-  assert.match(html,/V5\.3\.1/);
-  assert.match(legacy,/V5\.3\.1/);
+  assert.match(html,/V5\.4\.0/);
+  assert.match(legacy,/V5\.4\.0/);
   assert.match(sw,/medzu-academy-v540-slovo-quality-evaluation/);
 });
 
