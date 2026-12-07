@@ -1,6 +1,6 @@
-# Medžuslovjansky Academy — V5.3.1 release status
+# Medžuslovjansky Academy — V5.4.0 release status
 
-**Release:** V5.3.1  
+**Release:** V5.4.0  
 **Production URL:** https://medzuslovjansky-team.github.io/medzuslovjansky-academy.github.io/  
 **Supabase project:** kfepmajcmodnzlskrnym (EU Central)
 
@@ -16,6 +16,16 @@
 The production SQL audit confirms all 2,544 knowledge chunks have a non-null BGE-M3 vector. This confirms vector coverage, not linguistic correctness or answer quality.
 
 ## V5.3.1 — Resumable knowledge indexing and release recovery
+
+## V5.4.0 — Slovo quality and evaluation
+
+- 31 structured grammar rules from seven published reference Wiki pages.
+- 30 grammar/orthography evaluation cases, separate from the 200 dictionary lookup checks.
+- Per-tier JSONL evaluation CLI: `npm run evaluate:slovo -- responses.jsonl`.
+- Tutor retrieval blocks carry `[K#]` evidence markers and the prompt requires source-grounded citations.
+- Researcher drafts contain a provenance/licence comparison matrix and bounded excerpts; sources remain unverified and are never auto-published.
+- Wiki editor shows non-blocking quality warnings for summary, text length, structure and source coverage.
+- PR #21 merged; tutor Edge Function ACTIVE v21; Researcher Edge Function ACTIVE v3.
 
 - Added database-driven selection of missing dictionary vectors, with batches capped at 120.
 - Added exact missing-vector count and explicit Wiki/training/dictionary sync stages.
