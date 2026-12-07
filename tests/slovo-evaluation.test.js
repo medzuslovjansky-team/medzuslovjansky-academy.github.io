@@ -32,3 +32,11 @@ test('evaluation report separates model tiers and reports coverage',()=>{
  assert.equal(result.tiers.find(x=>x.tier==='pro').passed,0);
  assert.equal(result.results[2].error,'unknown_case');
 });
+
+test('Wiki submission runs a non-blocking quality checklist before editorial review',()=>{
+  const wiki=fs.readFileSync('src/v47-wiki.js','utf8');
+  assert.match(wiki,/Объём текста \(не менее 120 слов\)/);
+  assert.match(wiki,/Структура \(не менее двух заголовков\)/);
+  assert.match(wiki,/Источники \(желательно два и более\)/);
+  assert.match(wiki,/Отправить материал на редакционную проверку всё равно\?/);
+});
