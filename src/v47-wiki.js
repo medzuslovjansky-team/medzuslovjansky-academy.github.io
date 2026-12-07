@@ -214,7 +214,7 @@ function refreshQuota(){
     generateButton.title=available?'':'Проверь доступ к выбранной модели. Для OCR прикреплённого изображения требуется Pro.';
     generateButton.textContent=busy?'Модель работает…':available?'✦ Выполнить задачу':'Выбранная модель недоступна';
   }
-  const imageButton=document.querySelector('[data-wiki-action="generate-image"]');if(imageButton){imageButton.disabled=busy||quota?.imageGenerationReady!==true;imageButton.title=imageButton.disabled?'Нужен NVIDIA_API_KEY и вход в аккаунт.':'';}
+  const imageButton=document.querySelector('[data-wiki-action="generate-image"]');if(imageButton){const imageAllowed=signedIn()&&quota?.imageGenerationReady===true;imageButton.disabled=busy||!imageAllowed;imageButton.title=imageAllowed?'':'Для создания иллюстраций нужны вход в аккаунт Академии и настроенный NVIDIA_API_KEY.';}
 }
 function renderEditor(){
   activate();
