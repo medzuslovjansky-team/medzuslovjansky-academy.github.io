@@ -196,10 +196,10 @@ export const cloudSync = {
       semanticAvailable: false, complete: true
     };
     let previousProcessed = -1;
-    while (!latest.complete && latest.semanticAvailable) {
+    while (true) {
       latest = await slovoAiRequest<typeof latest>({ action: 'knowledge-sync' });
       onProgress?.(latest);
-      if (latest.complete || latest.dictionaryRemaining <= 0) break;
+      if (latest.complete || !latest.semanticAvailable || latest.dictionaryRemaining <= 0) break;
       const processed = Number(latest.dictionaryProcessed) || 0;
       if (latest.dictionarySynced === 0 || processed <= previousProcessed) break;
       previousProcessed = processed;
