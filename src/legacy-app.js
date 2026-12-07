@@ -596,10 +596,11 @@ async function syncSlovoKnowledge(){
    if(status){
     const vectorNote=progress.semanticAvailable?' · векторные представления BGE-M3':' · полнотекстовый индекс';
     status.textContent='Словарь: '+String(progress.dictionaryProcessed||0)+' / '+String(progress.dictionaryTotal||0)+
-      ' · Wiki: '+String(progress.wikiSynced||0)+' обновлено · учебные примеры: '+String(progress.trainingSynced||0)+' обновлено'+vectorNote;
+      ' · Wiki в базе: '+String(progress.wikiIndexed||0)+' фрагм. (новых: '+String(progress.wikiSynced||0)+')'+
+      ' · учебные примеры: '+String(progress.trainingIndexed||0)+' (новых: '+String(progress.trainingSynced||0)+')'+vectorNote;
    }
    if(button&&progress.semanticAvailable&&progress.dictionaryRemaining>0){
-    button.textContent='Индексируем словарь '+String(progress.dictionaryProcessed||0)+'/'+String(progress.dictionaryTotal||0);
+    button.textContent='Индексируем словарь '+String(progress.dictionaryProcessed||0)+'/'+String(progress.dictionaryTotal||0)+' · осталось '+String(progress.dictionaryRemaining||0);
    }
   });
   const mode=result.semanticAvailable?'семантический + полнотекстовый':'полнотекстовый (без внешней модели)';
