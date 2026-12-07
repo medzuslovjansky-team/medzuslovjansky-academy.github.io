@@ -29,7 +29,7 @@ test('Sending and receiving chat messages never call the full page renderer', ()
 test('Account page keeps backup import/export but GitHub/export page is removed', () => {
   const index = read('index.html');
   assert.doesNotMatch(index, /data-view="github"|GitHub и экспорт|Облачный аккаунт/);
-  assert.ok(index.includes('Medžuslovjansky Academy · V5.2.0'));
+  assert.ok(index.includes('Medžuslovjansky Academy · V5.3.1'));
   assert.match(app, /data-action="export-data"/);
   assert.match(app, /data-action="import-data"/);
   assert.doesNotMatch(app, /function githubPage\(\)/);
@@ -77,15 +77,15 @@ test('Training migration protects corpus tables with RLS and SECURITY INVOKER RP
 });
 test('Offline PWA cache changes for the V4.8.0 Wiki release', () => {
   const sw = read('public/sw.js');
-  assert.match(sw, /medzu-academy-v520-safe-wiki-researcher/);
+  assert.match(sw, /medzu-academy-v531-resumable-knowledge-index/);
 });
-test('The app presents itself as V5.2.0 with consistent release metadata', () => {
+test('The app presents itself as V5.3.1 with consistent release metadata', () => {
   const pkg = JSON.parse(read('package.json'));
   const manifest = read('public/manifest.webmanifest');
   const index = read('index.html');
-  assert.equal(pkg.version, '5.2.0');
-  assert.ok(manifest.includes('V5.2.0'));
-  assert.ok(index.includes('Medžuslovjansky Academy · V5.2.0'));
+  assert.equal(pkg.version, '5.3.1');
+  assert.ok(manifest.includes('V5.3.1'));
+  assert.ok(index.includes('Medžuslovjansky Academy · V5.3.1'));
 });
 
 test('Auth sessions persist across tabs and migrate old tab-scoped sessions',()=>{const c=read('src/lib/supabase.ts'),h=read('src/lib/auth-session.js');assert.match(c,/persistentStorage:\s*localStorage/);assert.match(c,/tabStorage:\s*sessionStorage/);assert.match(h,/safeSet\(persistentStorage,\s*storageKey,\s*tabValue\)/);assert.match(h,/safeRemove\(persistentStorage,\s*storageKey\)/)});
