@@ -103,3 +103,12 @@ test('V5.3 selects missing dictionary vectors directly in Postgres and exposes a
   assert.match(migration530,/to service_role/);
   assert.match(tutor,/dictionary_index_stalled_missing_candidates/);
 });
+
+test('knowledge sync is split into explicit Wiki, training and dictionary stages',()=>{
+  assert.match(tutor,/syncSource=\['wiki','training','dictionary','all'\]/);
+  assert.match(tutor,/syncSource==='wiki'/);
+  assert.match(tutor,/syncSource==='training'/);
+  assert.match(tutor,/syncSource==='dictionary'/);
+  assert.match(client,/for \(const source of \['wiki', 'training', 'dictionary'\] as const\)/);
+  assert.match(client,/source !== 'dictionary'/);
+});
