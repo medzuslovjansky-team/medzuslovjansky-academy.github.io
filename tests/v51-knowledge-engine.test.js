@@ -142,15 +142,15 @@ test('indexing UI distinguishes total indexed Wiki and training chunks from newl
   assert.match(client,/trainingIndexed: number/);
 });
 
-test('release metadata and offline cache are aligned to V5.3.1',()=>{
+test('release metadata and offline cache are aligned to V5.4.0',()=>{
   const pkg=JSON.parse(fs.readFileSync('package.json','utf8'));
   const html=fs.readFileSync('index.html','utf8');
   const legacy=fs.readFileSync('src/legacy-app.js','utf8');
   const sw=fs.readFileSync('public/sw.js','utf8');
-  assert.equal(pkg.version,'5.3.1');
+  assert.equal(pkg.version,'5.4.0');
   assert.match(html,/V5\.3\.1/);
   assert.match(legacy,/V5\.3\.1/);
-  assert.match(sw,/medzu-academy-v531-resumable-knowledge-index/);
+  assert.match(sw,/medzu-academy-v540-slovo-quality-evaluation/);
 });
 
 test('Tutor attaches stable evidence markers to retrieved knowledge and requires source discipline',()=>{
