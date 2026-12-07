@@ -75,7 +75,7 @@ test('admin indexing UI can run multiple batches and report progress',()=>{
   assert.doesNotMatch(client,/batch < 24/);
   assert.match(client,/latest\.dictionarySynced === 0/);
   assert.match(client,/onProgress\?\.\(latest\)/);
-  assert.ok(client.includes('if (latest.complete'));
+  assert.match(client,/latest\.complete \|\| !latest\.semanticAvailable \|\| latest\.dictionaryRemaining <= 0/);
 });
 
 test('Tutor admin quota bypass is server-verified and remains logged',()=>{
@@ -120,7 +120,7 @@ test('dictionary gold benchmark is source-grounded and labels unverified Cyrilli
   for(const item of dictionaryGold){
     assert.ok(item.id&&item.prompt&&item.expected_answer&&item.part_of_speech);
     assert.equal(item.source_url,'https://interslavic-dictionary.com/');
-    assert.match(item.source_attribution,/CC BY-SA 4\\.0/);
+    assert.match(item.source_attribution,/CC BY-SA 4\.0/);
     assert.equal(item.cyrillic_status,'automatic_transliteration_unverified');
   }
 });
