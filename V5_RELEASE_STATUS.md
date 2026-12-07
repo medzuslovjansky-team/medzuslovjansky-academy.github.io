@@ -20,7 +20,7 @@ The production SQL audit confirms all 2,544 knowledge chunks have a non-null BGE
 - Added database-driven selection of missing dictionary vectors, with batches capped at 120.
 - Added exact missing-vector count and explicit Wiki/training/dictionary sync stages.
 - Prevented a no-progress response from being treated as successful completion.
-- Added 12 source-grounded dictionary translation/POS benchmark items.
+- Expanded the source-derived dictionary translation/POS benchmark to 200 cases, balanced across ten lexical categories.
 - Corrected stale regression assertions that caused the first Pages workflow after PR #20 to fail.
 - Updated release metadata and service-worker cache key to V5.3.1.
 - Tutor Edge Function is ACTIVE v20.
@@ -38,7 +38,7 @@ The production SQL audit confirms all 2,544 knowledge chunks have a non-null BGE
 - The imported dictionary has 2,500 entries with source URL and attribution.
 - No dictionary entries currently contain source-backed example sentences.
 - The Cyrillic field is marked as automatic transliteration and is not independently verified by Academy editors.
-- The initial gold benchmark has 12 lexical checks only. It does not validate declension, conjugation, syntax, derivation, or free translation.
+- The initial 200-item benchmark is derived from the same reviewed dictionary used for retrieval; it is a lexical retrieval baseline, not an independent linguistic gold standard. It does not validate declension, conjugation, syntax, derivation, or free translation.
 - No model weights have been trained. BGE-M3 is the embedding model; Nemotron remains a separately hosted generative model.
 
 ## Previous capabilities retained
