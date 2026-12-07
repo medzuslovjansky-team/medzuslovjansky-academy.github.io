@@ -4,6 +4,7 @@ import fs from 'node:fs';
 
 const migration=fs.readFileSync('supabase/migrations/20261207200000_v501_slovo_hybrid_knowledge_engine.sql','utf8');
 const migration530=fs.readFileSync('supabase/migrations/20261207220000_v530_resumable_dictionary_index.sql','utf8');
+const dictionaryGold=JSON.parse(fs.readFileSync('tests/fixtures/slovo-dictionary-gold.json','utf8'));
 const tutor=fs.readFileSync('supabase/functions/medzu-nvidia-tutor/index.ts','utf8');
 const wiki=fs.readFileSync('supabase/functions/medzu-wiki-ai/index.ts','utf8');
 const client=fs.readFileSync('src/lib/supabase.ts','utf8');
@@ -112,4 +113,14 @@ test('knowledge sync is split into explicit Wiki, training and dictionary stages
   assert.match(tutor,/syncSource==='dictionary'/);
   assert.match(client,/for \(const source of \['wiki', 'training', 'dictionary'\] as const\)/);
   assert.match(client,/source !== 'dictionary'/);
+});
+
+test('dictionary gold benchmark is source-grounded and labels unverified Cyrillic separately',()=>{
+  assert.equal(dictionaryGold.length,12);
+  for(const item of dictionaryGold){
+    assert.ok(item.id&&item.prompt&&item.expected_answer&&item.part_of_speech);
+    assert.equal(item.source_url,'https://interslavic-dictionary.com/');
+    assert.match(item.source_attribution,/CC BY-SA 4\\.0/);
+    assert.equal(item.cyrillic_status,'automatic_transliteration_unverified');
+  }
 });
