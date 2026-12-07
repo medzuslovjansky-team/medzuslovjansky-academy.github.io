@@ -31,7 +31,8 @@ The production SQL audit confirms all 2,544 knowledge chunks have a non-null BGE
 - Dictionary query `adres` returned `adres — адрес`.
 - Wiki query `Slovo Wiki` returned approved Wiki article chunks.
 - Training query returned an approved training example.
-- These checks confirm source routing and basic retrieval only. They are not a benchmark of generated tutor answers.
+- Vector-RPC smoke checks using stored source vectors returned the exact dictionary source at similarity 1.0, and the corresponding Wiki/training source chunks ranked first for their source-vector probes.
+- These checks confirm DB vector ranking and source routing only. They do not test live query embedding generation or benchmark generated tutor answers.
 
 ## Corpus quality and limitations
 
