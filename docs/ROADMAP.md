@@ -1,3 +1,12 @@
+## V5.3.1 — Resumable knowledge indexing pipeline
+
+- Production audit found 2,500 reviewed dictionary entries: 1,200 BGE-M3 vectors and 1,300 existing placeholder rows without embeddings.
+- Added Postgres RPCs to select the next missing dictionary batch and count the exact remaining work.
+- Split sync into explicit Wiki, training and dictionary stages.
+- Edge Function now fails visibly if the database reports remaining rows but cannot provide candidates; no false success on a zero-progress response.
+- Added regression coverage and documented production lexical retrieval smoke checks for dictionary, Wiki and approved training material.
+- Next gate: CI, apply the database migration, deploy the Edge Function and verify the vector count rises to 2,500/2,500. Retrieval smoke checks do not substitute for the linguistic gold benchmark.
+
 ## V5.3.0 — Knowledge index pagination and scale
 - Fix PostgREST max_rows truncation: paginate reviewed dictionary entries and existing vectors with stable Range windows.
 - Use exact server-side counts for indexed chunks, reviewed dictionary rows and BGE-M3 vectors.
