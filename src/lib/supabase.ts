@@ -177,22 +177,26 @@ export const cloudSync = {
     indexed: number; synced: number; provider: string;
     dictionaryTotal: number; dictionaryProcessed: number; dictionaryRemaining: number;
     dictionarySynced: number; wikiSynced: number; trainingSynced: number;
+    wikiIndexed: number; trainingIndexed: number; dictionaryVectorized: number;
     semanticAvailable: boolean; complete: boolean;
   }) => void): Promise<{
     indexed: number; synced: number; provider: string;
     dictionaryTotal: number; dictionaryProcessed: number; dictionaryRemaining: number;
     dictionarySynced: number; wikiSynced: number; trainingSynced: number;
+    wikiIndexed: number; trainingIndexed: number; dictionaryVectorized: number;
     semanticAvailable: boolean; complete: boolean;
   }> {
     let latest: {
       indexed: number; synced: number; provider: string;
       dictionaryTotal: number; dictionaryProcessed: number; dictionaryRemaining: number;
       dictionarySynced: number; wikiSynced: number; trainingSynced: number;
+      wikiIndexed: number; trainingIndexed: number; dictionaryVectorized: number;
       semanticAvailable: boolean; complete: boolean;
     } = {
       indexed: 0, synced: 0, provider: 'PostgreSQL full-text only',
       dictionaryTotal: 0, dictionaryProcessed: 0, dictionaryRemaining: 0,
       dictionarySynced: 0, wikiSynced: 0, trainingSynced: 0,
+      wikiIndexed: 0, trainingIndexed: 0, dictionaryVectorized: 0,
       semanticAvailable: false, complete: true
     };
     for (const source of ['wiki', 'training', 'dictionary'] as const) {
