@@ -195,11 +195,15 @@ export const cloudSync = {
       dictionarySynced: 0, wikiSynced: 0, trainingSynced: 0,
       semanticAvailable: false, complete: true
     };
-    while (true) {
-      latest = await slovoAiRequest<typeof latest>({ action: 'knowledge-sync' });
-      onProgress?.(latest);
-      if (latest.complete || !latest.semanticAvailable || latest.dictionaryRemaining <= 0) break;
-      if (latest.dictionarySynced === 0) break;
+    for (const source of ['wiki', 'training', 'dictionary'] as const) {
+      while (true) {
+        latest = await slovoAiRequest<typeof latest>({ action: 'knowledge-sync', source });
+        onProgress?.(latest);
+        if (source !== 'dictionary' || latest.complete || !latest.semanticAvailable || latest.dictionaryRemaining <= 0) break;
+        if (latest.dictionarySynced === 0) {
+          throw new Error('Индексация словаря остановилась без прогресса. Проверьте диагностику индекса; повторный запуск безопасен.');
+        }
+      }
     }
     return latest;
   },
