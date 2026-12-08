@@ -615,7 +615,7 @@ async function onClick(event){
   if(action==='research-run'){
     const topic=$('wiki-research-topic')?.value?.trim()||'';
     const instructions=$('wiki-research-instructions')?.value||'';
-    const urls=($('wiki-research-urls')?.value||'').split(/\\r?\\n/).map(x=>x.trim()).filter(Boolean).slice(0,8);
+    const urls=($('wiki-research-urls')?.value||'').split(/\r?\n/).map(x=>x.trim()).filter(Boolean).slice(0,8);
     const categoryId=$('wiki-research-category')?.value||null;
     const status=$('wiki-research-status');
     if(topic.length<3){toast('Укажи тему исследования.');return;}
